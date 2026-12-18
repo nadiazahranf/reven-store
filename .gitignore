@@ -1,0 +1,20 @@
+# Dependency & artefak build
+node_modules/
+frontend/dist/
+frontend/coverage/
+backend/bin/
+backend/coverage.out
+
+# Env lokal
+.env
+.env.local
+.env.*.local
+
+# Generated seed (regenerate dengan go run ./cmd/seed > seed.sql)
+backend/seed.sql
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

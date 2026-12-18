@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reven Leather — Calm Minimalist Wireframe & Mockup</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            linen: '#F7F6F3',
+            stoneSoft: '#EFECE7',
+            stoneHover: '#E7E3DC',
+            hairline: '#E3DFD8',
+            charcoal: '#2D2A26',
+            warmGray: '#6E6963',
+            taupe: '#7D6B5D',
+            taupeDark: '#66564A',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['"Lora"', 'Georgia', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F7F6F3;
+      color: #2D2A26;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Wireframe Styling */
+    .wf-surface {
+      background-color: #FAFAFA;
+    }
+    .wf-box {
+      border: 1px solid #C8C6C2;
+      background-color: #FFFFFF;
+    }
+    .wf-dashed {
+      border: 1px dashed #B5B2AC;
+      background-color: #F4F4F2;
+    }
+    .wf-img {
+      background:
+        linear-gradient(to top right, transparent calc(50% - 0.5px), #D4D1CB calc(50% - 0.5px), #D4D1CB calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+        linear-gradient(to bottom right, transparent calc(50% - 0.5px), #D4D1CB calc(50% - 0.5px), #D4D1CB calc(50% + 0.5px), transparent calc(50% + 0.5px));
+      background-color: #F1F0ED;
+      border: 1px solid #C8C6C2;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F7F6F3;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D4CFC6;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="selection:bg-taupe/20 selection:text-charcoal">
+
+  <!-- =========================================================
+       TOP MODE SWITCHER BAR (Ringkas & Tenang)
+       ========================================================= -->
+  <div class="sticky top-0 z-50 bg-[#2D2A26] text-[#F7F6F3] border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-12 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="text-[11px] font-medium tracking-wider uppercase text-[#C9C2B8]">reven.id</span>
+        <span class="hidden sm:inline text-white/25">|</span>
+        <span class="hidden sm:inline text-xs text-[#C9C2B8] truncate">Calm Minimalist Redesign</span>
+      </div>
+
+      <div class="inline-flex items-center bg-white/10 p-0.5 rounded-md" role="tablist" aria-label="Pilih tampilan">
+        <button
+          id="btn-wireframe"
+          onclick="switchMode('wireframe')"
+          class="px-3.5 py-1 rounded text-xs font-medium transition-colors text-[#D8D3CC] hover:text-white"
+        >
+          1. Wireframe
+        </button>
+        <button
+          id="btn-mockup"
+          onclick="switchMode('mockup')"
+          class="px-3.5 py-1 rounded text-xs font-medium transition-colors bg-[#F7F6F3] text-[#2D2A26]"
+        >
+          2. Mockup
+        </button>
+      </div>
+
+      <div class="hidden md:flex items-center gap-2 text-[11px] text-[#C9C2B8]">
+        <span id="mode-note">Tampilan Visual Final</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       VIEW 1: LOW-FIDELITY WIREFRAME
+       ========================================================= -->
+  <main id="view-wireframe" class="hidden wf-surface min-h-screen py-10 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto space-y-6">
+
+      <!-- Wireframe Intro -->
+      <div class="wf-box rounded-md p-6 sm:p-7 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <p class="text-[11px] uppercase tracking-widest text-warmGray font-medium">Low-Fidelity Wireframe • Struktur Tata Letak</p>
+          <h1 class="text-xl sm:text-2xl font-semibold text-charcoal mt-1">Reven Leather — Quiet &amp; Editorial Layout</h1>
+          <p class="text-xs sm:text-sm text-warmGray mt-1.5 max-w-2xl leading-relaxed">
+            Fokus pada proporsi yang rapi, navigasi satu baris tanpa strip pengumuman hitam, penghapusan badge melayang di atas foto, serta pengurangan elemen dekoratif yang terasa seperti template otomatis.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 text-[11px] text-charcoal shrink-0">
+          <span class="px-3 py-1.5 rounded border border-[#C8C6C2] bg-[#F4F4F2]">Radius: 4px – 8px</span>
+          <span class="px-3 py-1.5 rounded border border-[#C8C6C2] bg-[#F4F4F2]">Palette: Low-Contrast</span>
+        </div>
+      </div>
+
+      <!-- Browser Frame -->
+      <div class="wf-box rounded-md overflow-hidden">
+        <!-- Header Bar -->
+        <div class="px-5 py-2.5 bg-[#F1F0ED] border-b border-[#D8D5CF] flex items-center justify-between text-[11px] text-warmGray">
+          <div class="flex gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#D0CCC5]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#D0CCC5]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#D0CCC5]"></span>
+          </div>
+          <span>reven.id — Desktop Grid (12 Columns)</span>
+          <span>1440px</span>
+        </div>
+
+        <div class="p-5 sm:p-8 space-y-10 bg-white">
+
+          <!-- 01. Header -->
+          <section class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <span class="font-semibold text-charcoal uppercase tracking-wider">01. Single-Row Header (Tanpa Announcement Strip)</span>
+              <span class="text-warmGray">Catatan UX: Search melebar horizontal ke kiri di dalam header.</span>
+            </div>
+            <div class="wf-dashed rounded p-4 flex items-center justify-between gap-4">
+              <div class="px-3 py-1.5 border border-[#8E8B85] rounded-sm text-xs font-semibold tracking-widest">REVEN</div>
+              <div class="hidden md:flex items-center gap-6 text-xs text-warmGray">
+                <span>Tas</span><span>Dompet</span><span>Ransel</span><span>Aksesoris</span><span>Cara Order</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 border border-[#B5B2AC] rounded-sm text-[11px] text-warmGray bg-white">← Search Expand</span>
+                <span class="px-2.5 py-1 border border-[#8E8B85] rounded-sm text-[11px] bg-white">Bag (0)</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 02. Hero -->
+          <section class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <span class="font-semibold text-charcoal uppercase tracking-wider">02. Hero Split Tenang (50 / 50)</span>
+              <span class="text-warmGray">Catatan UX: Tanpa badge bulat melayang; 1 tombol solid + 1 link teks.</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+              <div class="md:col-span-6 space-y-4 py-4">
+                <div class="h-3 w-36 bg-[#E5E3DE] rounded-sm"></div>
+                <div class="h-9 w-11/12 bg-[#D1CEC7] rounded-sm"></div>
+                <div class="h-9 w-3/4 bg-[#D1CEC7] rounded-sm"></div>
+                <div class="space-y-1.5 pt-1">
+                  <div class="h-3 w-full bg-[#ECEAE5] rounded-sm"></div>
+                  <div class="h-3 w-5/6 bg-[#ECEAE5] rounded-sm"></div>
+                </div>
+                <div class="flex items-center gap-4 pt-2">
+                  <div class="px-4 py-2 bg-[#2D2A26] text-white text-[11px] rounded-sm">CTA: Lihat Koleksi</div>
+                  <div class="text-[11px] underline text-warmGray">Cara Order</div>
+                </div>
+              </div>
+              <div class="md:col-span-6">
+                <div class="wf-img h-60 rounded-sm flex items-center justify-center">
+                  <span class="bg-white/90 px-3 py-1 border border-[#C8C6C2] text-[11px] text-warmGray rounded-sm">Foto Produk Utama (4:5 / Bersih)</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 03. Value Strip -->
+          <section class="space-y-2">
+            <div class="text-[11px] font-semibold text-charcoal uppercase tracking-wider">03. Value Strip (4 Kolom dengan Border Hairline)</div>
+            <div class="grid grid-cols-2 md:grid-cols-4 border-y border-[#D8D5CF] divide-y md:divide-y-0 md:divide-x divide-[#D8D5CF]">
+              <div class="p-4 text-[11px] text-warmGray">100% Kulit Sapi Asli</div>
+              <div class="p-4 text-[11px] text-warmGray">Garansi Jahitan</div>
+              <div class="p-4 text-[11px] text-warmGray">Handmade di Malang</div>
+              <div class="p-4 text-[11px] text-warmGray">Pengiriman Nasional</div>
+            </div>
+          </section>
+
+          <!-- 04. 5 Categories -->
+          <section class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <span class="font-semibold text-charcoal uppercase tracking-wider">04. Kategori Utama (5 Item — Tanpa Overlay Gelap)</span>
+              <span class="text-warmGray">Catatan UX: Nama kategori dan jumlah produk diletakkan rapi di bawah foto.</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+              <div class="space-y-2"><div class="wf-img aspect-[4/5] rounded-sm"></div><div class="text-[11px] font-medium">Tas Selempang</div></div>
+              <div class="space-y-2"><div class="wf-img aspect-[4/5] rounded-sm"></div><div class="text-[11px] font-medium">Dompet Kulit</div></div>
+              <div class="space-y-2"><div class="wf-img aspect-[4/5] rounded-sm"></div><div class="text-[11px] font-medium">Ransel &amp; Kerja</div></div>
+              <div class="space-y-2"><div class="wf-img aspect-[4/5] rounded-sm"></div><div class="text-[11px] font-medium">Tote Bag</div></div>
+              <div class="space-y-2"><div class="wf-img aspect-[4/5] rounded-sm"></div><div class="text-[11px] font-medium">Aksesoris</div></div>
+            </div>
+          </section>
+
+          <!-- 05. Product Grid -->
+          <section class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-semibold text-charcoal uppercase tracking-wider">05. Produk Pilihan + Tab Filter</span>
+              <div class="flex gap-1.5 text-[10px] text-warmGray">
+                <span class="px-2.5 py-1 bg-[#2D2A26] text-white rounded-sm">Semua</span>
+                <span class="px-2.5 py-1 border border-[#C8C6C2] rounded-sm">Tas</span>
+                <span class="px-2.5 py-1 border border-[#C8C6C2] rounded-sm">Dompet</span>
+                <span class="px-2.5 py-1 border border-[#C8C6C2] rounded-sm">Ransel</span>
+                <span class="px-2.5 py-1 border border-[#C8C6C2] rounded-sm">Aksesoris</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div class="space-y-2">
+                <div class="wf-img aspect-[4/5] rounded-sm"></div>
+                <div class="h-3 w-3/4 bg-[#D8D5CF] rounded-sm"></div>
+                <div class="flex justify-between items-center">
+                  <div class="h-3 w-20 bg-[#ECEAE5] rounded-sm"></div>
+                  <span class="text-[10px] text-charcoal underline">+ Keranjang</span>
+                </div>
+              </div>
+              <div class="space-y-2">
+                <div class="wf-img aspect-[4/5] rounded-sm"></div>
+                <div class="h-3 w-2/3 bg-[#D8D5CF] rounded-sm"></div>
+                <div class="flex justify-between items-center">
+                  <div class="h-3 w-20 bg-[#ECEAE5] rounded-sm"></div>
+                  <span class="text-[10px] text-charcoal underline">+ Keranjang</span>
+                </div>
+              </div>
+              <div class="space-y-2">
+                <div class="wf-img aspect-[4/5] rounded-sm"></div>
+                <div class="h-3 w-3/4 bg-[#D8D5CF] rounded-sm"></div>
+                <div class="flex justify-between items-center">
+                  <div class="h-3 w-20 bg-[#ECEAE5] rounded-sm"></div>
+                  <span class="text-[10px] text-charcoal underline">+ Keranjang</span>
+                </div>
+              </div>
+              <div class="space-y-2">
+                <div class="wf-img aspect-[4/5] rounded-sm"></div>
+                <div class="h-3 w-4/5 bg-[#D8D5CF] rounded-sm"></div>
+                <div class="flex justify-between items-center">
+                  <div class="h-3 w-20 bg-[#ECEAE5] rounded-sm"></div>
+                  <span class="text-[10px] text-charcoal underline">+ Keranjang</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 06. Material & Footer -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 pt-2">
+            <div class="md:col-span-6 space-y-2">
+              <div class="text-[11px] font-semibold text-charcoal uppercase tracking-wider">06. Material &amp; Workshop (2 Kolom)</div>
+              <div class="wf-dashed rounded p-4 grid grid-cols-2 gap-4 items-center h-36">
+                <div class="wf-img h-full rounded-sm"></div>
+                <div class="space-y-2">
+                  <div class="h-3 w-4/5 bg-[#D1CEC7] rounded-sm"></div>
+                  <div class="h-2.5 w-full bg-[#ECEAE5] rounded-sm"></div>
+                  <div class="h-2.5 w-3/4 bg-[#ECEAE5] rounded-sm"></div>
+                </div>
+              </div>
+            </div>
+            <div class="md:col-span-6 space-y-2">
+              <div class="text-[11px] font-semibold text-charcoal uppercase tracking-wider">07. Footer Soft Charcoal (4 Kolom)</div>
+              <div class="wf-dashed rounded p-4 h-36 flex flex-col justify-between">
+                <div class="grid grid-cols-4 gap-2 text-[10px] text-warmGray">
+                  <span>Brand &amp; Info</span>
+                  <span>Kategori</span>
+                  <span>Bantuan</span>
+                  <span>Alamat Malang</span>
+                </div>
+                <div class="border-t border-[#D8D5CF] pt-2 text-[10px] text-warmGray">© Reven Leather — Bululawang, Malang</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="flex justify-center">
+        <button
+          onclick="switchMode('mockup')"
+          class="px-5 py-2.5 rounded bg-charcoal text-linen text-xs font-medium hover:bg-taupe transition"
+        >
+          Lihat Tampilan Mockup →
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       VIEW 2: HIGH-FIDELITY MOCKUP (CALM, LOW-CONTRAST EDITORIAL)
+       ========================================================= -->
+  <div id="view-mockup" class="bg-linen text-charcoal">
+
+    <!-- 1. Clean Single-Row Header (No Announcement Strip) -->
+    <header class="sticky top-12 z-40 bg-linen/95 backdrop-blur-sm border-b border-hairline">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-4">
+        <!-- Wordmark -->
+        <a href="#top" class="flex flex-col leading-none shrink-0 group">
+          <span class="text-base sm:text-lg font-semibold tracking-[0.22em] text-charcoal">REVEN</span>
+          <span class="text-[9px] tracking-[0.24em] uppercase text-warmGray mt-1">Leather Goods</span>
+        </a>
+
+        <!-- Center Navigation -->
+        <nav id="header-nav" class="hidden md:flex items-center gap-8 text-[13px] font-normal text-warmGray transition-opacity duration-200">
+          <a href="#katalog" onclick="filterProducts('Tas')" class="hover:text-charcoal transition-colors">Tas</a>
+          <a href="#katalog" onclick="filterProducts('Dompet')" class="hover:text-charcoal transition-colors">Dompet</a>
+          <a href="#katalog" onclick="filterProducts('Ransel')" class="hover:text-charcoal transition-colors">Ransel</a>
+          <a href="#katalog" onclick="filterProducts('Aksesoris')" class="hover:text-charcoal transition-colors">Aksesoris</a>
+          <a href="#cara-order" class="hover:text-charcoal transition-colors">Cara Order</a>
+        </nav>
+
+        <!-- Right Controls: Horizontal Expanding Search + Cart -->
+        <div class="flex items-center gap-2 sm:gap-3 justify-end">
+          <!-- Inline Search Expand Left -->
+          <div
+            id="search-wrapper"
+            class="flex items-center justify-end rounded transition-all duration-300 ease-out overflow-hidden border border-transparent bg-transparent w-9 h-9"
+          >
+            <input
+              id="search-input"
+              type="text"
+              oninput="handleSearch(this.value)"
+              onkeydown="if(event.key==='Escape') closeSearch()"
+              placeholder="Cari produk..."
+              aria-label="Cari produk Reven Leather"
+              class="w-0 opacity-0 pointer-events-none bg-transparent text-xs text-charcoal placeholder:text-warmGray/70 focus:outline-none transition-all duration-300"
+            />
+            <button
+              id="search-close"
+              type="button"
+              onclick="closeSearch()"
+              aria-label="Tutup pencarian"
+              class="hidden px-1.5 text-warmGray hover:text-charcoal text-xs shrink-0"
+            >
+              ✕
+            </button>
+            <button
+              id="search-btn"
+              type="button"
+              onclick="toggleSearch()"
+              aria-label="Cari"
+              class="w-9 h-9 flex items-center justify-center text-charcoal/80 hover:text-charcoal rounded transition shrink-0"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7" />
+                <path d="M20 20l-3.5-3.5" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Cart Trigger -->
+          <button
+            type="button"
+            onclick="openCart()"
+            class="inline-flex items-center gap-2 px-3 py-1.5 rounded border border-hairline bg-stoneSoft/60 hover:bg-stoneSoft text-charcoal text-xs font-medium transition shrink-0"
+          >
+            <svg class="w-3.5 h-3.5 text-charcoal/80" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+              <path d="M6 7h12l1 13H5L6 7z" />
+              <path d="M9 7V5a3 3 0 016 0v2" />
+            </svg>
+            <span class="hidden sm:inline">Keranjang</span>
+            <span id="cart-badge" class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-sm bg-charcoal text-linen text-[10px] font-medium">
+              0
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. Calm Split Hero Section -->
+    <section id="top" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-14 sm:pt-14 sm:pb-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+        <!-- Left Copy -->
+        <div class="lg:col-span-6 space-y-6">
+          <p class="text-[11px] uppercase tracking-[0.2em] text-taupe font-medium">
+            Atelier Kulit Asli · Malang
+          </p>
+          <h1 class="font-serif text-3xl sm:text-4xl lg:text-[46px] font-normal text-charcoal leading-[1.2] tracking-[-0.01em]">
+            Tas dan dompet kulit sapi asli, dibuat tenang untuk pemakaian harian.
+          </h1>
+          <p class="text-sm sm:text-[15px] text-warmGray leading-relaxed max-w-lg font-normal">
+            Diproduksi langsung oleh pengrajin kami di Bululawang, Malang menggunakan kulit full-grain pilihan yang lentur, awet, dan semakin nyaman seiring waktu.
+          </p>
+          <div class="flex flex-wrap items-center gap-6 pt-2">
+            <a
+              href="#katalog"
+              class="inline-flex items-center px-6 py-3 rounded bg-charcoal hover:bg-taupeDark text-linen text-xs sm:text-[13px] font-medium tracking-wide transition-colors"
+            >
+              Lihat Koleksi
+            </a>
+            <a
+              href="#cara-order"
+              class="text-xs sm:text-[13px] text-charcoal underline underline-offset-4 decoration-hairline hover:decoration-charcoal transition-colors"
+            >
+              Cara Order &amp; Konsultasi
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Clean Product Visual (No Floating Badges) -->
+        <div class="lg:col-span-6">
+          <div class="bg-stoneSoft rounded-md overflow-hidden aspect-[4/3.6] border border-hairline">
+            <img
+              src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=1200&q=85"
+              onerror="this.onerror=null;this.src='https://placehold.co/960x860/EFECE7/6E6963?text=Reven+Leather+Collection';"
+              alt="Tas Kulit Asli Reven Leather"
+              class="w-full h-full object-cover object-center"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Subtle Hairline Value Strip -->
+    <section class="border-y border-hairline bg-linen">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-hairline">
+          <div class="py-6 sm:py-7 pr-4">
+            <p class="text-xs font-medium text-charcoal">100% Kulit Sapi Asli</p>
+            <p class="text-xs text-warmGray mt-1 leading-relaxed">Full-grain pilihan, bukan bahan sintetis.</p>
+          </div>
+          <div class="py-6 sm:py-7 pl-4 lg:px-6">
+            <p class="text-xs font-medium text-charcoal">Garansi Jahitan</p>
+            <p class="text-xs text-warmGray mt-1 leading-relaxed">Pendampingan perbaikan langsung dari workshop.</p>
+          </div>
+          <div class="py-6 sm:py-7 pr-4 lg:px-6">
+            <p class="text-xs font-medium text-charcoal">Buatan Malang</p>
+            <p class="text-xs text-warmGray mt-1 leading-relaxed">Dijahit teliti dengan kontrol kualitas satu per satu.</p>
+          </div>
+          <div class="py-6 sm:py-7 pl-4 lg:pl-6">
+            <p class="text-xs font-medium text-charcoal">Pengiriman Seluruh Indonesia</p>
+            <p class="text-xs text-warmGray mt-1 leading-relaxed">Kemasan rapi dan aman sampai tujuan.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Five Categories (Clean Grid, No Heavy Overlays) -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.2em] text-taupe font-medium">Kategori</p>
+          <h2 class="font-serif text-2xl sm:text-3xl font-normal text-charcoal mt-1.5">Lima siluet utama.</h2>
+        </div>
+        <a href="#katalog" onclick="filterProducts('Semua')" class="text-xs text-warmGray hover:text-charcoal underline underline-offset-4 transition">
+          Lihat semua produk
+        </a>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
+        <button onclick="filterProducts('Tas')" class="text-left group">
+          <div class="bg-stoneSoft rounded-md overflow-hidden aspect-[4/5] border border-hairline mb-3">
+            <img
+              src="https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=600&q=80"
+              onerror="this.onerror=null;this.src='https://placehold.co/480x600/EFECE7/6E6963?text=Tas+Selempang';"
+              alt="Tas Selempang"
+              class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+            />
+          </div>
+          <p class="text-sm font-medium text-charcoal group-hover:text-taupe transition-colors">Tas Selempang</p>
+          <p class="text-xs text-warmGray mt-0.5">19 produk</p>
+        </button>
+
+        <button onclick="filterProducts('Dompet')" class="text-left group">
+          <div class="bg-stoneSoft rounded-md overflow-hidden aspect-[4/5] border border-hairline mb-3">
+            <img
+              src="https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=600&q=80"
+              onerror="this.onerror=null;this.src='https://placehold.co/480x600/EFECE7/6E6963?text=Dompet+Kulit';"
+              alt="Dompet Kulit"
+              class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+            />
+          </div>
+          <p class="text-sm font-medium text-charcoal group-hover:text-taupe transition-colors">Dompet Kulit</p>
+          <p class="text-xs text-warmGray mt-0.5">17 produk</p>
+        </button>
+
+        <button onclick="filterProducts('Ransel')" class="text-left group">
+          <div class="bg-stoneSoft rounded-md overflow-hidden aspect-[4/5] border border-hairline mb-3">
+            <img
+              src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80"
+              onerror="this.onerror=null;this.src='https://placehold.co/480x600/EFECE7/6E6963?text=Ransel+%26+Kerja';"
+              alt="Ransel dan Kerja"
+              class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+            />
+          </div>
+          <p class="text-sm font-medium text-charcoal group-hover:text-taupe transition-colors">Ransel &amp; Kerja</p>
+          <p class="text-xs text-warmGray mt-0.5">4 produk</p>
+        </button>
+
+        <button onclick="filterProducts('Tas')" class="text-left group">
+          <div class="bg-stoneSoft rounded-md overflow-hidden aspect-[4/5] border border-hairline mb-3">
+            <img
+              src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=600&q=80"
+              onerror="this.onerror=null;this.src='https://placehold.co/480x600/EFECE7/6E6963?text=Tote+Bag';"
+              alt="Tote Bag"
+              class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+            />
+          </div>
+          <p class="text-sm font-medium text-charcoal group-hover:text-taupe transition-colors">Tote Bag</p>
+          <p class="text-xs text-warmGray mt-0.5">1 produk</p>
+        </button>
+
+        <button onclick="filterProducts('Aksesoris')" class="text-left group col-span-2 sm:col-span-1">
+          <div class="bg-stoneSoft rounded-md overflow-hidden aspect-[4/5] border border-hairline mb-3">
+            <img
+              src="https://images.unsplash.com/photo-1606503825008-909a67e63c3d?auto=format&fit=crop&w=600&q=80"
+              onerror="this.onerror=null;this.src='https://placehold.co/480x600/EFECE7/6E6963?text=Aksesoris';"
+              alt="Aksesoris"
+              class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+            />
+          </div>
+          <p class="text-sm font-medium text-charcoal group-hover:text-taupe transition-colors">Aksesoris</p>
+          <p class="text-xs text-warmGray mt-0.5">5 produk</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- 5. Produk Pilihan (Ultra-Clean Cards & Filter Tabs) -->
+    <section id="katalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 border-t border-hairline">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.2em] text-taupe font-medium">Katalog</p>
+          <h2 class="font-serif text-2xl sm:text-3xl font-normal text-charcoal mt-1.5">Produk pilihan.</h2>
+        </div>
+
+        <!-- Clean Tab Filter -->
+        <div class="flex flex-wrap items-center gap-5 border-b border-hairline md:border-b-0 pb-2 md:pb-0 text-xs sm:text-[13px]">
+          <button onclick="filterProducts('Semua')" data-filter="Semua" class="filter-tab pb-1 border-b border-charcoal text-charcoal font-medium transition">
+            Semua
+          </button>
+          <button onclick="filterProducts('Tas')" data-filter="Tas" class="filter-tab pb-1 border-b border-transparent text-warmGray hover:text-charcoal transition">
+            Tas
+          </button>
+          <button onclick="filterProducts('Dompet')" data-filter="Dompet" class="filter-tab pb-1 border-b border-transparent text-warmGray hover:text-charcoal transition">
+            Dompet
+          </button>
+          <button onclick="filterProducts('Ransel')" data-filter="Ransel" class="filter-tab pb-1 border-b border-transparent text-warmGray hover:text-charcoal transition">
+            Ransel
+          </button>
+          <button onclick="filterProducts('Aksesoris')" data-filter="Aksesoris" class="filter-tab pb-1 border-b border-transparent text-warmGray hover:text-charcoal transition">
+            Aksesoris
+          </button>
+        </div>
+      </div>
+
+      <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- 6. Material & Workshop (Calm 2-Column) -->
+    <section id="cara-order" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 border-t border-hairline">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+        <div class="lg:col-span-6">
+          <div class="bg-stoneSoft rounded-md overflow-hidden aspect-[4/3] border border-hairline">
+            <img
+              src="https://images.unsplash.com/photo-1524289286702-f07229da36f5?auto=format&fit=crop&w=1000&q=80"
+              onerror="this.onerror=null;this.src='https://placehold.co/800x600/EFECE7/6E6963?text=Workshop+Bululawang+Malang';"
+              alt="Proses Pengerjaan Kulit di Workshop Malang"
+              class="w-full h-full object-cover"
+            />
+          </div>
+        </div>
+        <div class="lg:col-span-6 space-y-5">
+          <p class="text-[11px] uppercase tracking-[0.2em] text-taupe font-medium">Material &amp; Workshop</p>
+          <h2 class="font-serif text-2xl sm:text-3xl font-normal text-charcoal leading-snug">
+            Kulit full-grain yang matang mengikuti pemakaian.
+          </h2>
+          <p class="text-sm text-warmGray leading-relaxed">
+            Setiap produk Reven dibuat dari kulit sapi lokal tanpa lapisan penutup berlebihan. Seiring pemakaian, tekstur dan kilau alaminya berkembang secara bertahap membentuk patina yang unik.
+          </p>
+          <div class="pt-4 border-t border-hairline space-y-3 text-xs sm:text-[13px]">
+            <div class="flex gap-4">
+              <span class="text-taupe font-medium w-6 shrink-0">01</span>
+              <p class="text-warmGray"><strong class="text-charcoal font-medium">Pilih produk &amp; konsultasi:</strong> Tanya ukuran atau warna langsung lewat WhatsApp CS kami.</p>
+            </div>
+            <div class="flex gap-4">
+              <span class="text-taupe font-medium w-6 shrink-0">02</span>
+              <p class="text-warmGray"><strong class="text-charcoal font-medium">Pembayaran mudah:</strong> Tersedia transfer bank atau e-wallet sesuai kebutuhan.</p>
+            </div>
+            <div class="flex gap-4">
+              <span class="text-taupe font-medium w-6 shrink-0">03</span>
+              <p class="text-warmGray"><strong class="text-charcoal font-medium">Dikirim dari Malang:</strong> Pengemasan rapi dari Jl. Pahlawan I Kav. 9, Bululawang, Kab. Malang.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Subtle Testimonials -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 border-t border-hairline">
+      <div class="mb-10">
+        <p class="text-[11px] uppercase tracking-[0.2em] text-taupe font-medium">Ulasan Pelanggan</p>
+        <h2 class="font-serif text-2xl sm:text-3xl font-normal text-charcoal mt-1.5">Catatan pemakaian harian.</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-[#F2F0EC] border border-hairline rounded-md p-6 flex flex-col justify-between space-y-5">
+          <p class="text-sm text-charcoal/90 leading-relaxed">
+            “Jahitannya rapi dan kulitnya makin lentur setelah dipakai setahun. Ukuran dompetnya pas di saku depan.”
+          </p>
+          <div class="text-xs">
+            <p class="font-medium text-charcoal">Nadia R.</p>
+            <p class="text-warmGray mt-0.5">Jakarta · Dompet Kulit</p>
+          </div>
+        </div>
+
+        <div class="bg-[#F2F0EC] border border-hairline rounded-md p-6 flex flex-col justify-between space-y-5">
+          <p class="text-sm text-charcoal/90 leading-relaxed">
+            “Ukuran slingbag-nya cukup untuk bawa barang kerja harian. Konsultasi ukuran lewat WhatsApp juga cepat dibalas.”
+          </p>
+          <div class="text-xs">
+            <p class="font-medium text-charcoal">Bagas P.</p>
+            <p class="text-warmGray mt-0.5">Surabaya · Tas Selempang</p>
+          </div>
+        </div>
+
+        <div class="bg-[#F2F0EC] border border-hairline rounded-md p-6 flex flex-col justify-between space-y-5">
+          <p class="text-sm text-charcoal/90 leading-relaxed">
+            “Ranselnya kokoh, warna kulitnya tenang, dan pengemasannya rapi saat sampai di Bandung.”
+          </p>
+          <div class="text-xs">
+            <p class="font-medium text-charcoal">Ayu L.</p>
+            <p class="text-warmGray mt-0.5">Bandung · Ransel &amp; Kerja</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Calm Soft-Charcoal Footer -->
+    <footer class="bg-charcoal text-[#E7E3DC] mt-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
+          <!-- Brand -->
+          <div class="lg:col-span-4 space-y-3">
+            <div class="flex flex-col leading-none">
+              <span class="text-lg font-semibold tracking-[0.22em] text-[#F7F6F3]">REVEN</span>
+              <span class="text-[9px] tracking-[0.24em] uppercase text-[#B7B0A6] mt-1">Leather Goods</span>
+            </div>
+            <p class="text-xs text-[#C6BFB5] leading-relaxed max-w-xs pt-1">
+              Tas, dompet, ransel, dan aksesoris kulit sapi asli buatan tangan di Malang.
+            </p>
+            <p class="text-xs text-[#E7E3DC] pt-1">WhatsApp CS: +6285852289466</p>
+          </div>
+
+          <!-- Navigasi -->
+          <div class="lg:col-span-2 space-y-3">
+            <h4 class="text-[11px] uppercase tracking-[0.16em] text-[#B7B0A6] font-medium">Katalog</h4>
+            <ul class="space-y-2 text-xs text-[#D5CFC6]">
+              <li><a href="#katalog" onclick="filterProducts('Semua')" class="hover:text-white transition">Semua produk</a></li>
+              <li><a href="#katalog" onclick="filterProducts('Tas')" class="hover:text-white transition">Tas selempang</a></li>
+              <li><a href="#katalog" onclick="filterProducts('Dompet')" class="hover:text-white transition">Dompet kulit</a></li>
+              <li><a href="#katalog" onclick="filterProducts('Ransel')" class="hover:text-white transition">Ransel &amp; kerja</a></li>
+              <li><a href="#katalog" onclick="filterProducts('Aksesoris')" class="hover:text-white transition">Aksesoris</a></li>
+            </ul>
+          </div>
+
+          <!-- Bantuan -->
+          <div class="lg:col-span-2 space-y-3">
+            <h4 class="text-[11px] uppercase tracking-[0.16em] text-[#B7B0A6] font-medium">Bantuan</h4>
+            <ul class="space-y-2 text-xs text-[#D5CFC6]">
+              <li><a href="#cara-order" class="hover:text-white transition">Cara order</a></li>
+              <li><button onclick="openCart()" class="hover:text-white transition text-left">Keranjang belanja</button></li>
+              <li><a href="#cara-order" class="hover:text-white transition">Garansi &amp; perawatan</a></li>
+              <li><a href="#cara-order" class="hover:text-white transition">Pengiriman</a></li>
+            </ul>
+          </div>
+
+          <!-- Lokasi & Kontak -->
+          <div class="lg:col-span-4 space-y-3">
+            <h4 class="text-[11px] uppercase tracking-[0.16em] text-[#B7B0A6] font-medium">Workshop &amp; Kontak</h4>
+            <p class="text-xs text-[#D5CFC6] leading-relaxed">
+              Jl. Pahlawan I Kav. 9, Karang Rejo, Bululawang, Kab. Malang, Jawa Timur 65171
+            </p>
+            <p class="text-xs text-[#C6BFB5]">Senin–Sabtu, 09.00–17.00 WIB</p>
+            <p class="text-xs text-[#C6BFB5]">Email: csreven106@gmail.com</p>
+          </div>
+        </div>
+
+        <div class="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#ABA49A]">
+          <p>© 2026 Reven Leather (CV Reven Kreatif Industri).</p>
+          <p>Transfer Bank &amp; E-Wallet · Dikirim ke seluruh Indonesia</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       SLIDE-OUT CART DRAWER
+       ========================================================= -->
+  <div id="cart-backdrop" onclick="closeCart()" class="fixed inset-0 bg-[#2D2A26]/35 z-50 hidden"></div>
+  <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-sm bg-linen border-l border-hairline z-50 translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="px-6 py-5 border-b border-hairline flex items-center justify-between">
+      <h3 class="font-serif text-xl font-normal text-charcoal">Keranjang</h3>
+      <button type="button" onclick="closeCart()" aria-label="Tutup keranjang" class="text-warmGray hover:text-charcoal text-sm px-2 py-1">
+        ✕
+      </button>
+    </div>
+
+    <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-4">
+      <!-- Populated by JS -->
+    </div>
+
+    <div class="p-6 border-t border-hairline bg-stoneSoft/60 space-y-4">
+      <div class="flex items-center justify-between text-sm">
+        <span class="text-warmGray">Subtotal</span>
+        <span id="cart-subtotal" class="font-medium text-charcoal">Rp 0</span>
+      </div>
+      <button
+        type="button"
+        onclick="checkoutDemo()"
+        class="w-full py-3 rounded bg-charcoal hover:bg-taupeDark text-linen text-xs font-medium tracking-wide transition"
+      >
+        Lanjutkan Pemesanan
+      </button>
+    </div>
+  </aside>
+
+  <!-- Subtle Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-16 opacity-0 pointer-events-none transition-all duration-300 bg-charcoal text-linen px-4 py-2.5 rounded text-xs">
+    <span id="toast-text">Ditambahkan ke keranjang</span>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT LOGIC
+       ========================================================= -->
+  <script>
+    const products = [
+      {
+        id: 1,
+        name: "Virello Wallet",
+        category: "Dompet",
+        price: 184000,
+        oldPrice: 240000,
+        badge: "-23%",
+        image: "https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=700&q=80"
+      },
+      {
+        id: 2,
+        name: "Rogue Wallet",
+        category: "Dompet",
+        price: 161000,
+        oldPrice: 210000,
+        badge: "-23%",
+        image: "https://images.unsplash.com/photo-1606503825008-909a67e63c3d?auto=format&fit=crop&w=700&q=80"
+      },
+      {
+        id: 3,
+        name: "Asoka Wallet",
+        category: "Dompet",
+        price: 195000,
+        oldPrice: 260000,
+        badge: "-25%",
+        image: "https://images.unsplash.com/photo-1559563458-527698bf5295?auto=format&fit=crop&w=700&q=80"
+      },
+      {
+        id: 4,
+        name: "Broto Waistbag",
+        category: "Tas",
+        price: 550000,
+        oldPrice: 720000,
+        badge: "-23%",
+        image: "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=700&q=80"
+      },
+      {
+        id: 5,
+        name: "Marque Slingbag",
+        category: "Tas",
+        price: 711000,
+        oldPrice: 920000,
+        badge: "-23%",
+        image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=700&q=80"
+      },
+      {
+        id: 6,
+        name: "Frontier Bag",
+        category: "Tas",
+        price: 710000,
+        oldPrice: 930000,
+        badge: "-24%",
+        image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=700&q=80"
+      },
+      {
+        id: 7,
+        name: "Nerow Backpack",
+        category: "Ransel",
+        price: 890000,
+        oldPrice: 1150000,
+        badge: "-23%",
+        image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=700&q=80"
+      },
+      {
+        id: 8,
+        name: "Jayatra Handbag",
+        category: "Aksesoris",
+        price: 520000,
+        oldPrice: 680000,
+        badge: "-24%",
+        image: "https://images.unsplash.com/photo-1591561954557-26941169b49e?auto=format&fit=crop&w=700&q=80"
+      }
+    ];
+
+    let activeFilter = 'Semua';
+    let searchTerm = '';
+    let isSearchOpen = false;
+    let cart = [];
+
+    function formatRupiah(value) {
+      return 'Rp ' + value.toLocaleString('id-ID');
+    }
+
+    function switchMode(mode) {
+      const wf = document.getElementById('view-wireframe');
+      const mk = document.getElementById('view-mockup');
+      const btnWf = document.getElementById('btn-wireframe');
+      const btnMk = document.getElementById('btn-mockup');
+      const note = document.getElementById('mode-note');
+
+      if (mode === 'wireframe') {
+        wf.classList.remove('hidden');
+        mk.classList.add('hidden');
+        btnWf.className = 'px-3.5 py-1 rounded text-xs font-medium transition-colors bg-[#F7F6F3] text-[#2D2A26]';
+        btnMk.className = 'px-3.5 py-1 rounded text-xs font-medium transition-colors text-[#D8D3CC] hover:text-white';
+        note.textContent = 'Struktur Tata Letak (Wireframe)';
+      } else {
+        wf.classList.add('hidden');
+        mk.classList.remove('hidden');
+        btnMk.className = 'px-3.5 py-1 rounded text-xs font-medium transition-colors bg-[#F7F6F3] text-[#2D2A26]';
+        btnWf.className = 'px-3.5 py-1 rounded text-xs font-medium transition-colors text-[#D8D3CC] hover:text-white';
+        note.textContent = 'Tampilan Visual Final';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* Inline Search Expand Left */
+    function toggleSearch() {
+      if (isSearchOpen) closeSearch();
+      else openSearch();
+    }
+
+    function openSearch() {
+      isSearchOpen = true;
+      const wrap = document.getElementById('search-wrapper');
+      const input = document.getElementById('search-input');
+      const closeBtn = document.getElementById('search-close');
+      const nav = document.getElementById('header-nav');
+
+      wrap.classList.remove('w-9', 'border-transparent', 'bg-transparent');
+      wrap.classList.add('w-48', 'sm:w-60', 'pl-3', 'border-hairline', 'bg-white');
+
+      input.classList.remove('w-0', 'opacity-0', 'pointer-events-none');
+      input.classList.add('w-full', 'opacity-100', 'pointer-events-auto', 'mr-1');
+
+      closeBtn.classList.remove('hidden');
+      if (nav) nav.classList.add('md:opacity-40');
+
+      setTimeout(() => input.focus(), 60);
+    }
+
+    function closeSearch() {
+      isSearchOpen = false;
+      const wrap = document.getElementById('search-wrapper');
+      const input = document.getElementById('search-input');
+      const closeBtn = document.getElementById('search-close');
+      const nav = document.getElementById('header-nav');
+
+      input.value = '';
+      if (searchTerm) {
+        searchTerm = '';
+        renderProducts();
+      }
+
+      wrap.classList.add('w-9', 'border-transparent', 'bg-transparent');
+      wrap.classList.remove('w-48', 'sm:w-60', 'pl-3', 'border-hairline', 'bg-white');
+
+      input.classList.add('w-0', 'opacity-0', 'pointer-events-none');
+      input.classList.remove('w-full', 'opacity-100', 'pointer-events-auto', 'mr-1');
+
+      closeBtn.classList.add('hidden');
+      if (nav) nav.classList.remove('md:opacity-40');
+    }
+
+    function handleSearch(val) {
+      searchTerm = val.trim().toLowerCase();
+      renderProducts();
+    }
+
+    function filterProducts(category) {
+      activeFilter = category;
+      document.querySelectorAll('.filter-tab').forEach((btn) => {
+        if (btn.dataset.filter === category) {
+          btn.className = 'filter-tab pb-1 border-b border-charcoal text-charcoal font-medium transition';
+        } else {
+          btn.className = 'filter-tab pb-1 border-b border-transparent text-warmGray hover:text-charcoal transition';
+        }
+      });
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('product-grid');
+      const list = products.filter((p) => {
+        const matchCat = activeFilter === 'Semua' || p.category === activeFilter;
+        const matchSearch = !searchTerm ||
+          p.name.toLowerCase().includes(searchTerm) ||
+          p.category.toLowerCase().includes(searchTerm);
+        return matchCat && matchSearch;
+      });
+
+      if (list.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full py-12 text-center border border-hairline rounded-md bg-stoneSoft/40">
+            <p class="text-sm text-charcoal">Produk tidak ditemukan.</p>
+            <button onclick="filterProducts('Semua'); closeSearch();" class="mt-3 text-xs underline text-taupe hover:text-charcoal">
+              Tampilkan semua produk
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = list.map((p) => `
+        <article class="group flex flex-col">
+          <div class="relative bg-stoneSoft rounded-md overflow-hidden aspect-[4/5] border border-hairline mb-3.5">
+            <img
+              src="${p.image}"
+              onerror="this.onerror=null;this.src='https://placehold.co/560x700/EFECE7/6E6963?text=${encodeURIComponent(p.name)}';"
+              alt="${p.name}"
+              class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+            />
+            <span class="absolute top-3 left-3 px-2 py-0.5 rounded-sm bg-linen/90 text-taupe text-[10px] font-medium border border-hairline">
+              ${p.badge}
+            </span>
+          </div>
+          <p class="text-[11px] text-warmGray">${p.category}</p>
+          <h3 class="text-sm font-medium text-charcoal mt-0.5">${p.name}</h3>
+          <div class="flex items-center justify-between gap-2 mt-2">
+            <div class="flex items-baseline gap-2">
+              <span class="text-[13px] font-medium text-charcoal">${formatRupiah(p.price)}</span>
+              <span class="text-[11px] text-warmGray/75 line-through">${formatRupiah(p.oldPrice)}</span>
+            </div>
+            <button
+              type="button"
+              onclick="addToCart(${p.id})"
+              class="text-xs text-charcoal/80 hover:text-charcoal underline underline-offset-4 decoration-hairline hover:decoration-charcoal transition shrink-0"
+            >
+              + Keranjang
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function addToCart(id) {
+      const product = products.find((p) => p.id === id);
+      if (!product) return;
+
+      const existing = cart.find((item) => item.id === id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...product, qty: 1 });
+      }
+      renderCart();
+      showToast(`${product.name} ditambahkan ke keranjang`);
+    }
+
+    function updateQty(id, delta) {
+      const idx = cart.findIndex((item) => item.id === id);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      renderCart();
+    }
+
+    function renderCart() {
+      const badge = document.getElementById('cart-badge');
+      const itemsEl = document.getElementById('cart-items');
+      const subtotalEl = document.getElementById('cart-subtotal');
+
+      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+      const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+      badge.textContent = totalQty;
+      subtotalEl.textContent = formatRupiah(subtotal);
+
+      if (cart.length === 0) {
+        itemsEl.innerHTML = `<p class="text-xs text-warmGray py-10 text-center">Keranjang belanja masih kosong.</p>`;
+        return;
+      }
+
+      itemsEl.innerHTML = cart.map((item) => `
+        <div class="flex gap-3.5 pb-4 border-b border-hairline">
+          <img
+            src="${item.image}"
+            onerror="this.onerror=null;this.src='https://placehold.co/120x150/EFECE7/6E6963?text=Reven';"
+            alt="${item.name}"
+            class="w-14 h-18 object-cover rounded-sm bg-stoneSoft border border-hairline shrink-0"
+          />
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-medium text-charcoal truncate">${item.name}</p>
+            <p class="text-xs text-warmGray mt-0.5">${formatRupiah(item.price)}</p>
+            <div class="flex items-center gap-3 mt-2">
+              <div class="inline-flex items-center border border-hairline rounded-sm bg-white text-xs">
+                <button onclick="updateQty(${item.id}, -1)" class="px-2 py-0.5 hover:bg-stoneSoft">−</button>
+                <span class="px-2 py-0.5">${item.qty}</span>
+                <button onclick="updateQty(${item.id}, 1)" class="px-2 py-0.5 hover:bg-stoneSoft">+</button>
+              </div>
+              <button onclick="updateQty(${item.id}, -${item.qty})" class="text-[11px] text-warmGray hover:text-charcoal underline">
+                Hapus
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openCart() {
+      document.getElementById('cart-backdrop').classList.remove('hidden');
+      document.getElementById('cart-drawer').classList.remove('translate-x-full');
+    }
+
+    function closeCart() {
+      document.getElementById('cart-backdrop').classList.add('hidden');
+      document.getElementById('cart-drawer').classList.add('translate-x-full');
+    }
+
+    function checkoutDemo() {
+      if (cart.length === 0) {
+        showToast('Keranjang masih kosong.');
+        return;
+      }
+      closeCart();
+      showToast('Pesanan siap dilanjutkan ke WhatsApp CS.');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      toast.classList.remove('translate-y-16', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-16', 'opacity-0');
+      }, 2600);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderProducts();
+      renderCart();
+    });
+  </script>
+</body>
+</html>

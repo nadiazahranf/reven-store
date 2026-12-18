@@ -1,0 +1,61 @@
+{
+  "started_at": "2026-12-16T05:01:07.177Z",
+  "finished_at": "2026-12-16T05:01:53.609Z",
+  "sitemap_urls": 425,
+  "product_urls_in_sitemap": 83,
+  "category_pages_crawled": 10,
+  "category_errors": [],
+  "product_pages_crawled": 83,
+  "product_errors": [],
+  "products_in_catalog": 83,
+  "products_by_category": [
+    {
+      "category": "dompet",
+      "count": 17
+    },
+    {
+      "category": "ikat-pinggang",
+      "count": 5
+    },
+    {
+      "category": "tas-slingbag",
+      "count": 19
+    },
+    {
+      "category": "waistbag",
+      "count": 4
+    },
+    {
+      "category": "handbag",
+      "count": 24
+    },
+    {
+      "category": "aksesories",
+      "count": 5
+    },
+    {
+      "category": "backpack",
+      "count": 4
+    },
+    {
+      "category": "grafir-nama",
+      "count": 1
+    },
+    {
+      "category": "totebag",
+      "count": 1
+    },
+    {
+      "category": "sleeve",
+      "count": 3
+    }
+  ],
+  "discounted": 82,
+  "out_of_stock": 0,
+  "missing_images": 0,
+  "price_range": {
+    "min": 30100,
+    "max": 2200000
+  },
+  "blog_posts": 6
+}

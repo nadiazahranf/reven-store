@@ -1,0 +1,1636 @@
+{
+  "source": "https://reven.id",
+  "scraped_at": "2026-12-16T05:01:07.177Z",
+  "currency": "IDR",
+  "categories": [
+    {
+      "slug": "dompet",
+      "name": "Dompet",
+      "product_count": 17
+    },
+    {
+      "slug": "ikat-pinggang",
+      "name": "Ikat Pinggang",
+      "product_count": 5
+    },
+    {
+      "slug": "tas-slingbag",
+      "name": "Slingbag",
+      "product_count": 19
+    },
+    {
+      "slug": "waistbag",
+      "name": "Waistbag",
+      "product_count": 4
+    },
+    {
+      "slug": "handbag",
+      "name": "Handbag",
+      "product_count": 24
+    },
+    {
+      "slug": "aksesories",
+      "name": "Aksesoris",
+      "product_count": 5
+    },
+    {
+      "slug": "backpack",
+      "name": "Backpack",
+      "product_count": 4
+    },
+    {
+      "slug": "grafir-nama",
+      "name": "Grafir Nama",
+      "product_count": 1
+    },
+    {
+      "slug": "totebag",
+      "name": "Totebag",
+      "product_count": 1
+    },
+    {
+      "slug": "sleeve",
+      "name": "Sleeve",
+      "product_count": 3
+    }
+  ],
+  "products": [
+    {
+      "id": "abimana-mini-pouch",
+      "slug": "abimana-mini-pouch",
+      "sku": "P-Z78BsD",
+      "name": "ABIMANA MINI POUCH",
+      "description": "Minipouch pria maskulin dengan bahan berkualitas premium",
+      "category": "handbag",
+      "categories": [
+        "handbag"
+      ],
+      "price": 326000,
+      "compare_at_price": 430000,
+      "discount_percent": 24,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CeiS5pCu4zAoCsFCeiNEdF9n719XYuSayyS0M8ADts9w.jpg",
+      "source_url": "https://reven.id/product/abimana-mini-pouch",
+      "updated_at": "2026-12-14T03:06:56.374Z"
+    },
+    {
+      "id": "adam-clutch-bag",
+      "slug": "adam-clutch-bag",
+      "sku": "P-1eaDPt",
+      "name": "ADAM CLUCTH BAG",
+      "description": "Clucthbag pria maskulin dengan bahan berkualitas premium",
+      "category": "handbag",
+      "categories": [
+        "handbag"
+      ],
+      "price": 483000,
+      "compare_at_price": 630000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcDKzkHsIOAbsuUCcDdB94Nw0nMJf5TbOnouWqPYpvQ.jpg",
+      "source_url": "https://reven.id/product/adam-clutch-bag",
+      "updated_at": "2026-12-10T03:00:57.515Z"
+    },
+    {
+      "id": "alden-multibag",
+      "slug": "alden-multibag",
+      "sku": "P-Z18eP5a",
+      "name": "ALDEN MULTIBAG",
+      "description": "Alden Multi Bag by Reven Leather .  Material: CATTIVO: Italian Leather Inspired 100% Full Grain Cow Leather.    Reven Leather Alden Multi Bag adalah tas selempang pria yang memadukan gaya modern dan fungsionalitas tinggi. Dibuat dari",
+      "category": "tas-slingbag",
+      "categories": [
+        "tas-slingbag"
+      ],
+      "price": 463000,
+      "compare_at_price": 670000,
+      "discount_percent": 30,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/Lv0JMV80hMbY2scbLv0evM5kzeKyh2TSOmxdblNJZeaZA.jpg",
+      "source_url": "https://reven.id/product/alden-multibag",
+      "updated_at": "2026-12-04T13:28:25.558Z"
+    },
+    {
+      "id": "amba-sleeve-l",
+      "slug": "amba-sleeve-l",
+      "sku": "P-Z17JPjs",
+      "name": "AMBA SLEEVE L",
+      "description": "Amba Sleeve Large Laptop Bag by Reven Leather. Material: CRAZY HORSE // 100% FULL GRAIN LEATHER.   Amba Sleeve Large Laptop Bag dirancang untuk pria modern yang mengutamakan kepraktisan tanpa meninggalkan gaya. Dibuat dari kulit sapi asli",
+      "category": "sleeve",
+      "categories": [
+        "sleeve"
+      ],
+      "price": 690000,
+      "compare_at_price": 900000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/LMHRChLiUE6JHv4LMHWTrOaSq11kwkSUiyKhPGbWe86A.jpg",
+      "source_url": "https://reven.id/product/amba-sleeve-l",
+      "updated_at": "2026-12-04T13:27:37.103Z"
+    },
+    {
+      "id": "amba-sleeve-m",
+      "slug": "amba-sleeve-m",
+      "sku": "P-Z279Arp",
+      "name": "AMBA SLEEVE M",
+      "description": "Amba Sleeve Medium Laptop Bag by Reven Leather . Material: CRAZY HORSE // 100% FULL GRAIN LEATHER.   Amba Sleeve Medium Laptop Bag dirancang untuk pria modern yang mengutamakan kepraktisan tanpa meninggalkan gaya. Dibuat dari kulit sapi",
+      "category": "sleeve",
+      "categories": [
+        "sleeve"
+      ],
+      "price": 560000,
+      "compare_at_price": 730000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/LMs5nUhp1NYsCnbLMHjQpL1xYGy3I1RQQ7xNGm6azEQ.jpg",
+      "source_url": "https://reven.id/product/amba-sleeve-m",
+      "updated_at": "2026-12-04T13:37:20.251Z"
+    },
+    {
+      "id": "amba-sleeve-s",
+      "slug": "amba-sleeve-s",
+      "sku": "P-Z2mIHaG",
+      "name": "AMBA SLEEVE S",
+      "description": "Amba Sleeve Compact Laptop Bag by Reven Leather . Material: CRAZY HORSE // 100% FULL GRAIN LEATHER.   Amba Sleeve Compact Laptop Bag dirancang untuk pria modern yang mengutamakan kepraktisan tanpa meninggalkan gaya. Dibuat dari kulit sapi",
+      "category": "sleeve",
+      "categories": [
+        "sleeve"
+      ],
+      "price": 504000,
+      "compare_at_price": 660000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/LMszPHNYcugcH3jLMHKqJuohU3lNBmTHqC3OUApaYeQ.jpg",
+      "source_url": "https://reven.id/product/amba-sleeve-s",
+      "updated_at": "2026-12-04T13:28:32.562Z"
+    },
+    {
+      "id": "reven-ammar-bag",
+      "slug": "reven-ammar-bag",
+      "sku": "P-Z1kKc3f",
+      "name": "AMMAR SLINGBAG",
+      "description": "Tas pria maskulin dengan bahan berkualitas premium",
+      "category": "tas-slingbag",
+      "categories": [
+        "tas-slingbag"
+      ],
+      "price": 760000,
+      "compare_at_price": 918000,
+      "discount_percent": 17,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcD7OcIHURkICnvCcDusIMf5QR5vVsQ0y8wvJVWieQ.jpg",
+      "source_url": "https://reven.id/product/reven-ammar-bag",
+      "updated_at": "2026-11-24T09:11:48.569Z"
+    },
+    {
+      "id": "angkara-multibag",
+      "slug": "angkara-multibag",
+      "sku": "P-Z2jo8JB",
+      "name": "ANGKARA MULTIBAG",
+      "description": "Tas pria maskulin dengan bahan berkualitas premium",
+      "category": "tas-slingbag",
+      "categories": [
+        "tas-slingbag"
+      ],
+      "price": 774000,
+      "compare_at_price": 1010000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcDjXCpD5FNehzOCcDBmS8neLSROdNSLSeWFs9G5xww.jpg",
+      "source_url": "https://reven.id/product/angkara-multibag",
+      "updated_at": "2026-12-10T02:59:54.639Z"
+    },
+    {
+      "id": "alw",
+      "slug": "alw",
+      "sku": "P-ZSP2k3",
+      "name": "APOLLO LONG WALLET",
+      "description": "Dompet pria maskulin dengan bahan berkualitas premium",
+      "category": "dompet",
+      "categories": [
+        "dompet"
+      ],
+      "price": 162000,
+      "compare_at_price": 240000,
+      "discount_percent": 32,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcDIazk5Pc1tCC3CcDS3s8sTX5EjDhSYOzBNbhUV4vQ.jpg",
+      "source_url": "https://reven.id/product/alw",
+      "updated_at": "2026-12-14T03:07:28.108Z"
+    },
+    {
+      "id": "idcard",
+      "slug": "idcard",
+      "sku": "P-Z1mQ9bc",
+      "name": "ARCA ID CARD",
+      "description": "Lanyard maskulin dengan bahan berkualitas premium",
+      "category": "aksesories",
+      "categories": [
+        "aksesories"
+      ],
+      "price": 133000,
+      "compare_at_price": 200000,
+      "discount_percent": 33,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CeT21WsD5peKLqYCekhse2jru2alHCRBulngUVY57fjw.jpg",
+      "source_url": "https://reven.id/product/idcard",
+      "updated_at": "2026-12-04T13:39:38.757Z"
+    },
+    {
+      "id": "arcen-multi-pocket-totebag",
+      "slug": "arcen-multi-pocket-totebag",
+      "sku": "P-ZISw7a",
+      "name": "ARCEN MULTI POCKET TOTEBAG",
+      "description": "Arcen Multi Pocket Tote Bag dirancang untuk pria modern yang mengutamakan kepraktisan tanpa meninggalkan gaya. Dibuat dari kulit sapi asli pilihan dengan finishing cattivo, tas ini memberikan kesan elegan, eksklusif, sekaligus maskulin.",
+      "category": "totebag",
+      "categories": [
+        "totebag"
+      ],
+      "price": 900000,
+      "compare_at_price": 1326000,
+      "discount_percent": 32,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/LVgKTq2ljiZE0tSLVgu0AzfKlsYjwPQ9OQVuy4uEWpA.jpg",
+      "source_url": "https://reven.id/product/arcen-multi-pocket-totebag",
+      "updated_at": "2026-11-23T16:03:54.301Z"
+    },
+    {
+      "id": "ardana-multibag",
+      "slug": "ardana-multibag",
+      "sku": "P-ZueyuP",
+      "name": "ARDANA MULTIBAG",
+      "description": "Tas pria maskulin dengan bahan berkualitas premium",
+      "category": "handbag",
+      "categories": [
+        "handbag"
+      ],
+      "price": 498000,
+      "compare_at_price": 650000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcuZ3GDn6fBefuHCcDtYlxFRwnsyZlRmqav49JL4WweA.jpg",
+      "source_url": "https://reven.id/product/ardana-multibag",
+      "updated_at": "2026-12-04T13:40:07.635Z"
+    },
+    {
+      "id": "arjuna-wallet",
+      "slug": "arjuna-wallet",
+      "sku": "P-ZIYCo5",
+      "name": "ARJUNA WALLET",
+      "description": "Dompet pria maskulin dengan bahan berkualitas premium",
+      "category": "dompet",
+      "categories": [
+        "dompet"
+      ],
+      "price": 242000,
+      "compare_at_price": 320000,
+      "discount_percent": 24,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/Ccugqz8CWsi6HTJCcDM3F7Myp65GJ9RK21ttSRNIszxw.jpg",
+      "source_url": "https://reven.id/product/arjuna-wallet",
+      "updated_at": "2026-12-12T03:07:52.878Z"
+    },
+    {
+      "id": "asgard-tas-laptop",
+      "slug": "asgard-tas-laptop",
+      "sku": "P-TnXeb",
+      "name": "ASGARD LAPTOP BAG",
+      "description": "Tas pria maskulin dengan bahan berkualitas premium",
+      "category": "tas-slingbag",
+      "categories": [
+        "tas-slingbag"
+      ],
+      "price": 940000,
+      "compare_at_price": 1800000,
+      "discount_percent": 47,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcDOPgYfOwk7hC4CcDQpzpo4BDHGzFRbumMf5oCyotYw.jpg",
+      "source_url": "https://reven.id/product/asgard-tas-laptop",
+      "updated_at": "2026-11-25T09:03:25.518Z"
+    },
+    {
+      "id": "aslan-wallet",
+      "slug": "aslan-wallet",
+      "sku": "P-TwPMT",
+      "name": "ASLAN WALLET",
+      "description": "Dompet pria maskulin dengan bahan berkualitas premium",
+      "category": "dompet",
+      "categories": [
+        "dompet"
+      ],
+      "price": 250000,
+      "compare_at_price": 496000,
+      "discount_percent": 49,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CeK3DOOcks84CV9CeK6pvnZSZlmJaQT3yeXhwhqvISvQ.jpg",
+      "source_url": "https://reven.id/product/aslan-wallet",
+      "updated_at": "2026-12-15T03:08:07.575Z"
+    },
+    {
+      "id": "asoka-wallet",
+      "slug": "asoka-wallet",
+      "sku": "P-2iwo0k",
+      "name": "ASOKA WALLET",
+      "description": "Dompet pria maskulin dengan bahan berkualitas premium",
+      "category": "dompet",
+      "categories": [
+        "dompet"
+      ],
+      "price": 195000,
+      "compare_at_price": 260000,
+      "discount_percent": 25,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcDIhEWrMlHzi9GCcDVYeIC0SUiaFeTIWsX5yVljxtjA.jpg",
+      "source_url": "https://reven.id/product/asoka-wallet",
+      "updated_at": "2026-12-15T03:09:17.989Z"
+    },
+    {
+      "id": "apw",
+      "slug": "apw",
+      "sku": "P-ZrBWMd",
+      "name": "ATHENA WALLET",
+      "description": "Dompet dengan bahan kulit premium, ukuran pas di dompet dan slot kartunya banyak.",
+      "category": "dompet",
+      "categories": [
+        "dompet"
+      ],
+      "price": 242000,
+      "compare_at_price": 320000,
+      "discount_percent": 24,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcDOzej4cpogCCFCcDyaHZeoIk5K0TUucz379MH9ojg.jpg",
+      "source_url": "https://reven.id/product/apw",
+      "updated_at": "2026-12-15T03:08:43.235Z"
+    },
+    {
+      "id": "barry-slingbag",
+      "slug": "barry-slingbag",
+      "sku": "P-Z1EIbRi",
+      "name": "BARRY SLINGBAG",
+      "description": "Tas pria maskulin dengan bahan berkualitas premium",
+      "category": "tas-slingbag",
+      "categories": [
+        "tas-slingbag"
+      ],
+      "price": 510000,
+      "compare_at_price": 758000,
+      "discount_percent": 32,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcyDntCcdooQ0hzCcypPKWw929fUMTK2FH9YR7lUB9g.jpg",
+      "source_url": "https://reven.id/product/barry-slingbag",
+      "updated_at": "2026-11-25T08:20:35.510Z"
+    },
+    {
+      "id": "batara-id-card",
+      "slug": "batara-id-card",
+      "sku": "P-2cRD90",
+      "name": "BATARA ID CARD",
+      "description": "Lanyard pria maskulin dengan bahan berkualitas premium",
+      "category": "aksesories",
+      "categories": [
+        "aksesories"
+      ],
+      "price": 157000,
+      "compare_at_price": 210000,
+      "discount_percent": 25,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcySbRr9sOHXzTCcyNpOTEWSYWpNmRG2APlionTWnqA.jpg",
+      "source_url": "https://reven.id/product/batara-id-card",
+      "updated_at": "2026-12-10T02:58:10.663Z"
+    },
+    {
+      "id": "reven-benicio-handbag",
+      "slug": "reven-benicio-handbag",
+      "sku": "P-1inUAv",
+      "name": "BENICIO HANDBAG",
+      "description": "Handbag pria maskulin dengan bahan berkualitas premium",
+      "category": "handbag",
+      "categories": [
+        "handbag"
+      ],
+      "price": 450000,
+      "compare_at_price": 590000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/Ccyr8qi2FBYxLQsCcy1tytbrpTbn8XTr6ZLlJXZCqqxw.jpg",
+      "source_url": "https://reven.id/product/reven-benicio-handbag",
+      "updated_at": "2026-12-04T13:30:48.802Z"
+    },
+    {
+      "id": "benjamin-handbag",
+      "slug": "benjamin-handbag",
+      "sku": "P-ZoY409",
+      "name": "BENJAMIN HANDBAG",
+      "description": "Handbag pria maskulin dengan bahan berkualitas premium",
+      "category": "handbag",
+      "categories": [
+        "handbag"
+      ],
+      "price": 550100,
+      "compare_at_price": 769000,
+      "discount_percent": 28,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcyvE3sn6AH0LLwCcyxHJTeSPJAeJoTwyxdk9y7DFfnA.jpg",
+      "source_url": "https://reven.id/product/benjamin-handbag",
+      "updated_at": "2026-11-25T09:02:24.614Z"
+    },
+    {
+      "id": "bilfold-wallet",
+      "slug": "bilfold-wallet",
+      "sku": "P-Z1aFR7y",
+      "name": "BILFOLD WALLET",
+      "description": "Dompet pria maskulin dengan bahan berkualitas premium",
+      "category": "dompet",
+      "categories": [
+        "dompet"
+      ],
+      "price": 260000,
+      "compare_at_price": 398000,
+      "discount_percent": 34,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcySrFspowahHCpCcyopQeiUkrOSOFReGyklU9BTStSQ.jpg",
+      "source_url": "https://reven.id/product/bilfold-wallet",
+      "updated_at": "2026-12-15T03:08:32.793Z"
+    },
+    {
+      "id": "bima-slingbag",
+      "slug": "bima-slingbag",
+      "sku": "P-Zizo21",
+      "name": "BIMA SLINGBAG",
+      "description": "Tas pria maskulin dengan bahan berkualitas premium",
+      "category": "tas-slingbag",
+      "categories": [
+        "tas-slingbag"
+      ],
+      "price": 730000,
+      "compare_at_price": 950000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcyDEqZA1RhxLf3CcyzQNSuhY8JUvRhaHlZYVZ9Vwg.jpg",
+      "source_url": "https://reven.id/product/bima-slingbag",
+      "updated_at": "2026-12-14T03:07:40.754Z"
+    },
+    {
+      "id": "bisma-belt",
+      "slug": "bisma-belt",
+      "sku": "P-Z23tAtg",
+      "name": "BISMA  BELT",
+      "description": "Ikat Pinggang pria maskulin dengan bahan berkualitas premium",
+      "category": "ikat-pinggang",
+      "categories": [
+        "ikat-pinggang"
+      ],
+      "price": 283000,
+      "compare_at_price": 370000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcyBx0dDqzoGsodCcyqs6gklaZg9yTQiOiZdFInoyCw.jpg",
+      "source_url": "https://reven.id/product/bisma-belt",
+      "updated_at": "2026-12-04T13:33:59.908Z"
+    },
+    {
+      "id": "reven-bonature",
+      "slug": "reven-bonature",
+      "sku": "P-slv2d",
+      "name": "BONATURE SLINGBAG",
+      "description": "Tas pria maskulin dengan bahan berkualitas premium",
+      "category": "tas-slingbag",
+      "categories": [
+        "tas-slingbag"
+      ],
+      "price": 680000,
+      "compare_at_price": 890000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcyBEIp41f2VsRTCcyqa0PmX5ntGsgR1KpEiMX2S5Fpg.jpg",
+      "source_url": "https://reven.id/product/reven-bonature",
+      "updated_at": "2026-12-07T03:01:14.034Z"
+    },
+    {
+      "id": "brandon-wallet-77549",
+      "slug": "brandon-wallet-77549",
+      "sku": "P-Z1Htyn1",
+      "name": "BRANDON WALLET",
+      "description": "Brandon Wallet desain minimalis dan tampilan elegan, dompet Reven Leather ini menggunakan material bertekstur Crazy Horse yang memberikan karakter klasik, maskulin, dan timeless.Warna warna yang netral dengan sentuhan tekstur khas Crazy",
+      "category": "dompet",
+      "categories": [
+        "dompet"
+      ],
+      "price": 320000,
+      "compare_at_price": 499000,
+      "discount_percent": 35,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/L2E43usbVkIEilSL2EEXY1RmZxO1Q4TeO8lE4bdxgQtQ.jpg",
+      "source_url": "https://reven.id/product/brandon-wallet-77549",
+      "updated_at": "2026-12-03T08:50:17.697Z"
+    },
+    {
+      "id": "reven-breaker-singbag",
+      "slug": "reven-breaker-singbag",
+      "sku": "P-2ghbfq",
+      "name": "BREAKER SLINGBAG",
+      "description": "Tas pria maskulin dengan bahan berkualitas premium",
+      "category": "tas-slingbag",
+      "categories": [
+        "tas-slingbag"
+      ],
+      "price": 483000,
+      "compare_at_price": 630000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcyBi7QmjvQHsCWCcyYCuHCWXl9HczQNC2myxJqMAvEQ.jpg",
+      "source_url": "https://reven.id/product/reven-breaker-singbag",
+      "updated_at": "2026-12-04T13:29:05.059Z"
+    },
+    {
+      "id": "broto-waistbag",
+      "slug": "broto-waistbag",
+      "sku": "P-qQjkw",
+      "name": "BROTO WAISTBAG",
+      "description": "Waistbag pria maskulin dengan bahan berkualitas premium",
+      "category": "waistbag",
+      "categories": [
+        "waistbag"
+      ],
+      "price": 550000,
+      "compare_at_price": 720000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcySbRr9sOHXzTCcy6DdHISyUSPqkTq6mSP83YLKbog.jpg",
+      "source_url": "https://reven.id/product/broto-waistbag",
+      "updated_at": "2026-12-15T03:09:05.846Z"
+    },
+    {
+      "id": "darius-clucth-bag",
+      "slug": "darius-clucth-bag",
+      "sku": "P-2pEtuK",
+      "name": "DARIUS CLUCTH BAG",
+      "description": "Handbag pria maskulin dengan bahan berkualitas premium",
+      "category": "handbag",
+      "categories": [
+        "handbag"
+      ],
+      "price": 410000,
+      "compare_at_price": 650000,
+      "discount_percent": 36,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CeLEOYzsFabDi7tCeidfBwcnty1c8TSveXJMbZLeCTsw.jpg",
+      "source_url": "https://reven.id/product/darius-clucth-bag",
+      "updated_at": "2026-11-25T08:14:46.775Z"
+    },
+    {
+      "id": "dewa-exclusive-handbag",
+      "slug": "dewa-exclusive-handbag",
+      "sku": "P-Z2732VB",
+      "name": "DEWA EXCLUSIVE HANDBAG",
+      "description": "Handbag pria maskulin dengan bahan berkualitas premium",
+      "category": "handbag",
+      "categories": [
+        "handbag"
+      ],
+      "price": 690000,
+      "compare_at_price": 900000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/Ccpul7wXEuSQsEHCcpQjBCXPICp2eQpSNgF25lSulA.jpg",
+      "source_url": "https://reven.id/product/dewa-exclusive-handbag",
+      "updated_at": "2026-12-04T13:27:44.077Z"
+    },
+    {
+      "id": "reven-diamante-handbag-2807",
+      "slug": "reven-diamante-handbag-2807",
+      "sku": "P-Z1YwV7X",
+      "name": "DIAMANTE HANDBAG",
+      "description": "Handbag maskulin dengan bahan berkualitas premium",
+      "category": "handbag",
+      "categories": [
+        "handbag"
+      ],
+      "price": 440000,
+      "compare_at_price": 594000,
+      "discount_percent": 25,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcyaUa5sbmVaC0ZCcpVIiHeYNN6R5uRGmnw1BU46Hxxw.jpg",
+      "source_url": "https://reven.id/product/reven-diamante-handbag-2807",
+      "updated_at": "2026-11-24T09:15:39.778Z"
+    },
+    {
+      "id": "frontier-bag",
+      "slug": "frontier-bag",
+      "sku": "P-Z28UNUI",
+      "name": "FRONTIER BAG",
+      "description": "Frontier Sling Bag dibuat dari kulit sapi asli (genuine cow leather) dengan karakter crazy horse leather yang kuat, rugged, dan semakin berkarakter seiring pemakaian. Desainnya compact utility sling bag dengan struktur yang kokoh dan ruang",
+      "category": "tas-slingbag",
+      "categories": [
+        "tas-slingbag"
+      ],
+      "price": 710000,
+      "compare_at_price": 930000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/LjplykUdltSgipcLjNNykpuLawtx1nQFCB3ygHJjIPJg.jpg",
+      "source_url": "https://reven.id/product/frontier-bag",
+      "updated_at": "2026-12-14T03:05:55.039Z"
+    },
+    {
+      "id": "futura-bag",
+      "slug": "futura-bag",
+      "sku": "P-ZFOTga",
+      "name": "FUTURA MULTIBAG",
+      "description": "Tas pria maskulin dengan bahan berkualitas premium",
+      "category": "handbag",
+      "categories": [
+        "handbag"
+      ],
+      "price": 517000,
+      "compare_at_price": 680000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcpuYEKdtIN30P8Ccpy6WUl8eJFB5DSSy8KgsZRiWVOw.jpg",
+      "source_url": "https://reven.id/product/futura-bag",
+      "updated_at": "2026-12-12T03:05:46.134Z"
+    },
+    {
+      "id": "gatot-kaca-belt",
+      "slug": "gatot-kaca-belt",
+      "sku": "P-Z1WokW6",
+      "name": "GATOT KACA BELT",
+      "description": "Ikat Pinggang pria maskulin dengan bahan berkualitas premium",
+      "category": "ikat-pinggang",
+      "categories": [
+        "ikat-pinggang"
+      ],
+      "price": 270000,
+      "compare_at_price": 360000,
+      "discount_percent": 25,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CeK5e3GxTnbsauCeK67Ky9Xz5P22DSGH33A87bRK4w.jpg",
+      "source_url": "https://reven.id/product/gatot-kaca-belt",
+      "updated_at": "2026-12-14T03:06:41.956Z"
+    },
+    {
+      "id": "gavin",
+      "slug": "gavin",
+      "sku": "P-2wBY2K",
+      "name": "GAVIN WALLET",
+      "description": "Dompet pria maskulin dengan bahan berkualitas premium",
+      "category": "dompet",
+      "categories": [
+        "dompet"
+      ],
+      "price": 231000,
+      "compare_at_price": 310000,
+      "discount_percent": 25,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcpDHqbo83QJRPCcpp9x5aNh7YbAtR2C0uNV2cp7zVQ.jpg",
+      "source_url": "https://reven.id/product/gavin",
+      "updated_at": "2026-12-12T03:07:24.878Z"
+    },
+    {
+      "id": "gerald-wallet",
+      "slug": "gerald-wallet",
+      "sku": "P-tQfTA",
+      "name": "GERALD WALLET",
+      "description": "Dompet pria maskulin dengan bahan berkualitas premium",
+      "category": "dompet",
+      "categories": [
+        "dompet"
+      ],
+      "price": 290000,
+      "compare_at_price": 380000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CeTH9gh6xmjcChcCekCvrJx6EF3aBwRNazY7xJAHMYVg.jpg",
+      "source_url": "https://reven.id/product/gerald-wallet",
+      "updated_at": "2026-12-15T03:07:28.396Z"
+    },
+    {
+      "id": "gio-handbag",
+      "slug": "gio-handbag",
+      "sku": "P-1oi4dp",
+      "name": "GIO HANDBAG",
+      "description": "Pouch pria maskulin dengan bahan berkualitas premium",
+      "category": "handbag",
+      "categories": [
+        "handbag"
+      ],
+      "price": 440000,
+      "compare_at_price": 580000,
+      "discount_percent": 24,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcyaUa5sbmVaC0ZCcp217hqWLjbhObTYmlN4KvZTDZNw.jpg",
+      "source_url": "https://reven.id/product/gio-handbag",
+      "updated_at": "2026-12-04T13:31:06.144Z"
+    },
+    {
+      "id": "glory",
+      "slug": "glory",
+      "sku": "P-Z16v5X5",
+      "name": "GLORRY WALLET",
+      "description": "Dompet pria maskulin dengan bahan berkualitas premium",
+      "category": "dompet",
+      "categories": [
+        "dompet"
+      ],
+      "price": 242000,
+      "compare_at_price": 320000,
+      "discount_percent": 24,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/LpkC9ULyLu2FhoaLpkECybw2Ler7lHS6ziNLl6O6kZA.jpg",
+      "source_url": "https://reven.id/product/glory",
+      "updated_at": "2026-12-12T03:07:38.590Z"
+    },
+    {
+      "id": "grafir-nama",
+      "slug": "grafir-nama",
+      "sku": "P-vC4cs",
+      "name": "GRAFIR NAMA",
+      "description": "Cara Order Grafir Nama : . Grafir hanya tersedia untuk produk dompet & ID Card Holder . Lakukan pemesanan bersamaan dengan produk yang ingin digrafir . Tulis nama & pilihan font (contoh: Font 2) di kolom catatan saat checkout . Selesaikan",
+      "category": "grafir-nama",
+      "categories": [
+        "grafir-nama"
+      ],
+      "price": 30100,
+      "compare_at_price": 0,
+      "discount_percent": 0,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/LTr10sf72qc7CecLTreSyXHHacMTsBSmeo3ZooaG579w.jpg",
+      "source_url": "https://reven.id/product/grafir-nama",
+      "updated_at": "2026-11-18T02:28:24.653Z"
+    },
+    {
+      "id": "greyson-handbag-clutch",
+      "slug": "greyson-handbag-clutch",
+      "sku": "P-ZCdQt6",
+      "name": "GREYSON HANDBAG CLUTCH",
+      "description": ". Greyson Handbag Clutch by Reven Leather. Material: CATTIVO // 100% FULL GRAIN LEATHER. Greyson Handbag Clutch dirancang untuk pria modern yang mengutamakan kepraktisan tanpa meninggalkan gaya. Dibuat dari kulit sapi asli pilihan dengan",
+      "category": "handbag",
+      "categories": [
+        "handbag"
+      ],
+      "price": 514000,
+      "compare_at_price": 670000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/Lv0qFtHqAKMJhVqLv0U35EJ98VSZEIQ3a3Gyb0bTHkZA.jpg",
+      "source_url": "https://reven.id/product/greyson-handbag-clutch",
+      "updated_at": "2026-12-04T13:28:47.676Z"
+    },
+    {
+      "id": "harier-backpack",
+      "slug": "harier-backpack",
+      "sku": "P-1OLGU9",
+      "name": "HARIER BACKPACK",
+      "description": "Tas Ransel pria maskulin dengan bahan berkualitas premium",
+      "category": "backpack",
+      "categories": [
+        "backpack"
+      ],
+      "price": 2200000,
+      "compare_at_price": 2860000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcpBA7yYtsOsi6FCcplsak1QZWOWL1S12ozXBApeKKZw.jpg",
+      "source_url": "https://reven.id/product/harier-backpack",
+      "updated_at": "2026-12-15T03:08:55.429Z"
+    },
+    {
+      "id": "reven-hazar-waistbag",
+      "slug": "reven-hazar-waistbag",
+      "sku": "P-6qb6T",
+      "name": "HAZAR WAISTBAG",
+      "description": "Waistbag pria maskulin dengan bahan berkualitas premium",
+      "category": "waistbag",
+      "categories": [
+        "waistbag"
+      ],
+      "price": 414000,
+      "compare_at_price": 600000,
+      "discount_percent": 31,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcyaFjiVm9YVCCdCcpnfh6iZ2yqKpERAejHtzTbN0acA.jpg",
+      "source_url": "https://reven.id/product/reven-hazar-waistbag",
+      "updated_at": "2026-12-14T03:03:36.961Z"
+    },
+    {
+      "id": "helsinki-tas-laptop",
+      "slug": "helsinki-tas-laptop",
+      "sku": "P-1MhRcH",
+      "name": "HELSINKI LAPTOP BAG",
+      "description": "Tas pria maskulin dengan bahan berkualitas premium",
+      "category": "tas-slingbag",
+      "categories": [
+        "tas-slingbag"
+      ],
+      "price": 1280000,
+      "compare_at_price": 1670000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/Ccp4JEHSiidRf6cCcpnG0dkeXcdZ37TQiKEqn72s3hw.jpg",
+      "source_url": "https://reven.id/product/helsinki-tas-laptop",
+      "updated_at": "2026-12-07T03:07:51.889Z"
+    },
+    {
+      "id": "ironhide-pouch",
+      "slug": "ironhide-pouch",
+      "sku": "P-ZKtkec",
+      "name": "IRONHIDE POUCH",
+      "description": "Handbag pria maskulin dengan bahan berkualitas premium",
+      "category": "handbag",
+      "categories": [
+        "handbag"
+      ],
+      "price": 409000,
+      "compare_at_price": 540000,
+      "discount_percent": 24,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcpD5Co00kdiJ0AeCcpzBfaBnIyRBRfRmqaSHS0QNEkTA.jpg",
+      "source_url": "https://reven.id/product/ironhide-pouch",
+      "updated_at": "2026-12-04T13:31:27.273Z"
+    },
+    {
+      "id": "jason-man-wallet",
+      "slug": "jason-man-wallet",
+      "sku": "P-ZeDocv",
+      "name": "JASON MAN WALLET",
+      "description": "Dompet pria maskulin dengan bahan berkualitas premium",
+      "category": "dompet",
+      "categories": [
+        "dompet"
+      ],
+      "price": 168000,
+      "compare_at_price": 220000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/Ccp4ylKaZgh4079Ccp51nEcn2TmXfbQrKr1GmsXHoPg.jpg",
+      "source_url": "https://reven.id/product/jason-man-wallet",
+      "updated_at": "2026-12-07T03:00:56.994Z"
+    },
+    {
+      "id": "jayatra-handbag",
+      "slug": "jayatra-handbag",
+      "sku": "P-1DRzoY",
+      "name": "JAYATRA HANDBAG",
+      "description": "Tas pria maskulin dengan bahan berkualitas premium",
+      "category": "handbag",
+      "categories": [
+        "handbag"
+      ],
+      "price": 520000,
+      "compare_at_price": 680000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcpraHjdqHC19kCcpqNnLPAxwZ6WRTOePuzDnHzFag.jpg",
+      "source_url": "https://reven.id/product/jayatra-handbag",
+      "updated_at": "2026-12-07T03:09:29.433Z"
+    },
+    {
+      "id": "khs",
+      "slug": "khs",
+      "sku": "P-Z19JTMq",
+      "name": "KEY HOLDER SLINGBAG",
+      "description": "Tas pria maskulin dengan bahan berkualitas premium",
+      "category": "tas-slingbag",
+      "categories": [
+        "tas-slingbag"
+      ],
+      "price": 432000,
+      "compare_at_price": 630000,
+      "discount_percent": 31,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcysbpNEfdHHiwjCcpJ7Ze7CO0dVG7S1qdcXzfDhLGhQ.jpg",
+      "source_url": "https://reven.id/product/khs",
+      "updated_at": "2026-12-10T03:01:11.073Z"
+    },
+    {
+      "id": "khalid-clucth",
+      "slug": "khalid-clucth",
+      "sku": "P-2qpuUY",
+      "name": "KHALID CLUCTH",
+      "description": "Khalid Clucth – Woxy Series dibuat dari kulit domba asli (genuine lambskin leather) yang memberikan kesan lebih soft & refined dibanding kulit biasa, membuat tas terlihat elegan tanpa terkesan berat atau kaku. Desainnya clean & structured,",
+      "category": "handbag",
+      "categories": [
+        "handbag"
+      ],
+      "price": 400100,
+      "compare_at_price": 829000,
+      "discount_percent": 51,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/LTAVv5G7j4LphQmLTAZFrVdN7ccZXCQCu8i4tldiEuag.jpg",
+      "source_url": "https://reven.id/product/khalid-clucth",
+      "updated_at": "2026-11-25T09:17:38.539Z"
+    },
+    {
+      "id": "khalid-pouch",
+      "slug": "khalid-pouch",
+      "sku": "P-1hBpgu",
+      "name": "KHALID POUCH",
+      "description": "Khalid HandBag – Woxy Series dibuat dari kulit domba asli (genuine lambskin leather) yang memberikan kesan lebih soft & refined dibanding kulit biasa, membuat tas terlihat elegan tanpa terkesan berat atau kaku. Desainnya clean &",
+      "category": "handbag",
+      "categories": [
+        "handbag"
+      ],
+      "price": 400100,
+      "compare_at_price": 829000,
+      "discount_percent": 51,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/LOl2vLVjujwpyKLOlYTGYoSNOOUkT825EYEX2VKg0A.jpg",
+      "source_url": "https://reven.id/product/khalid-pouch",
+      "updated_at": "2026-11-18T02:39:02.545Z"
+    },
+    {
+      "id": "lisbon-handbag",
+      "slug": "lisbon-handbag",
+      "sku": "P-1naknI",
+      "name": "LISBON HANDBAG",
+      "description": "Handbag pria maskulin dengan bahan berkualitas premium",
+      "category": "handbag",
+      "categories": [
+        "handbag"
+      ],
+      "price": 450000,
+      "compare_at_price": 650000,
+      "discount_percent": 30,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcprZDVFbCeCiIRCcpJcJD5ubAEVsqQuG7OsLczrc6g.jpg",
+      "source_url": "https://reven.id/product/lisbon-handbag",
+      "updated_at": "2026-12-08T03:05:04.340Z"
+    },
+    {
+      "id": "magnus-multibag",
+      "slug": "magnus-multibag",
+      "sku": "P-7qHjI",
+      "name": "MAGNUS MULTIBAG",
+      "description": "Tas pria maskulin dengan bahan berkualitas premium",
+      "category": "tas-slingbag",
+      "categories": [
+        "tas-slingbag"
+      ],
+      "price": 672000,
+      "compare_at_price": 880000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcpBBMhIPC1mLPDCcp6CEEUPO61NTxQNyKlLQXTSAGA.jpg",
+      "source_url": "https://reven.id/product/magnus-multibag",
+      "updated_at": "2026-12-04T13:25:43.409Z"
+    },
+    {
+      "id": "mahameru-waistbag",
+      "slug": "mahameru-waistbag",
+      "sku": "P-Z1PqPwk",
+      "name": "MAHAMERU WAISTBAG",
+      "description": "Waistbag pria maskulin dengan bahan berkualitas premium",
+      "category": "waistbag",
+      "categories": [
+        "waistbag"
+      ],
+      "price": 410000,
+      "compare_at_price": 540000,
+      "discount_percent": 24,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/Ccp4ylKaZgh4079CcpbrI1xxX5ARHKTuOchMejK7BQg.jpg",
+      "source_url": "https://reven.id/product/mahameru-waistbag",
+      "updated_at": "2026-12-04T13:37:13.331Z"
+    },
+    {
+      "id": "mahawira-minipouch",
+      "slug": "mahawira-minipouch",
+      "sku": "P-dDGIQ",
+      "name": "MAHAWIRA MINIPOUCH",
+      "description": "Minipouch pria maskulin dengan bahan berkualitas premium",
+      "category": "handbag",
+      "categories": [
+        "handbag"
+      ],
+      "price": 369000,
+      "compare_at_price": 480000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcPnVKYr7VcGf9jCcgAQCTjLsiKD4hRo630HMS5LHqcw.jpg",
+      "source_url": "https://reven.id/product/mahawira-minipouch",
+      "updated_at": "2026-12-14T03:06:26.356Z"
+    },
+    {
+      "id": "mahesa-multibag",
+      "slug": "mahesa-multibag",
+      "sku": "P-9c4mE",
+      "name": "MAHESA MULTIBAG",
+      "description": "Tas pria maskulin dengan bahan berkualitas premium",
+      "category": "handbag",
+      "categories": [
+        "handbag"
+      ],
+      "price": 567000,
+      "compare_at_price": 740000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcpUL8BabQZVCc9CcpcyQFYmbB0C8qQ1qMnsS1ayfmw.jpg",
+      "source_url": "https://reven.id/product/mahesa-multibag",
+      "updated_at": "2026-12-04T13:27:50.981Z"
+    },
+    {
+      "id": "marque-slingbag",
+      "slug": "marque-slingbag",
+      "sku": "P-ksQ9J",
+      "name": "MARQUE SLINGBAG",
+      "description": "Singbag pria maskulin dengan bahan berkualitas premium",
+      "category": "tas-slingbag",
+      "categories": [
+        "tas-slingbag"
+      ],
+      "price": 711000,
+      "compare_at_price": 1030000,
+      "discount_percent": 30,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcpUmOSQmBFzfd7Ccp9bjZg7JDv6KQRvySSaAbFg0B2A.jpg",
+      "source_url": "https://reven.id/product/marque-slingbag",
+      "updated_at": "2026-12-10T03:00:16.148Z"
+    },
+    {
+      "id": "mattew-handbag",
+      "slug": "mattew-handbag",
+      "sku": "P-Z1UmBMQ",
+      "name": "MATTHEW HANDBAG",
+      "description": "Handbag pria maskulin dengan bahan berkualitas premium",
+      "category": "handbag",
+      "categories": [
+        "handbag"
+      ],
+      "price": 558000,
+      "compare_at_price": 730000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcpD5Co00kdiJ0AeCcN01xfATFG2C4uSMSF7Q77R8AxA.jpg",
+      "source_url": "https://reven.id/product/mattew-handbag",
+      "updated_at": "2026-12-14T03:05:15.464Z"
+    },
+    {
+      "id": "maximus-belt",
+      "slug": "maximus-belt",
+      "sku": "P-Z2agy3",
+      "name": "MAXIMUS BELT",
+      "description": "Ikat Pinggang pria maskulin dengan bahan berkualitas premium",
+      "category": "ikat-pinggang",
+      "categories": [
+        "ikat-pinggang"
+      ],
+      "price": 260000,
+      "compare_at_price": 450000,
+      "discount_percent": 42,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/Ccpa70zTAKaIfpwCcN0mxVZtVQOs3JR7Cv0ZCD90ZKA.jpg",
+      "source_url": "https://reven.id/product/maximus-belt",
+      "updated_at": "2026-11-25T08:57:34.442Z"
+    },
+    {
+      "id": "mirage-bag",
+      "slug": "mirage-bag",
+      "sku": "P-Z2nEFUe",
+      "name": "MIRAGE WAISTBAG",
+      "description": "Tas pria maskulin dengan bahan berkualitas premium",
+      "category": "waistbag",
+      "categories": [
+        "waistbag"
+      ],
+      "price": 540000,
+      "compare_at_price": 710000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcpDu3EWnjmNij6CcpJqNvSChcEBSSEe8arGeDNm6aw.jpg",
+      "source_url": "https://reven.id/product/mirage-bag",
+      "updated_at": "2026-12-12T03:05:15.733Z"
+    },
+    {
+      "id": "nakula-pouch-bag",
+      "slug": "nakula-pouch-bag",
+      "sku": "P-ZdfL9W",
+      "name": "NAKULA POUCH BAG",
+      "description": "Tas pria maskulin dengan bahan berkualitas premium",
+      "category": "handbag",
+      "categories": [
+        "handbag"
+      ],
+      "price": 550000,
+      "compare_at_price": 720000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcDInOwJP0t1f9uCcDTWGczdM6HDZTDOYWqPQYQkWnA.jpg",
+      "source_url": "https://reven.id/product/nakula-pouch-bag",
+      "updated_at": "2026-12-04T13:37:49.185Z"
+    },
+    {
+      "id": "narendra-handbag",
+      "slug": "narendra-handbag",
+      "sku": "P-19fXdw",
+      "name": "NARENDRA HANDBAG",
+      "description": "Tas pria maskulin dengan bahan berkualitas premium",
+      "category": "handbag",
+      "categories": [
+        "handbag"
+      ],
+      "price": 472000,
+      "compare_at_price": 620000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcpupQEgiICiL89CcpzeaGib3ogMXxQ1mu2G5grEOo0w.jpg",
+      "source_url": "https://reven.id/product/narendra-handbag",
+      "updated_at": "2026-12-14T03:05:34.711Z"
+    },
+    {
+      "id": "nayaka-pouch",
+      "slug": "nayaka-pouch",
+      "sku": "P-ZYMddD",
+      "name": "NAYAKA POUCH",
+      "description": "Tas pria maskulin dengan bahan berkualitas premium",
+      "category": "handbag",
+      "categories": [
+        "handbag"
+      ],
+      "price": 450000,
+      "compare_at_price": 699000,
+      "discount_percent": 35,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/Ccpul7wXEuSQsEHCcpnU01csxIlw4S42SI8p8ebulQw.jpg",
+      "source_url": "https://reven.id/product/nayaka-pouch",
+      "updated_at": "2026-11-25T08:32:49.656Z"
+    },
+    {
+      "id": "nerow-backpack",
+      "slug": "nerow-backpack",
+      "sku": "P-WFg1O",
+      "name": "NEROW BACKPACK",
+      "description": "Nerow Backpack by Reven Leather.  Material : PULL-UP LEATHER // 100% FULL GRAIN LEATHER. Nerow Backpack adalah tas punggung premium yang dirancang untuk memenuhi kebutuhan gaya dan fungsi Anda. Dibuat dari kulit sapi asli jenis pull-up,",
+      "category": "backpack",
+      "categories": [
+        "backpack"
+      ],
+      "price": 1790000,
+      "compare_at_price": 2330000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/LVgH6aT9IMU5i1rLVg4Y4sGZOhCkSRHqGExCqBlFiQ.jpg",
+      "source_url": "https://reven.id/product/nerow-backpack",
+      "updated_at": "2026-12-07T03:08:03.295Z"
+    },
+    {
+      "id": "nerow-totebag",
+      "slug": "nerow-totebag",
+      "sku": "P-Z1g061R",
+      "name": "NEROW TOTEBAG",
+      "description": "Nerow Totebag by Reven Leather.  Material: PULL-UP LEATHER // 100% FULL GRAIN LEATHER. Nerow Totebag adalah tas jinjing premium yang dirancang untuk memenuhi kebutuhan gaya dan fungsi Anda. Dibuat dari kulit sapi asli jenis pull-up, tas",
+      "category": "tas-slingbag",
+      "categories": [
+        "tas-slingbag"
+      ],
+      "price": 960000,
+      "compare_at_price": 1250000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/LVOBd20VyaqnMLVjHzlQivCpmgiRThObI6a4UM8zzg.jpg",
+      "source_url": "https://reven.id/product/nerow-totebag",
+      "updated_at": "2026-12-08T03:04:07.370Z"
+    },
+    {
+      "id": "osiris-backpack",
+      "slug": "osiris-backpack",
+      "sku": "P-1VTYQd",
+      "name": "OSIRIS BACKPACK",
+      "description": "Tas ransel pria maskulin dengan bahan berkualitas premium",
+      "category": "backpack",
+      "categories": [
+        "backpack"
+      ],
+      "price": 1290000,
+      "compare_at_price": 1680000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcpurweM3sJIneCcpxlLLzFFiUn52QiuP800AFWXsA.jpg",
+      "source_url": "https://reven.id/product/osiris-backpack",
+      "updated_at": "2026-12-04T13:24:37.436Z"
+    },
+    {
+      "id": "oslo-multibag",
+      "slug": "oslo-multibag",
+      "sku": "P-Z2vTpEY",
+      "name": "OSLO SLINGBAG",
+      "description": "Tas pria maskulin dengan bahan berkualitas premium",
+      "category": "tas-slingbag",
+      "categories": [
+        "tas-slingbag"
+      ],
+      "price": 530000,
+      "compare_at_price": 690000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcpupQEgiICiL89CcplLcahTG4U7T5SsSOLdi5RSqyg.jpg",
+      "source_url": "https://reven.id/product/oslo-multibag",
+      "updated_at": "2026-12-12T03:05:31.956Z"
+    },
+    {
+      "id": "outlander-backpack",
+      "slug": "outlander-backpack",
+      "sku": "P-ZLQo8R",
+      "name": "OUTLANDER BACKPACK",
+      "description": "Tas Ransel pria maskulin dengan bahan berkualitas premium",
+      "category": "backpack",
+      "categories": [
+        "backpack"
+      ],
+      "price": 1230000,
+      "compare_at_price": 1998000,
+      "discount_percent": 38,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcPnsu5bTHp8fq7CcgHZzxTN1eHiOgTiC5mBEApIfhUg.jpg",
+      "source_url": "https://reven.id/product/outlander-backpack",
+      "updated_at": "2026-11-25T08:27:01.929Z"
+    },
+    {
+      "id": "pentador",
+      "slug": "pentador",
+      "sku": "P-6GRzQ",
+      "name": "PENTADOR PHONE BAG",
+      "description": "Tas smartphone dengan bahan 100% kulit sapi asli crazy horse",
+      "category": "aksesories",
+      "categories": [
+        "aksesories"
+      ],
+      "price": 190100,
+      "compare_at_price": 394000,
+      "discount_percent": 51,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcpDMwcZWHUZ0qHCcpNOtGIA1Ib9gWTtKYYsI8ZdNSvw.jpg",
+      "source_url": "https://reven.id/product/pentador",
+      "updated_at": "2026-11-24T09:23:55.861Z"
+    },
+    {
+      "id": "prabu-wallet",
+      "slug": "prabu-wallet",
+      "sku": "P-19E9kp",
+      "name": "PRABU WALLET",
+      "description": "Dompet pria maskulin dengan bahan berkualitas premium",
+      "category": "dompet",
+      "categories": [
+        "dompet"
+      ],
+      "price": 251000,
+      "compare_at_price": 370000,
+      "discount_percent": 32,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcpDMwcZWHUZ0qHCcpp0kGTFDM4E8uQtmTDTTCzdW5sA.jpg",
+      "source_url": "https://reven.id/product/prabu-wallet",
+      "updated_at": "2026-12-15T03:07:51.852Z"
+    },
+    {
+      "id": "rama-mini-pouch",
+      "slug": "rama-mini-pouch",
+      "sku": "P-Z1KsC3M",
+      "name": "RAMA MINI POUCH",
+      "description": "Minipouch pria maskulin dengan bahan berkualitas premium",
+      "category": "handbag",
+      "categories": [
+        "handbag"
+      ],
+      "price": 387000,
+      "compare_at_price": 510000,
+      "discount_percent": 24,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcyaFjiVm9YVCCdCcpVpgCdRwBV5JuSoKGNUObKknHpQ.jpg",
+      "source_url": "https://reven.id/product/rama-mini-pouch",
+      "updated_at": "2026-12-14T03:06:13.041Z"
+    },
+    {
+      "id": "ranger",
+      "slug": "ranger",
+      "sku": "P-9h50K",
+      "name": "RANGER WALLET",
+      "description": "Dompet pria maskulin dengan bahan berkualitas premium",
+      "category": "dompet",
+      "categories": [
+        "dompet"
+      ],
+      "price": 157000,
+      "compare_at_price": 210000,
+      "discount_percent": 25,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcprA87P9ogfHXZCcpQTUvua14cKTSfqCGJFxcbd50g.jpg",
+      "source_url": "https://reven.id/product/ranger",
+      "updated_at": "2026-12-04T13:39:23.399Z"
+    },
+    {
+      "id": "leather-balm",
+      "slug": "leather-balm",
+      "sku": "P-Z27Ha4g",
+      "name": "REVEN LEATHER BALM",
+      "description": "Membantu merawat produk kulit anda.",
+      "category": "aksesories",
+      "categories": [
+        "aksesories"
+      ],
+      "price": 115000,
+      "compare_at_price": 150000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/hEFAS20SWhID0HnhEFQlIN6xOMPctLTtWHPIKwjCofZQ.jpg",
+      "source_url": "https://reven.id/product/leather-balm",
+      "updated_at": "2026-12-04T13:40:00.402Z"
+    },
+    {
+      "id": "rogue",
+      "slug": "rogue",
+      "sku": "P-1B2nXT",
+      "name": "ROGUE WALLET",
+      "description": "Dompet pria maskulin dengan bahan berkualitas premium",
+      "category": "dompet",
+      "categories": [
+        "dompet"
+      ],
+      "price": 161000,
+      "compare_at_price": 210000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CeKd0V4KP0eyHCYCeKYSwvPOHygEMWQqmRDpCieYPQsQ.jpg",
+      "source_url": "https://reven.id/product/rogue",
+      "updated_at": "2026-12-15T03:09:29.484Z"
+    },
+    {
+      "id": "rover-slingbag",
+      "slug": "rover-slingbag",
+      "sku": "P-ZHx292",
+      "name": "ROVER SLINGBAG",
+      "description": "Tas pria maskulin dengan bahan berkualitas premium",
+      "category": "tas-slingbag",
+      "categories": [
+        "tas-slingbag"
+      ],
+      "price": 570000,
+      "compare_at_price": 750000,
+      "discount_percent": 24,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcySbRr9sOHXzTCcy52dEUICnaz5pTUebNR5SDGyqEw.jpg",
+      "source_url": "https://reven.id/product/rover-slingbag",
+      "updated_at": "2026-12-04T13:31:13.280Z"
+    },
+    {
+      "id": "sadewa-multibag",
+      "slug": "sadewa-multibag",
+      "sku": "P-ZhQTX6",
+      "name": "SADEWA MULTIBAG",
+      "description": "Multibag pria maskulin dengan bahan berkualitas premium",
+      "category": "handbag",
+      "categories": [
+        "handbag"
+      ],
+      "price": 640000,
+      "compare_at_price": 840000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcyBEIp41f2VsRTCcynJU8c9ZgsCo8RyizCEp5gfPjJA.jpg",
+      "source_url": "https://reven.id/product/sadewa-multibag",
+      "updated_at": "2026-12-11T03:01:11.018Z"
+    },
+    {
+      "id": "saka-card-holder",
+      "slug": "saka-card-holder",
+      "sku": "P-Abopk",
+      "name": "SAKA  CARD HOLDER",
+      "description": "Card Holder simple dan nyaman dibawa kemanapun",
+      "category": "aksesories",
+      "categories": [
+        "aksesories"
+      ],
+      "price": 147000,
+      "compare_at_price": 200000,
+      "discount_percent": 26,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcyD6byxGzcFLTpCcy28Ht1YDRaQQgQeOFlnHbweP4rg.jpg",
+      "source_url": "https://reven.id/product/saka-card-holder",
+      "updated_at": "2026-12-04T13:39:30.441Z"
+    },
+    {
+      "id": "sayekti-belt",
+      "slug": "sayekti-belt",
+      "sku": "P-Z17jeGg",
+      "name": "SAYEKTI BELT",
+      "description": "Ikat Pinggang pria maskulin dengan bahan berkualitas premium",
+      "category": "ikat-pinggang",
+      "categories": [
+        "ikat-pinggang"
+      ],
+      "price": 278000,
+      "compare_at_price": 370000,
+      "discount_percent": 24,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcyBx0dDqzoGsodCcyNttttmz7oJJQThWKi7CB9cMQfw.jpg",
+      "source_url": "https://reven.id/product/sayekti-belt",
+      "updated_at": "2026-12-15T03:08:18.833Z"
+    },
+    {
+      "id": "steiner",
+      "slug": "steiner",
+      "sku": "P-ZJNhEK",
+      "name": "STAINER SLINGBAG",
+      "description": "Tas pria maskulin dengan bahan berkualitas premium",
+      "category": "tas-slingbag",
+      "categories": [
+        "tas-slingbag"
+      ],
+      "price": 580000,
+      "compare_at_price": 760000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcDISFvfUlc6CosCcDtWh6yP9JzsyZSVmm3Hax6PfgQ.jpg",
+      "source_url": "https://reven.id/product/steiner",
+      "updated_at": "2026-12-11T03:01:42.761Z"
+    },
+    {
+      "id": "torino-belt",
+      "slug": "torino-belt",
+      "sku": "P-1xIonz",
+      "name": "TORINO BELT",
+      "description": "Ikat Pinggang pria maskulin dengan bahan berkualitas premium",
+      "category": "ikat-pinggang",
+      "categories": [
+        "ikat-pinggang"
+      ],
+      "price": 300000,
+      "compare_at_price": 390000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcuPMYt058huh1CCcDSvIvz1X9vKH1RyC13AGwzntR2Q.jpg",
+      "source_url": "https://reven.id/product/torino-belt",
+      "updated_at": "2026-12-15T03:07:13.737Z"
+    },
+    {
+      "id": "vintage",
+      "slug": "vintage",
+      "sku": "P-1JDPNB",
+      "name": "VINTAGE WALLET",
+      "description": "Dompet pria maskulin dengan bahan berkualitas premium",
+      "category": "dompet",
+      "categories": [
+        "dompet"
+      ],
+      "price": 297000,
+      "compare_at_price": 390000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcD7bwqUXVSGsz5CcDBXKLIB4iphisSE778dfNa5VGg.jpg",
+      "source_url": "https://reven.id/product/vintage",
+      "updated_at": "2026-12-08T03:04:19.995Z"
+    },
+    {
+      "id": "virello-wallet",
+      "slug": "virello-wallet",
+      "sku": "P-Z1nWXYe",
+      "name": "VIRELLO WALLET",
+      "description": "Virello Wallet by Reven Leather . Material: NATURAL LEATHER // 100% FULL GRAIN LEATHER. Virello Wallet adalah dompet pria eksklusif dari Reven yang hadir dengan desain elegan dan mewah. Dibuat dari kulit sapi Jawa asli berkualitas premium,",
+      "category": "dompet",
+      "categories": [
+        "dompet"
+      ],
+      "price": 184000,
+      "compare_at_price": 240000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/LVOUR7HyxfI7Lw0LVjImnX5JQGdnX7RwejHPC8lICk1g.jpg",
+      "source_url": "https://reven.id/product/virello-wallet",
+      "updated_at": "2026-12-15T03:09:39.679Z"
+    },
+    {
+      "id": "xavier-wallet",
+      "slug": "xavier-wallet",
+      "sku": "P-2ppscW",
+      "name": "XAVIER WALLET",
+      "description": "Dompet pria maskulin dengan bahan berkualitas premium",
+      "category": "dompet",
+      "categories": [
+        "dompet"
+      ],
+      "price": 154000,
+      "compare_at_price": 210000,
+      "discount_percent": 26,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcDOPgYfOwk7hC4CcDDoouqrPYCEvGQ6GKckUbd5PVA.jpg",
+      "source_url": "https://reven.id/product/xavier-wallet",
+      "updated_at": "2026-12-04T13:39:53.795Z"
+    },
+    {
+      "id": "yudistira-slingbag",
+      "slug": "yudistira-slingbag",
+      "sku": "P-17LaDl",
+      "name": "YUDISTIRA SLINGBAG",
+      "description": "Tas pria maskulin dengan bahan berkualitas premium",
+      "category": "tas-slingbag",
+      "categories": [
+        "tas-slingbag"
+      ],
+      "price": 890000,
+      "compare_at_price": 1160000,
+      "discount_percent": 23,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/CcD7zt0hCSvaflpCcD33tQiPMKrCj8TDC7LyQBVzVbFA.jpg",
+      "source_url": "https://reven.id/product/yudistira-slingbag",
+      "updated_at": "2026-12-10T03:00:32.017Z"
+    },
+    {
+      "id": "yunus-slingbag",
+      "slug": "yunus-slingbag",
+      "sku": "P-1AAE1V",
+      "name": "YUNUS SLINGBAG",
+      "description": "Tas pria maskulin dengan bahan berkualitas premium",
+      "category": "tas-slingbag",
+      "categories": [
+        "tas-slingbag"
+      ],
+      "price": 530000,
+      "compare_at_price": 770000,
+      "discount_percent": 31,
+      "currency": "IDR",
+      "stock_status": "in_stock",
+      "image_url": "https://img.berdu.my.id/img/1200/uxm9lsluyiyk8jep/Lf1AHVYzPj5cLcpLf1I6KoKk33jL1wTtuyTJ7FJoptg.jpg",
+      "source_url": "https://reven.id/product/yunus-slingbag",
+      "updated_at": "2026-12-12T03:02:50.186Z"
+    }
+  ]
+}

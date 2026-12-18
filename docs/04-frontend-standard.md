@@ -1,0 +1,595 @@
+# 04 — Standar Frontend (Preact)
+
+Status: **berlaku** · Versi: **3.0** · Terakhir diubah: 2026-12-18
+
+Dokumen ini adalah kontrak tampilan storefront Reven. Versi 3.0 menetapkan arah visual
+**Calm Minimalist Editorial**: tenang, low-contrast, netral, dengan garis rambut 1 px,
+foto produk yang dominan, dan tipografi sans yang bersih. Referensi visual kanonik ada di
+[`mockup-reference.html`](mockup-reference.html). Semua aturan di sini mengikat dan tidak
+boleh dilanggar tanpa memperbarui dokumen ini lebih dulu.
+
+> **Batas penting:** perombakan visual **tidak mengubah kontrak API backend**.
+> Endpoint, query param, bentuk `data`/`meta`, kode error, dan tipe uang tetap mengikuti
+> [`03-api-contract.md`](03-api-contract.md). Frontend hanya mengubah cara data disajikan.
+
+---
+
+## 0. Ringkasan perubahan v3.0
+
+| Area | Keputusan v3.0 |
+|------|----------------|
+| Palet | Soft Linen, Subtle Stone, Soft Charcoal, Muted Taupe, hairline `#E3DFD8` |
+| Tipografi | DM Sans (judul & brand) + Plus Jakarta Sans (body, UI, harga) |
+| Layout | Container 1280 px, header satu baris 72 px, **tanpa announcement strip** |
+| Foto | Kartu & kategori **4:5**, hero 4:3.6, `object-fit: cover`, latar Subtle Stone |
+| Radius | 4–8 px (`--radius-xs` s.d. `--radius-md`); tanpa pill & badge mengambang |
+| Komponen | Header pencarian inline melebar, value strip, 5 kartu kategori, grid produk bersih, footer 4 kolom charcoal |
+| Interaksi | Hover halus (zoom gambar halus, underline), tanpa `translateY`/shadow mengambang |
+| Batasan | Preact + TypeScript strict + CSS Modules, data API nyata, tanpa framework CSS baru |
+
+> Perubahan dari v2.0: announcement bar dihapus, serif Playfair diganti DM Sans, palet
+> krem/cognac diganti linen/taupe, radius diperkecil, dan CTA utama memakai Soft Charcoal.
+
+---
+
+## 1. Stack
+
+| Kebutuhan | Pilihan | Alasan |
+|-----------|---------|--------|
+| UI | Preact 10 | 4 KB, API mirip React, cukup untuk katalog |
+| Bahasa | TypeScript strict | kontrak API terasa saat coding |
+| Build | Vite 5 | dev server cepat, output ES2020 |
+| State | `@preact/signals` | reaktif tanpa boilerplate, tanpa provider |
+| Routing | `preact-router` | 30 baris kode, history API |
+| Styling | CSS custom properties + CSS Modules | scoped, nol dependency runtime |
+| Test | Vitest + `@testing-library/preact` | ringan, jalan di CI |
+
+Tidak dipakai: framework CSS (Tailwind/Bootstrap), state manager besar, GraphQL,
+SSR/SSG, library i18n berat, library UI/ikon penuh.
+
+**Aturan:** tidak menambah dependency runtime untuk kebutuhan visual. Semua efek, ikon,
+dan layout dibuat dengan CSS/SVG inline.
+
+---
+
+## 2. Arah visual
+
+Tiga kata yang menjadi patokan setiap keputusan desain: **tenang, netral, editorial**.
+
+Ciri yang wajib terasa:
+
+- **Whitespace lega.** Section dipisah jarak besar (`--section-y`), bukan tumpukan kartu rapat.
+- **Foto sebagai fokus.** Gambar produk besar, konsisten, latar netral; teks tidak bersaing.
+- **Low-contrast & netral.** Latar linen `#F7F6F3`, permukaan stone `#EFECE7`, teks charcoal
+  `#2D2A26`, aksen taupe `#7D6B5D`. Tidak ada warna neon atau merah menyala.
+- **Garis rambut & sudut halus.** Pemisah 1 px `#E3DFD8`, radius 4–8 px, bayangan sangat tipis.
+  Tidak ada badge mengambang berbentuk pill atau kartu “melayang”.
+- **Tipografi sans yang tenang.** DM Sans untuk heading & brand, Plus Jakarta Sans untuk body,
+  navigasi, tombol, dan harga. Tidak ada serif dekoratif.
+- **Satu aksen kuat per layar.** CTA utama solid Soft Charcoal; aksi sekunder berupa tautan teks
+  bergaris bawah rambut. Eyebrow memakai Muted Taupe.
+
+Yang dihindari: gradien neon, sudut tajam, shadow hitam pekat, teks seluruhnya uppercase,
+badge diskon merah menyala, animasi yang mengalihkan perhatian dari foto, dan announcement bar
+di atas header.
+
+---
+
+## 3. Design tokens
+
+`src/styles/tokens.css` adalah **satu-satunya sumber** warna, spacing, radius, shadow, dan
+tipografi. Komponen **dilarang** menulis hex, `px` ajaib untuk spacing, atau nama font langsung.
+
+### 3.1 Warna
+
+```css
+:root {
+  /* Palet inti */
+  --color-linen:        #f7f6f3; /* latar utama halaman */
+  --color-stone:        #efece7; /* permukaan kartu, panel, media */
+  --color-stone-hover:  #e7e3dc; /* hover permukaan / skeleton */
+  --color-hairline:     #e3dfd8; /* garis 1 px, border */
+  --color-charcoal:     #2d2a26; /* teks utama, CTA, footer */
+  --color-warm-gray:    #6e6963; /* teks sekunder */
+  --color-taupe:        #7d6b5d; /* aksen tenang: eyebrow, tautan, status aktif */
+  --color-taupe-dark:   #66564a; /* hover CTA / aksen */
+  --color-taupe-soft:   #f0ebe4; /* tint lembut untuk badge & notice */
+
+  /* Netral & status */
+  --color-white:        #ffffff;
+  --color-on-dark:      #f7f6f3; /* teks di atas charcoal */
+  --color-on-dark-muted:#c6bfb5; /* teks sekunder di atas charcoal */
+  --color-on-dark-line: rgba(247, 246, 243, 0.12); /* garis di atas charcoal */
+  --color-danger:       #8c4a42;
+  --color-success:      #5c6f58;
+
+  /* Alias kompatibilitas (nama lama tetap dipetakan ke palet v3) */
+  --color-cream: var(--color-linen);   --color-sand: var(--color-stone);
+  --color-espresso: var(--color-charcoal); --color-cognac: var(--color-taupe);
+  --color-line: var(--color-hairline); --color-muted: var(--color-warm-gray);
+}
+```
+
+Kontras yang sudah diverifikasi (WCAG 2.1 AA):
+
+| Kombinasi | Rasio ± | Pemakaian |
+|-----------|---------|-----------|
+| Charcoal di Linen | 13.2:1 | teks utama, judul |
+| Warm Gray di Linen | 5.0:1 | deskripsi sekunder |
+| Taupe di Linen | 4.6:1 | eyebrow, aksen teks, tautan |
+| Linen di Charcoal | 13.2:1 | tombol CTA utama, footer, band gelap |
+| On-dark-muted di Charcoal | 7.9:1 | teks footer |
+| Taupe-dark di Taupe-soft | 5.9:1 | badge diskon & notice |
+
+Aturan pemakaian:
+
+- `--color-linen` = latar `body` dan section terang.
+- `--color-stone` = kartu, panel, ringkasan keranjang, tile kategori, permukaan gambar.
+- `--color-charcoal` = teks utama, **satu-satunya CTA solid**, footer, band kontras.
+- `--color-taupe` = eyebrow, status aktif, aksen teks, badge; bukan latar tombol utama.
+- `--color-hairline` = semua garis 1 px pemisah dan border kartu/input.
+- `--color-danger` hanya untuk aksi destruktif (“Hapus”, “Kosongkan”), bukan untuk harga coret.
+
+### 3.2 Spacing
+
+Skala 4 px dengan lompatan besar untuk section:
+
+```css
+--space-1: 4px;    --space-2: 8px;    --space-3: 12px;   --space-4: 16px;
+--space-5: 24px;   --space-6: 32px;   --space-7: 40px;   --space-8: 48px;
+--space-9: 64px;   --space-10: 80px;  --space-11: 96px;  --space-12: 128px;
+--section-y: clamp(52px, 7vw, 84px);
+```
+
+- Jarak antar section memakai `--section-y`.
+- Padding kartu: `--space-4` s.d. `--space-5`.
+- Padding halaman horizontal memakai `--gutter`.
+
+### 3.3 Radius & bayangan
+
+```css
+--radius-xs: 4px;
+--radius-sm: 6px;
+--radius-md: 8px;
+--radius-lg: 10px;
+--radius-xl: 12px;
+--radius-pill: 999px;
+
+--shadow-xs: 0 1px 2px rgba(45, 42, 38, 0.04);
+--shadow-sm: 0 2px 8px rgba(45, 42, 38, 0.05);
+--shadow-md: 0 10px 28px rgba(45, 42, 38, 0.07);
+--shadow-lg: 0 20px 48px rgba(45, 42, 38, 0.1);
+```
+
+- Radius utama 4–8 px: kartu, media, input, dan tombol memakai `--radius-sm`/`--radius-md`.
+  `--radius-pill` hanya untuk kasus khusus, bukan untuk kartu atau CTA.
+- Bayangan netral dan sangat tipis; kartu default **tanpa shadow** dan hanya mengandalkan
+  border rambut + zoom gambar halus saat hover.
+- Tidak ada `translateY` atau kartu melayang saat hover.
+
+### 3.4 Layout & gerak
+
+```css
+--container: 1280px;
+--gutter: clamp(16px, 4vw, 32px);
+--header-height: 72px;
+--announcement-height: 0px; /* announcement strip sudah tidak ada */
+--transition: 180ms ease;
+--transition-slow: 300ms ease;
+```
+
+- Breakpoint: **640 / 900 / 1200 px**, mobile-first (`min-width`).
+- Animasi hanya `opacity` dan `transform`, durasi ≤ 320 ms, hormati
+  `prefers-reduced-motion`.
+
+---
+
+## 4. Tipografi
+
+```css
+--font-display: "DM Sans", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+--font-body: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+```
+
+Dua family, tidak lebih. Dimuat dari Google Fonts dengan `display=swap`, `preconnect`,
+dan subset latin. DM Sans dipakai **hemat** untuk heading utama dan brand; seluruh UI, body,
+navigasi, tombol, dan harga memakai Plus Jakarta Sans.
+
+| Peran | Font | Ukuran | Aturan |
+|-------|------|--------|--------|
+| Brand `REVEN` | Display | 17–18 px | uppercase, tracking `0.22em`, weight 600 |
+| Brand sublabel `LEATHER GOODS` | Body | 8–9 px | uppercase, tracking `0.24em`, weight 500 |
+| Hero H1 | Display | `clamp(28px, 3.6vw, 44px)` | weight 500, line-height 1.18, tracking `-0.02em` |
+| Judul section H2 | Display | `clamp(24px, 2.8vw, 30px)` | weight 500, line-height 1.2 |
+| Nama produk (kartu) | Body | 13.5 px | weight 500, line-height 1.45 |
+| Judul halaman detail | Display | `clamp(28px, 3.6vw, 42px)` | weight 500 |
+| Body / deskripsi | Body | 14–15 px | line-height 1.7–1.8, maksimal 68ch |
+| Navigasi | Body | 13 px | sentence case, tracking normal, warna Warm Gray |
+| Harga | Body | 13.5 px (kartu), 24–30 px (detail) | weight 600, `font-variant-numeric: tabular-nums` |
+| Eyebrow / label | Body | 11 px | uppercase, tracking `0.2em`, warna Muted Taupe |
+
+Aturan:
+
+- Heading (`h1`–`h4`) memakai `--font-display`; body, navigasi, tombol, nama produk, dan harga
+  memakai `--font-body`.
+- Jangan memakai uppercase untuk paragraf, navigasi, tombol, atau nama produk.
+- Maksimal dua weight berbeda dalam satu layar.
+- Angka harga selalu memakai `tabular-nums` agar tidak “melompat” saat cart berubah.
+
+---
+
+## 5. Struktur folder
+
+```
+frontend/src/
+├── main.tsx                 # mount <App /> ke #app
+├── app.tsx                  # shell: header, outlet route, footer
+├── routes/
+│   ├── home.tsx             # hero tenang, value strip, 5 kategori, produk pilihan, workshop, testimoni
+│   ├── catalog.tsx          # /produk, /kategori/:slug
+│   ├── product.tsx          # /produk/:slug
+│   ├── cart.tsx             # /keranjang
+│   ├── how-to-order.tsx     # /cara-order
+│   └── not-found.tsx
+├── components/
+│   ├── header.tsx           # header satu baris + pencarian inline melebar + cart
+│   ├── footer.tsx           # footer 4 kolom charcoal
+│   ├── product-card.tsx     # kartu produk 4:5 + grid
+│   ├── product-gallery.tsx  # galeri detail + thumbnail
+│   ├── filter-bar.tsx       # chip kategori, pencarian, sort, reset
+│   ├── price.tsx            # satu-satunya tempat format rupiah
+│   ├── badge.tsx            # badge diskon & stok
+│   ├── link.tsx             # <a href> bertipe wajib
+│   ├── skeleton.tsx
+│   └── empty-state.tsx
+├── lib/
+│   ├── api.ts               # semua fetch, typed
+│   ├── format.ts            # formatRupiah, formatDate, imageUrl
+│   ├── seo.ts               # document.title + meta description
+│   ├── use-async.ts         # loading → ready | error + AbortController
+│   └── whatsapp.ts          # handoff order
+├── state/
+│   └── cart.ts              # signal + persist localStorage
+└── styles/
+    ├── tokens.css
+    ├── global.css
+    ├── components.module.css
+    └── routes.module.css
+```
+
+Aturan:
+
+- **Route = container.** Boleh memanggil `api.*` dan menyimpan state halaman.
+- **Component = presentational.** Menerima props, tidak fetch, tidak tahu URL.
+- Tidak ada folder `utils/`. Helper kecil jadi fungsi di file yang memakainya.
+- Satu file = satu komponen dengan **named export**.
+- Tidak ada `fetch` di komponen/route; semua lewat `lib/api.ts`.
+
+---
+
+## 6. Data & state (ringkas)
+
+- Kontrak API tidak berubah. Tipe di `lib/api.ts` tetap cermin `03-api-contract.md`.
+- Uang disimpan sebagai integer rupiah; format hanya saat render lewat `<Price />`.
+- Filter katalog hidup di URL: kategori sebagai segmen path (`/kategori/:slug`), pencarian
+  `?q=`, urutan `?sort=`, dan halaman `?page=` — bukan signal global.
+- Cart memakai `@preact/signals` dan dipersist ke `localStorage` (hanya cart).
+- Loading: `idle → loading → ready | error`; skeleton saat loading, `empty-state` saat kosong.
+- Semua request memakai `AbortController`; hasil basi diabaikan.
+
+---
+
+## 7. Komponen standar
+
+### 7.1 Header satu baris (tanpa announcement strip)
+
+- Announcement bar **dihapus**; header langsung berada di atas konten.
+- Sticky di `top: 0`, latar Soft Linen semi-transparan dengan `backdrop-filter: blur(10px)`,
+  garis bawah 1 px `--color-hairline`.
+- Tinggi 72 px desktop, 72 px mobile. Satu baris: brand kiri, navigasi tengah, aksi kanan.
+- Brand: `REVEN` (Display 17 px, uppercase, tracking `0.22em`, weight 600) + sublabel
+  `LEATHER GOODS` (Body 8 px, uppercase, tracking `0.24em`, Warm Gray).
+- Navigasi utama (desktop ≥ 900 px): **Tas, Dompet, Ransel, Aksesoris, Cara Order**.
+  Item aktif memakai teks Soft Charcoal + garis bawah 1 px charcoal; non-aktif Warm Gray.
+  - Tas → `/produk` (katalog penuh; kontrak API belum punya kategori induk “tas”).
+  - Dompet → `/kategori/dompet`; Ransel → `/kategori/backpack`; Aksesoris → `/kategori/aksesories`.
+  - Cara Order → `/cara-order`.
+- Aksi kanan:
+  - **Pencarian inline** — tombol ikon kaca pembesar; saat diklik, kolom input melebar ke kiri
+    (transisi width/opacity ±260 ms) dengan border rambut, background putih, tombol tutup ×,
+    dan fokus otomatis. Submit menuju `/produk?q=<kata>`; `Escape` menutup. Saat terbuka,
+    navigasi diredupkan (`opacity: .3`). Lebar input 190 px desktop / 110 px mobile.
+  - **Keranjang** — tombol bordered `--radius-sm`, ikon + label “Keranjang” (≥ 640 px) +
+    penghitung jumlah kotak kecil `--radius-xs` berlatar charcoal.
+  - **Menu mobile** (< 900 px) — tombol ikon yang membuka panel nav di bawah header.
+- Pencarian tertutup memakai `tabindex="-1"` dan `aria-hidden="true"`; tombol ikon memakai
+  `aria-label`. Kontrol aksi minimal 36 × 36 px dengan area klik nyaman.
+
+### 7.2 Navbar
+
+- Navbar menyatu dengan header satu baris (§7.1); tidak ada bar terpisah.
+- Tidak ada tautan Blog di header; blog tetap tersedia lewat tautan eksternal di footer/konten
+  sampai route blog tersedia di storefront.
+- Mobile: nav berubah menjadi panel linen di bawah header dengan pemisah rambut antar item;
+  pencarian tetap inline di header, bukan di dalam panel menu.
+- Item aktif di mobile memakai warna Muted Taupe.
+
+### 7.3 Product card
+
+- Gambar **rasio 4:5** (`aspect-ratio: 4 / 5`), `object-fit: cover`, latar Subtle Stone, border
+  1 px `--color-hairline`, sudut `--radius-sm` (6 px). Rasio ini wajib sama di beranda, katalog,
+  dan produk terkait.
+- **Tanpa badge mengambang.** Diskon ditampilkan sebagai teks inline `-26%` (11 px, Muted Taupe)
+  di sebelah harga coret; produk stok habis memakai label netral kecil “Stok habis” di sudut
+  kiri bawah gambar (latar linen, `--radius-xs`) plus `opacity: .55` pada gambar.
+- Body kartu tanpa latar/padding kotak: urutan kategori (11 px, Warm Gray) → nama (Body 13.5 px,
+  weight 500, maksimal 2 baris) → baris harga (`<Price />`, IDR, weight 600) + diskon inline.
+- Harga coret memakai Warm Gray + `line-through`, **bukan** merah.
+- Hover: zoom gambar halus `scale(1.02)` (300 ms); tidak ada `translateY` atau shadow.
+- Aksi cepat berupa **tautan teks bergaris rambut** “+ Keranjang” (11 px, weight 500) yang
+  berubah menjadi “Ditambahkan” selama ±2,4 detik; disabled untuk stok habis. Umpan balik
+  diumumkan lewat `role="status"` di halaman. Aksi cepat tersedia di beranda **dan** katalog.
+- Grid: 2 kolom (mobile), 3 kolom ≥ 820 px, 4 kolom ≥ 1120 px. Empat kartu pertama
+  `loading="eager"`, sisanya `lazy`.
+
+### 7.4 Filter / sort bar
+
+- Dua baris di desktop: baris tab kategori **gaya underline** (bukan pill) dan baris alat
+  (pencarian + urutan).
+- Tab kategori: teks 13 px Warm Gray, garis bawah 1 px transparan; aktif = teks Soft Charcoal,
+  weight 500, garis bawah charcoal. Jumlah produk kecil (10 px) di kanan tab.
+- Pencarian: input `--radius-sm` dengan border rambut dan latar putih, tombol “Cari” bordered,
+  tombol × untuk menghapus kata kunci; urutan memakai `<select>` dengan label terlihat.
+- Saat filter aktif (kategori, kata kunci, atau urutan bukan “Terbaru”), tautan **Reset**
+  muncul di baris alat dan mengembalikan tampilan ke `/produk`.
+- Selama kategori dimuat, baris tab menampilkan skeleton; tidak ada chip kosong.
+- Hasil pencarian diumumkan lewat `role="status"` (“1–12 dari 19 produk · halaman 1 dari 2”).
+- Bar tidak sticky; berada tepat di bawah page head.
+
+### 7.5 Cart summary
+
+- Panel Subtle Stone, border 1 px rambut, radius `--radius-md` (8 px), padding 24 px.
+- Judul Display 22 px, lalu baris Subtotal, Ongkir (“Dihitung CS”), dan Total estimasi
+  dengan angka besar (Body 24 px, weight 600, `tabular-nums`).
+- CTA utama **full width** Soft Charcoal dengan teks Linen, radius `--radius-sm`:
+  “Lanjut pesan via WhatsApp”. Di bawahnya catatan kecil tentang konfirmasi stok/ongkir dan
+  alamat ambil di toko.
+- Stepper qty tiap baris dibatasi 1–20; tombol − nonaktif pada qty 1 dan + nonaktif pada qty 20.
+  Perubahan qty diumumkan lewat `aria-live="polite"`.
+- Di desktop panel sticky di bawah header; di mobile tampil setelah daftar item.
+- Total wajib memakai `<Price />` / `formatRupiah`; tidak ada perhitungan ongkir di client.
+
+### 7.6 Footer 4 kolom
+
+- Latar Soft Charcoal, teks `--color-on-dark` / `--color-on-dark-muted`, tanpa radius.
+- Empat kolom di desktop (`4fr 2fr 2fr 4fr`, gap 48 px): **Brand**, **Katalog**, **Bantuan**,
+  **Workshop & Kontak**. Di tablet 2 kolom, di mobile 1 kolom.
+- Kolom brand: wordmark Display 18 px + sublabel `LEATHER GOODS`, paragraf singkat, tautan
+  WhatsApp CS bergaris bawah rambut.
+- Kolom katalog: Semua produk, Tas selempang, Dompet kulit, Ransel & kerja, Aksesoris.
+- Kolom bantuan: Cara order, Keranjang belanja, Garansi & perawatan, Pengiriman.
+- Kolom workshop & kontak: alamat toko, jam operasional (Senin–Sabtu, 09.00–17.00 WIB), email.
+- Bar bawah: garis 1 px `--color-on-dark-line`, copyright kiri, “Transfer bank & e-wallet ·
+  Dikirim ke seluruh Indonesia” kanan.
+
+### 7.7 Tombol & badge
+
+- Tinggi minimal 44 px, radius `--radius-sm` (6 px), padding 10 × 22 px, font Body 13 px
+  weight 500, sentence case (tanpa uppercase/tracking lebar).
+- Varian:
+  - `btnPrimary` — latar Soft Charcoal, teks Linen → hover **Muted Taupe dark** `#66564a`.
+  - `btnOutline` — border rambut, teks Soft Charcoal, transparan → hover latar Subtle Stone
+    dengan border taupe.
+  - `btnGhost` — latar Subtle Stone, teks Soft Charcoal → hover Stone Hover.
+  - `btnLight` — latar Linen, teks Soft Charcoal (untuk band gelap) → hover putih.
+- Fokus: `:focus-visible` outline 2 px Muted Taupe, offset 2 px; di atas charcoal memakai Linen.
+- Badge diskon & stok tersedia: latar Taupe-soft, teks Taupe-dark, radius `--radius-xs`.
+  Badge stok habis: Subtle Stone + Warm Gray. Tidak ada badge berbentuk pill mengambang.
+
+### 7.8 Harga
+
+- Hanya `<Price />` yang boleh menampilkan nominal. `formatRupiah` tetap satu-satunya
+  implementasi format.
+- `compare_at_price` ditampilkan coret hanya bila lebih besar dari harga.
+- Harga besar (detail) memakai Body 24–30 px weight 600, `tabular-nums`, bukan serif.
+
+---
+
+## 8. Struktur section per halaman
+
+### 8.1 Beranda (`/`)
+
+1. **Header satu baris** (global, tanpa announcement strip).
+2. **Hero 50/50 tenang** — kiri: eyebrow “Atelier Kulit Asli · Malang”, H1 “Tas dan dompet
+   kulit sapi asli, dibuat tenang untuk pemakaian harian.”, paragraf singkat, satu CTA solid
+   “Lihat Koleksi” → `/produk` + tautan teks “Cara Order & Konsultasi” → `/cara-order`.
+   Kanan: foto produk (rasio 4:3.6, `--radius-md`, border rambut) dari produk terbaru API.
+3. **Value strip 4 kolom** — bergaris rambut atas/bawah, tanpa ikon: 100% Kulit Sapi Asli,
+   Garansi Jahitan, Buatan Malang, Pengiriman Seluruh Indonesia. 2 kolom di mobile.
+4. **Kategori** — lima kartu potret 4:5 (Tas Selempang, Dompet Kulit, Ransel & Kerja, Tote Bag,
+   Aksesoris) dengan foto produk pertama dari API per kategori, label + jumlah produk di bawah
+   gambar. Grid 2 kolom mobile → 3 → 5 kolom desktop.
+5. **Produk pilihan** — tab garis bawah (Semua, Tas, Dompet, Ransel, Aksesoris) yang memfilter
+   maksimal 8 kartu dari `fetchProducts({ sort: "newest", page_size: 24 })`. Setiap kartu
+   memiliki aksi cepat “+ Keranjang”. Skeleton saat loading, `empty-state` saat kosong/error.
+6. **Material & Workshop** — blok 2 kolom: foto produk (kiri) + narasi kulit full-grain,
+   tiga poin bernomor `01`–`03` (pilih & konsultasi, pembayaran, pengiriman), tautan
+   “Cara order & konsultasi”.
+7. **Testimoni** — tiga kartu Subtle Stone berbingkai rambut dengan kutipan, nama, dan kota.
+
+Data produk dan kategori wajib berasal dari API; tidak ada produk dummy di route.
+
+### 8.2 Katalog (`/produk` dan `/kategori/:slug`)
+
+1. Page head: breadcrumb kecil (Beranda / Katalog / Kategori), H1 Display, lead satu kalimat.
+   Untuk kategori, lead memakai deskripsi kategori dari API bila ada.
+2. Filter/sort bar: chip kategori dengan jumlah produk, pencarian, urutan, dan tautan Reset.
+   Semua perubahan menulis ulang URL dan mereset halaman ke 1.
+3. Baris meta hasil (`role="status"`): rentang produk, total, kata kunci, dan nomor halaman.
+4. Grid produk 12 per halaman memakai komponen kartu yang sama dengan beranda.
+5. Pagination (tombol Sebelumnya/Berikutnya + “Halaman x dari y”), hanya muncul bila > 1 halaman.
+6. State: skeleton chip + skeleton grid saat memuat, `empty-state` untuk hasil kosong (CTA
+   “Reset filter” bila filter aktif), error state dengan tombol coba lagi.
+7. `/kategori/:slug` memakai layout yang sama; H1 = nama kategori dari API. Slug tak dikenal
+   menampilkan lead “Kategori tidak ditemukan” dan tetap menyediakan filter kategori.
+
+### 8.3 Detail produk (`/produk/:slug`)
+
+1. Breadcrumb: Beranda / Katalog / Kategori / Nama produk.
+2. Dua kolom di desktop:
+   - **Kiri:** galeri foto 4:5 besar, latar Subtle Stone, radius `--radius-md`, `fetchpriority="high"`,
+     dengan caption pandangan aktif dan tiga thumbnail (tampak penuh, detail kulit, detail
+     jahitan). API saat ini hanya mengirim satu `image_url`, jadi ketiga tampilan memakai foto
+     yang sama dengan crop/zoom berbeda; komponen siap menerima foto tambahan bila kontrak
+     API berkembang.
+   - **Kanan:** kategori (uppercase Muted Taupe) → H1 Display → harga + badge stok → catatan hemat →
+     deskripsi → baris qty + “Tambah ke keranjang” (charcoal) + “Tanya via WhatsApp” (outline,
+     full width) → panel **Material & perawatan** (material, konstruksi, karakter patina,
+     perawatan) → meta list (SKU, kategori, diperbarui, pengiriman) → fine print.
+3. Kolom kanan sticky hanya pada viewport tinggi (≥ 900 × 1000 px) agar CTA tidak terpotong
+   di laptop pendek.
+4. Notifikasi `aria-live` setelah menambah ke cart + tautan ke keranjang.
+5. **Produk terkait** — maksimal 4 kartu, judul “Masih dari {kategori}”.
+
+### 8.4 Keranjang (`/keranjang`)
+
+1. Page head: breadcrumb, H1 Display + lead.
+2. Dua kolom di desktop:
+   - **Daftar item:** tiap baris = gambar 84–96 px (rasio 1:1, radius kecil), nama, harga satuan, stepper qty,
+     total baris, tautan hapus. Baris memakai permukaan Subtle Stone + border rambut.
+   - **Cart summary** sesuai §7.5.
+3. Aksi: lanjut belanja, kosongkan keranjang dengan konfirmasi inline.
+4. Empty state: breadcrumb + page head, lalu “Keranjang masih kosong” + CTA “Mulai belanja”.
+5. Handoff WhatsApp berisi daftar produk, qty, dan total estimasi; format pesan tidak berubah.
+
+### 8.5 Cara order (`/cara-order`)
+
+1. Page head: breadcrumb, H1 Display + lead.
+2. **Langkah** bernomor 01–04 dalam kartu Subtle Stone (2 kolom desktop, 1 kolom mobile):
+   pilih produk, kirim pesanan, konfirmasi stok & ongkir, bayar & terima.
+3. **Info grid** 3 kartu: Pembayaran, Pengiriman, Garansi & perawatan.
+4. **Contact band** Soft Charcoal dengan daftar kontak dan CTA “Mulai belanja”.
+
+### 8.6 404
+
+- Eyebrow “404” dengan garis tipis kiri-kanan, H1 Display besar, satu paragraf, dua CTA
+  (Buka katalog / Ke beranda). Tanpa breadcrumb dan tanpa band gelap.
+
+---
+
+## 9. Aturan styling
+
+- **Token wajib.** Tidak ada hex, `rgba`, nama font, atau nilai spacing ajaib di file
+  `*.module.css`. Pengecualian: overlay transparan berbasis token warna boleh memakai
+  `color-mix()`/`rgba` di `global.css` saja.
+- CSS Modules untuk komponen & route; `tokens.css` + `global.css` hanya untuk fondasi.
+- Mobile-first, `min-width`. Tidak ada layout desktop yang “diturunkan” dengan `max-width`.
+- Container: `max-width: var(--container)`, padding inline `var(--gutter)`.
+- Garis pemisah 1 px `--color-hairline`; hindari border tebal.
+- Permukaan bergantian: Soft Linen → Subtle Stone (kartu/panel) → Soft Charcoal (band kontras
+  & footer). Maksimal satu band gelap per halaman di luar footer.
+- Rasio foto: kartu, kategori, dan detail **4:5**; hero 4:3.6; gambar keranjang 1:1.
+- `prefers-reduced-motion` mematikan transform/zoom, bukan hanya mempercepat.
+
+---
+
+## 10. Aksesibilitas
+
+- Target WCAG 2.1 AA; kontras teks ≥ 4.5:1 (token sudah dipilih untuk itu).
+- Struktur landmark: `<header>`, `<nav aria-label>`, `<main id="main">`, `<footer>`.
+- Semua interaktif = `<button>`/`<a>`; tidak ada `<div onclick>`.
+- `aria-label` untuk tombol ikon (cart, menu, pencarian, qty).
+- Fokus terlihat: `:focus-visible { outline: 2px solid var(--color-taupe); outline-offset: 2px }`.
+- Form: `<label>` eksplisit (boleh `sr-only`), error dekat field, `aria-live="polite"` untuk
+  perubahan cart dan hasil filter.
+- `lang="id"` di `<html>`; `alt` gambar = nama produk, bukan “gambar”.
+- Target sentuh minimal 44 × 44 px; jarak antar kontrol ≥ 8 px.
+- Tidak mengandalkan warna saja untuk status (selalu ada teks: “Stok habis”, “-26%”).
+
+---
+
+## 11. Performa
+
+- Bundel awal ≤ 60 KB gzip; cek laporan `npm run build`.
+- Route di-`lazy` bila > 20 KB (`import()` + `<Suspense>` skeleton).
+- Gambar: `imageUrl(url, 600)` untuk kartu, `1200` untuk hero/detail. `width`/`height`
+  eksplisit, `loading="lazy"` kecuali empat kartu pertama & hero (`fetchpriority="high"`).
+- Font: maksimal 2 family, `display=swap`, subset latin, `preconnect`.
+- SVG inline per ikon; tidak ada library ikon penuh.
+- Jangan menambah gambar dekoratif besar; ornamen dibuat dengan CSS.
+
+---
+
+## 12. Testing frontend
+
+- Unit: `lib/format.ts` (rupiah, URL gambar), `state/cart.ts` (tambah, qty, total,
+  persistensi), `api.ts` (mapping error & query string).
+- Komponen: render `product-card` dengan fixture, cek nama/harga/alt/rasio.
+- Integrasi: render `App` di jsdom, mock `fetch`, cek alur beranda → katalog → detail →
+  keranjang → cara order.
+- Vitest terpisah di `vitest.config.ts` (`jsdom`, `restoreMocks: true`).
+- Tidak ada snapshot besar; assert perilaku, bukan markup.
+- Gate PR: `npm run typecheck`, `npm run test`, `npm run build` hijau.
+
+---
+
+## 13. Checklist review frontend
+
+- [ ] Semua warna/spacing/radius/shadow/font memakai token (§3–§4)
+- [ ] Tanpa announcement bar; header satu baris dengan pencarian inline melebar (§7.1–§7.2)
+- [ ] Kartu produk 4:5 tanpa badge mengambang, harga IDR lewat `<Price />` (§7.3)
+- [ ] Filter/sort bar, cart summary, dan footer 4 kolom sesuai §7.4–§7.6
+- [ ] Struktur section tiap halaman sesuai §8
+- [ ] State loading, empty, dan error ada di setiap halaman data
+- [ ] Alur beli bisa diselesaikan dengan keyboard saja
+- [ ] Kontras AA, `prefers-reduced-motion` dihormati
+- [ ] Tidak ada `fetch` di komponen/route, tidak ada perubahan kontrak API
+- [ ] `npm run typecheck`, `npm run test`, `npm run build` hijau
+- [ ] Bundel tidak naik > 10% tanpa alasan
+
+---
+
+## 14. Catatan sinkronisasi implementasi
+
+**2026-12-18 — redesain Calm Minimalist Editorial (v3.0)**
+
+- `styles/tokens.css` & `styles/global.css`: palet linen/stone/charcoal/taupe, font DM Sans +
+  Plus Jakarta Sans, radius 4–8 px, `--container: 1280px`, `--header-height: 72px`, tombol
+  radius 6 px dengan CTA charcoal, fokus taupe. Alias nama token v2 dipertahankan agar
+  komponen lama tetap valid.
+- `index.html`: preload DM Sans + Plus Jakarta Sans, `theme-color` `#2d2a26`.
+- `components/header.tsx`: announcement bar dihapus (`announcement-bar.tsx` dihapus);
+  header satu baris dengan pencarian inline yang melebar ke kiri, tombol tutup, `Escape`,
+  submit ke `/produk?q=`, penghitung keranjang kotak kecil.
+- `components/footer.tsx`: footer charcoal 4 kolom (Brand, Katalog, Bantuan, Workshop & Kontak).
+- `components/product-card.tsx`: kartu bersih tanpa badge mengambang; diskon inline di
+  sebelah harga; aksi cepat teks “+ Keranjang”; hover hanya zoom gambar halus.
+- `routes/home.tsx`: hero 50/50 dengan satu CTA solid + tautan teks, value strip 4 kolom,
+  5 kartu kategori, tab filter garis bawah + grid produk pilihan dengan aksi cepat,
+  section Material & Workshop 2 kolom, 3 kartu testimoni.
+- `routes/catalog.tsx`: menambahkan aksi cepat “+ Keranjang” pada grid dengan umpan balik
+  `aria-live`, memakai gaya tab underline & kartu baru.
+- `styles/components.module.css` & `styles/routes.module.css`: ditulis ulang mengikuti token
+  dan pola v3; tidak ada kelas announcement tersisa.
+- Referensi visual disimpan di `docs/mockup-reference.html`.
+- Verifikasi: `npm run typecheck`, `npm run test` (36 test), `npm run build`; QA visual di
+  1440/1024/768/390/360 px tanpa overflow horizontal; pencarian melebar, tab beranda,
+  quick add, dan halaman keranjang berfungsi.
+
+**2026-12-17 — katalog, detail produk, keranjang, cara order, 404**
+
+- `routes/catalog.tsx`: breadcrumb + lead dari deskripsi kategori, meta hasil berupa rentang
+  produk, filter URL-sync dengan kategori sebagai segmen path, skeleton chip, dan CTA reset.
+- `components/filter-bar.tsx`: props `loading` dan `onReset`; tombol hapus pencarian; skeleton
+  pill kategori; tautan Reset muncul hanya saat filter aktif.
+- `components/product-gallery.tsx` (baru): galeri 4:5 dengan caption + tiga thumbnail
+  (penuh/detail kulit/detail jahitan) dari satu `image_url` API; siap menerima foto tambahan.
+- `routes/product.tsx`: memakai `ProductGallery`, panel “Material & perawatan”, CTA WhatsApp
+  full width, dan sticky kolom kanan hanya pada viewport tinggi.
+- `routes/cart.tsx`: breadcrumb pada state isi dan kosong, stepper qty dibatasi 1–20 dengan
+  tombol disabled, label CTA “Lanjut pesan via WhatsApp”; format pesan WhatsApp tidak berubah.
+- `routes/how-to-order.tsx`: breadcrumb, nomor langkah `01`–`04`, dan teks langkah mengikuti
+  label tombol keranjang terbaru.
+- `routes/not-found.tsx`: eyebrow 404 bergaris, judul display besar, paragraf, dua CTA.
+- `styles/components.module.css`: blok galeri, skeleton chip, kolom pencarian + tombol hapus,
+  tautan reset. `styles/routes.module.css`: panel material, CTA WhatsApp, gaya 404, nomor langkah.

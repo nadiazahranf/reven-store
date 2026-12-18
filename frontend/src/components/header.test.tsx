@@ -1,0 +1,150 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/preact";
+import Router, { Route } from "preact-router";
+import { Header } from "@/components/header";
+import { clearCart } from "@/state/cart";
+import type { Category } from "@/lib/api";
+
+const categories: Category[] = [
+  { slug: "dompet", name: "Dompet", product_count: 17 },
+  { slug: "ikat-pinggang", name: "Ikat Pinggang", product_count: 5 },
+  { slug: "tas-slingbag", name: "Slingbag", product_count: 19 },
+  { slug: "waistbag", name: "Waistbag", product_count: 4 },
+  { slug: "handbag", name: "Handbag", product_count: 24 },
+  { slug: "aksesories", name: "Aksesoris", product_count: 5 },
+  { slug: "backpack", name: "Backpack", product_count: 4 },
+  { slug: "grafir-nama", name: "Grafir Nama", product_count: 1 },
+  { slug: "totebag", name: "Totebag", product_count: 1 },
+  { slug: "sleeve", name: "Sleeve", product_count: 3 },
+];
+
+beforeEach(() => {
+  clearCart();
+  localStorage.clear();
+  window.history.replaceState(null, "", "/");
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () =>
+      new Response(JSON.stringify({ data: categories, meta: { total: categories.length } }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    ),
+  );
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+describe("Header", () => {
+  it("menampilkan brand, navigasi utama, dan utilitas", async () => {
+    render(<Header />);
+
+    const logo = screen.getByAltText("Reven Leather");
+    expect(logo.getAttribute("src")).toBe("/reven-logo.jpg");
+    expect(screen.getByRole("link", { name: "Semua Produk" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Kategori/ })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Testimoni" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Blog" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Keranjang, 0 item" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Login" })).toBeTruthy();
+    await waitFor(() => expect(fetch).toHaveBeenCalled());
+  });
+
+  it("membuka mega menu dua kolom berisi 10 kategori dari API", async () => {
+    render(<Header />);
+    fireEvent.click(screen.getByRole("button", { name: /Kategori/ }));
+
+    const region = await screen.findByRole("region", { name: "Kategori produk" });
+    expect(region).toBeTruthy();
+    expect(await screen.findByText("Tas & Perjalanan")).toBeTruthy();
+    expect(screen.getByText("Dompet & Detail")).toBeTruthy();
+
+    for (const name of [
+      "Slingbag",
+      "Waistbag",
+      "Handbag",
+      "Backpack",
+      "Totebag",
+      "Sleeve",
+      "Dompet",
+      "Ikat Pinggang",
+      "Aksesoris",
+    ]) {
+      expect(screen.getByRole("link", { name })).toBeTruthy();
+    }
+
+    const grafir = screen.getByRole("link", { name: /Grafir Nama/ });
+    expect(grafir.getAttribute("href")).toBe("/kategori/grafir-nama");
+    expect(screen.getByText("Opsional")).toBeTruthy();
+    expect(screen.getByText("Bisa request di detail produk")).toBeTruthy();
+  });
+
+  it("menutup mega menu dan search dengan Escape atau klik di luar", async () => {
+    render(<Header />);
+
+    const categoryButton = screen.getByRole("button", { name: /Kategori/ });
+    fireEvent.click(categoryButton);
+    expect(await screen.findByRole("region", { name: "Kategori produk" })).toBeTruthy();
+    fireEvent.keyDown(document, { key: "Escape" });
+    await waitFor(() =>
+      expect(screen.queryByRole("region", { name: "Kategori produk" })).toBeNull(),
+    );
+
+    fireEvent.click(categoryButton);
+    expect(await screen.findByRole("region", { name: "Kategori produk" })).toBeTruthy();
+    fireEvent.mouseDown(document.body);
+    await waitFor(() =>
+      expect(screen.queryByRole("region", { name: "Kategori produk" })).toBeNull(),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Buka pencarian" }));
+    expect(screen.getByRole("button", { name: "Tutup pencarian" })).toBeTruthy();
+    fireEvent.keyDown(document, { key: "Escape" });
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Tutup pencarian" })).toBeNull(),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Buka pencarian" }));
+    expect(screen.getByRole("button", { name: "Tutup pencarian" })).toBeTruthy();
+    fireEvent.mouseDown(document.body);
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Tutup pencarian" })).toBeNull(),
+    );
+  });
+
+  it("membuka mega menu saat Kategori di-hover dan menutupnya saat pointer keluar", async () => {
+    render(<Header />);
+    const wrap = screen.getByRole("button", { name: /Kategori/ }).parentElement!;
+
+    fireEvent.mouseEnter(wrap);
+    expect(await screen.findByRole("region", { name: "Kategori produk" })).toBeTruthy();
+
+    fireEvent.mouseLeave(wrap);
+    await waitFor(() =>
+      expect(screen.queryByRole("region", { name: "Kategori produk" })).toBeNull(),
+    );
+  });
+
+  it("meneruskan pencarian ke URL katalog", async () => {
+    render(
+      <>
+        <Header />
+        <Router>
+          <Route path="/" component={() => <div>Beranda</div>} />
+          <Route path="/produk" component={() => <div>Katalog</div>} />
+        </Router>
+      </>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Buka pencarian" }));
+
+    const input = screen.getByLabelText("Cari produk");
+    fireEvent.input(input, { target: { value: "dompet" } });
+    fireEvent.submit(input.closest("form")!);
+
+    expect(window.location.pathname).toBe("/produk");
+    expect(window.location.search).toBe("?q=dompet");
+  });
+});

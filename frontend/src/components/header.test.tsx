@@ -76,10 +76,10 @@ describe("Header", () => {
       expect(screen.getByRole("link", { name })).toBeTruthy();
     }
 
-    const grafir = screen.getByRole("link", { name: /Grafir Nama/ });
+    const grafir = screen.getByRole("link", { name: "Grafir Nama" });
     expect(grafir.getAttribute("href")).toBe("/kategori/grafir-nama");
-    expect(screen.getByText("Opsional")).toBeTruthy();
-    expect(screen.getByText("Bisa request di detail produk")).toBeTruthy();
+    expect(screen.queryByText("Opsional")).toBeNull();
+    expect(screen.queryByText("Bisa request di detail produk")).toBeNull();
   });
 
   it("menutup mega menu dan search dengan Escape atau klik di luar", async () => {

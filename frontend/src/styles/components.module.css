@@ -33,6 +33,7 @@
 }
 
 .nav {
+  position: relative;
   display: none;
   align-items: center;
   gap: var(--space-5);
@@ -99,7 +100,7 @@
   top: 100%;
   left: 50%;
   z-index: 50;
-  width: min(600px, calc(100vw - 32px));
+  width: min(480px, calc(100vw - 32px));
   padding-top: 8px;
   transform: translateX(-50%);
 }
@@ -109,7 +110,25 @@
   border: 1px solid var(--color-hairline);
   border-radius: var(--radius-md);
   background: var(--color-linen);
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 14px 32px rgba(45, 42, 38, 0.08), var(--shadow-sm);
+}
+
+.megaBackdrop {
+  display: none;
+  position: fixed;
+  inset: var(--header-height) 0 0;
+  z-index: 30;
+  background: rgba(45, 42, 38, 0.12);
+  animation: megaBackdropIn 180ms ease;
+}
+
+@keyframes megaBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .megaGrid {
@@ -131,7 +150,7 @@
 }
 
 .megaGroupTitle {
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--space-3);
   font-family: var(--font-body);
   font-size: 12px;
   font-weight: 600;
@@ -142,15 +161,14 @@
 .megaList {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 
 .megaItem {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
   margin-inline: -10px;
-  padding: 7px 10px;
+  padding: 8px 10px;
   border-radius: var(--radius-xs);
   font-family: var(--font-body);
   font-size: 13px;
@@ -162,32 +180,6 @@
 
 .megaItem:hover {
   background: var(--color-stone);
-}
-
-.megaItemRow {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.megaTag {
-  display: inline-flex;
-  align-items: center;
-  padding: 1px 6px;
-  border-radius: var(--radius-xs);
-  background: var(--color-taupe-soft);
-  color: var(--color-taupe-dark);
-  font-size: 10px;
-  font-weight: 500;
-  line-height: 1.6;
-}
-
-.megaHint {
-  font-size: 11px;
-  font-weight: 400;
-  line-height: 1.5;
-  color: var(--color-warm-gray);
 }
 
 .megaSkeletonTitle,
@@ -248,6 +240,13 @@
   align-items: center;
   gap: var(--space-2);
   flex-shrink: 0;
+}
+
+.utilityGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
 }
 
 .searchWrap {
@@ -467,10 +466,6 @@
   font-size: 11.5px;
 }
 
-.mobileMega .megaHint {
-  font-size: 10.5px;
-}
-
 .mobileLogin {
   display: none;
   justify-content: center;
@@ -521,6 +516,10 @@
 @media (min-width: 900px) {
   .nav {
     display: flex;
+  }
+
+  .megaBackdrop {
+    display: block;
   }
 
   .menuButton {

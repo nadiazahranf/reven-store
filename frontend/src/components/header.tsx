@@ -269,15 +269,7 @@ export function Header() {
                     class={styles.megaItem}
                     onClick={handleMegaLink}
                   >
-                    <span class={styles.megaItemRow}>
-                      <span>{item.name}</span>
-                      {item.slug === "grafir-nama" && (
-                        <span class={styles.megaTag}>Opsional</span>
-                      )}
-                    </span>
-                    {item.slug === "grafir-nama" && (
-                      <span class={styles.megaHint}>Bisa request di detail produk</span>
-                    )}
+                    {item.name}
                   </Link>
                 </li>
               ))}
@@ -289,212 +281,222 @@ export function Header() {
   }
 
   return (
-    <header
-      ref={headerRef}
-      class={searchOpen ? `${styles.header} ${styles.headerSearchOpen}` : styles.header}
-    >
-      <div class={`container ${styles.headerInner}`}>
-        <Link href="/" class={styles.brand} aria-label="Reven Leather — beranda">
-          <img
-            src="/reven-logo.jpg"
-            alt="Reven Leather"
-            class={styles.brandLogo}
-            width="40"
-            height="40"
-          />
-        </Link>
-
-        <nav
-          class={searchOpen ? `${styles.nav} ${styles.navDim}` : styles.nav}
-          aria-label="Navigasi utama"
-        >
-          <Link
-            href="/produk"
-            class={
-              isProductsActive ? `${styles.navLink} ${styles.navLinkActive}` : styles.navLink
-            }
-            aria-current={isProductsActive ? "page" : undefined}
-          >
-            Semua Produk
-          </Link>
-
-          <div
-            ref={megaRef}
-            class={styles.megaWrap}
-            onMouseEnter={openMegaByHover}
-            onMouseLeave={scheduleMegaClose}
-          >
-            <button
-              ref={categoryButtonRef}
-              type="button"
-              class={
-                isCategoryActive
-                  ? `${styles.categoryButton} ${styles.categoryButtonActive}`
-                  : styles.categoryButton
-              }
-              aria-expanded={megaOpen}
-              aria-controls="category-mega"
-              onClick={toggleMega}
-            >
-              Kategori
-              <ChevronIcon open={megaOpen} />
-            </button>
-
-            {megaOpen && (
-              <div
-                id="category-mega"
-                class={styles.megaPanel}
-                onMouseEnter={clearHoverTimer}
-              >
-                <div class={styles.megaCard} role="region" aria-label="Kategori produk">
-                  {renderMegaContent()}
-                </div>
-              </div>
-            )}
-          </div>
-
-          <a
-            href="/#testimoni"
-            data-native
-            class={`${styles.navLink} ${styles.navSecondary}`}
-            onClick={goToTestimoni}
-          >
-            Testimoni
-          </a>
-          <a
-            href={BLOG_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            class={`${styles.navLink} ${styles.navSecondary}`}
-          >
-            Blog
-          </a>
-        </nav>
-
-        <div class={styles.headerActions}>
-          <form
-            ref={searchRef}
-            class={searchOpen ? `${styles.searchWrap} ${styles.searchOpen}` : styles.searchWrap}
-            role="search"
-            onSubmit={search}
-          >
-            <label class="sr-only" for="header-search">
-              Cari produk
-            </label>
-            <input
-              ref={inputRef}
-              id="header-search"
-              class={styles.searchInput}
-              type="search"
-              placeholder="Cari Produk..."
-              value={term}
-              tabIndex={searchOpen ? 0 : -1}
-              aria-hidden={!searchOpen}
-              autocomplete="off"
-              onInput={(event) => setTerm((event.target as HTMLInputElement).value)}
-              onKeyDown={onSearchKey}
+    <>
+      <header
+        ref={headerRef}
+        class={searchOpen ? `${styles.header} ${styles.headerSearchOpen}` : styles.header}
+      >
+        <div class={`container ${styles.headerInner}`}>
+          <Link href="/" class={styles.brand} aria-label="Reven Leather — beranda">
+            <img
+              src="/reven-logo.jpg"
+              alt="Reven Leather"
+              class={styles.brandLogo}
+              width="40"
+              height="40"
             />
-            {searchOpen && (
-              <button
-                type="button"
-                class={styles.searchClose}
-                aria-label="Tutup pencarian"
-                onClick={closeSearch}
-              >
-                <CloseIcon size={16} />
-              </button>
-            )}
-            {searchOpen ? (
-              <button type="submit" class={styles.searchToggle} aria-label="Cari">
-                <SearchIcon />
-              </button>
-            ) : (
-              <button
-                type="button"
-                class={styles.searchToggle}
-                aria-label="Buka pencarian"
-                aria-expanded={searchOpen}
-                aria-controls="header-search"
-                onClick={openSearch}
-              >
-                <SearchIcon />
-              </button>
-            )}
-          </form>
-
-          <Link href="/keranjang" class={styles.cartLink} aria-label={`Keranjang, ${cartCount.value} item`}>
-            <CartIcon />
-            <span class={styles.cartLabel}>Keranjang</span>
-            <span class={styles.cartCount} aria-hidden="true">
-              {cartCount.value}
-            </span>
           </Link>
 
-          <Link href="/login" class={styles.loginLink}>
-            Login
-          </Link>
-
-          <button
-            type="button"
-            class={styles.menuButton}
-            aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-nav"
-            onClick={toggleMenu}
+          <nav
+            class={searchOpen ? `${styles.nav} ${styles.navDim}` : styles.nav}
+            aria-label="Navigasi utama"
           >
-            {menuOpen ? <CloseIcon /> : <MenuIcon />}
-          </button>
-        </div>
-      </div>
-
-      {menuOpen && (
-        <div class={styles.mobileNavWrap}>
-          <nav id="mobile-nav" class={`container ${styles.mobileNav}`} aria-label="Navigasi seluler">
             <Link
               href="/produk"
-              class={styles.mobileNavLink}
+              class={
+                isProductsActive ? `${styles.navLink} ${styles.navLinkActive}` : styles.navLink
+              }
               aria-current={isProductsActive ? "page" : undefined}
-              onClick={closeMobileNav}
             >
               Semua Produk
             </Link>
 
-            <button
-              type="button"
-              class={styles.mobileNavLink}
-              aria-expanded={mobileCategoryOpen}
-              aria-controls="category-mega-mobile"
-              onClick={toggleMobileCategory}
+            <div
+              ref={megaRef}
+              class={styles.megaWrap}
+              onMouseEnter={openMegaByHover}
+              onMouseLeave={scheduleMegaClose}
             >
-              Kategori
-              <ChevronIcon open={mobileCategoryOpen} />
-            </button>
+              <button
+                ref={categoryButtonRef}
+                type="button"
+                class={
+                  isCategoryActive
+                    ? `${styles.categoryButton} ${styles.categoryButtonActive}`
+                    : styles.categoryButton
+                }
+                aria-expanded={megaOpen}
+                aria-controls="category-mega"
+                onClick={toggleMega}
+              >
+                Kategori
+                <ChevronIcon open={megaOpen} />
+              </button>
 
-            {mobileCategoryOpen && (
-              <div id="category-mega-mobile" class={styles.mobileMega}>
-                {renderMegaContent()}
-              </div>
-            )}
+              {megaOpen && (
+                <div
+                  id="category-mega"
+                  class={styles.megaPanel}
+                  onMouseEnter={clearHoverTimer}
+                >
+                  <div class={styles.megaCard} role="region" aria-label="Kategori produk">
+                    {renderMegaContent()}
+                  </div>
+                </div>
+              )}
+            </div>
 
-            <a href="/#testimoni" data-native class={styles.mobileNavLink} onClick={goToTestimoni}>
+            <a
+              href="/#testimoni"
+              data-native
+              class={`${styles.navLink} ${styles.navSecondary}`}
+              onClick={goToTestimoni}
+            >
               Testimoni
             </a>
             <a
               href={BLOG_URL}
               target="_blank"
               rel="noopener noreferrer"
-              class={styles.mobileNavLink}
-              onClick={closeMobileNav}
+              class={`${styles.navLink} ${styles.navSecondary}`}
             >
               Blog
             </a>
-            <Link href="/login" class={`${styles.mobileNavLink} ${styles.mobileLogin}`} onClick={closeMobileNav}>
-              Login
-            </Link>
           </nav>
+
+          <div class={styles.headerActions}>
+            <div class={styles.utilityGroup}>
+              <form
+                ref={searchRef}
+                class={searchOpen ? `${styles.searchWrap} ${styles.searchOpen}` : styles.searchWrap}
+                role="search"
+                onSubmit={search}
+              >
+                <label class="sr-only" for="header-search">
+                  Cari produk
+                </label>
+                <input
+                  ref={inputRef}
+                  id="header-search"
+                  class={styles.searchInput}
+                  type="search"
+                  placeholder="Cari Produk..."
+                  value={term}
+                  tabIndex={searchOpen ? 0 : -1}
+                  aria-hidden={!searchOpen}
+                  autocomplete="off"
+                  onInput={(event) => setTerm((event.target as HTMLInputElement).value)}
+                  onKeyDown={onSearchKey}
+                />
+                {searchOpen && (
+                  <button
+                    type="button"
+                    class={styles.searchClose}
+                    aria-label="Tutup pencarian"
+                    onClick={closeSearch}
+                  >
+                    <CloseIcon size={16} />
+                  </button>
+                )}
+                {searchOpen ? (
+                  <button type="submit" class={styles.searchToggle} aria-label="Cari">
+                    <SearchIcon />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    class={styles.searchToggle}
+                    aria-label="Buka pencarian"
+                    aria-expanded={searchOpen}
+                    aria-controls="header-search"
+                    onClick={openSearch}
+                  >
+                    <SearchIcon />
+                  </button>
+                )}
+              </form>
+
+              <Link
+                href="/keranjang"
+                class={styles.cartLink}
+                aria-label={`Keranjang, ${cartCount.value} item`}
+              >
+                <CartIcon />
+                <span class={styles.cartLabel}>Keranjang</span>
+                <span class={styles.cartCount} aria-hidden="true">
+                  {cartCount.value}
+                </span>
+              </Link>
+
+              <Link href="/login" class={styles.loginLink}>
+                Login
+              </Link>
+            </div>
+
+            <button
+              type="button"
+              class={styles.menuButton}
+              aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-nav"
+              onClick={toggleMenu}
+            >
+              {menuOpen ? <CloseIcon /> : <MenuIcon />}
+            </button>
+          </div>
         </div>
-      )}
-    </header>
+
+        {menuOpen && (
+          <div class={styles.mobileNavWrap}>
+            <nav id="mobile-nav" class={`container ${styles.mobileNav}`} aria-label="Navigasi seluler">
+              <Link
+                href="/produk"
+                class={styles.mobileNavLink}
+                aria-current={isProductsActive ? "page" : undefined}
+                onClick={closeMobileNav}
+              >
+                Semua Produk
+              </Link>
+
+              <button
+                type="button"
+                class={styles.mobileNavLink}
+                aria-expanded={mobileCategoryOpen}
+                aria-controls="category-mega-mobile"
+                onClick={toggleMobileCategory}
+              >
+                Kategori
+                <ChevronIcon open={mobileCategoryOpen} />
+              </button>
+
+              {mobileCategoryOpen && (
+                <div id="category-mega-mobile" class={styles.mobileMega}>
+                  {renderMegaContent()}
+                </div>
+              )}
+
+              <a href="/#testimoni" data-native class={styles.mobileNavLink} onClick={goToTestimoni}>
+                Testimoni
+              </a>
+              <a
+                href={BLOG_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                class={styles.mobileNavLink}
+                onClick={closeMobileNav}
+              >
+                Blog
+              </a>
+              <Link href="/login" class={`${styles.mobileNavLink} ${styles.mobileLogin}`} onClick={closeMobileNav}>
+                Login
+              </Link>
+            </nav>
+          </div>
+        )}
+      </header>
+
+      {megaOpen && <div class={styles.megaBackdrop} aria-hidden="true" />}
+    </>
   );
 }
 

@@ -327,15 +327,15 @@ export function Home() {
         </div>
       </section>
 
-      <section class={`container ${styles.section} ${styles.categorySection}`} aria-labelledby="kategori-title">
-        <div class={styles.sectionHead}>
+      <section class={`container ${styles.homeSection} ${styles.categorySection}`} aria-labelledby="kategori-title">
+        <div class={styles.homeSectionHead}>
           <div>
-            <p class={styles.sectionEyebrow}>Kategori</p>
-            <h2 id="kategori-title" class={styles.sectionTitle}>
+            <p class={styles.homeSectionEyebrow}>Kategori</p>
+            <h2 id="kategori-title" class={styles.homeSectionTitle}>
               Lima siluet utama.
             </h2>
           </div>
-          <Link href="/produk" class={styles.sectionLink}>
+          <Link href="/produk" class={styles.homeSectionLink}>
             Lihat semua produk
           </Link>
         </div>
@@ -401,11 +401,11 @@ export function Home() {
           ))}
       </section>
 
-      <section class={`container ${styles.section} ${styles.productSection}`} aria-labelledby="produk-title">
+      <section class={`container ${styles.homeSection} ${styles.productSection}`} aria-labelledby="produk-title">
         <div class={styles.productHead}>
           <div>
-            <p class={styles.sectionEyebrow}>Katalog</p>
-            <h2 id="produk-title" class={styles.sectionTitle}>
+            <p class={styles.homeSectionEyebrow}>Katalog</p>
+            <h2 id="produk-title" class={styles.homeSectionTitle}>
               Produk pilihan.
             </h2>
           </div>
@@ -460,8 +460,8 @@ export function Home() {
             />
           ))}
 
-        <div class={styles.sectionFoot}>
-          <Link href="/produk?sort=newest" class={styles.sectionLink}>
+        <div class={styles.homeSectionFoot}>
+          <Link href="/produk?sort=newest" class={styles.homeSectionLink}>
             Semua produk
           </Link>
         </div>
@@ -488,7 +488,7 @@ export function Home() {
           </div>
 
           <div class={styles.workshopCopy}>
-            <p class={styles.sectionEyebrow}>Material &amp; Workshop</p>
+            <p class={styles.homeSectionEyebrow}>Material &amp; Workshop</p>
             <h2 id="workshop-title" class={styles.workshopTitle}>
               Kulit full-grain yang matang mengikuti pemakaian.
             </h2>
@@ -520,8 +520,8 @@ export function Home() {
 
       <section id="testimoni" class={`container ${styles.testimonialSection}`} aria-labelledby="testimoni-title">
         <div class={styles.testimonialHead}>
-          <p class={styles.sectionEyebrow}>Ulasan Pelanggan</p>
-          <h2 id="testimoni-title" class={styles.sectionTitle}>
+          <p class={styles.homeSectionEyebrow}>Ulasan Pelanggan</p>
+          <h2 id="testimoni-title" class={styles.homeSectionTitle}>
             Cerita pemakaian.
           </h2>
         </div>

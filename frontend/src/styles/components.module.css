@@ -883,21 +883,31 @@
 }
 
 .cardCategory {
+  display: block;
+  min-height: 1.65em;
   font-size: 10px;
   font-weight: 500;
+  line-height: 1.65;
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--color-taupe);
 }
 
+.cardCategoryBlank {
+  visibility: hidden;
+}
+
 .cardName {
+  flex: 0 0 auto;
   font-family: var(--font-body);
   font-size: 15px;
   font-weight: 600;
   line-height: 1.4;
   letter-spacing: -0.01em;
   color: var(--color-charcoal);
+  /* Slot dua baris tetap agar harga & aksi sejajar di grid Beranda/Katalog. */
   min-height: 2.8em;
+  max-height: 2.8em;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -920,8 +930,11 @@
 .cardDiscount {
   font-size: 11px;
   font-weight: 600;
+  line-height: 1.5;
   letter-spacing: 0.01em;
   color: var(--color-taupe-dark);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .cardActions {
@@ -1001,6 +1014,7 @@
   text-decoration: line-through;
   text-decoration-thickness: 1px;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .priceLarge {
@@ -1051,11 +1065,12 @@
 .chipRow {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-5);
   max-width: 100%;
   min-width: 0;
   overflow-x: auto;
-  padding: 4px;
+  padding: 0;
+  border-bottom: 1px solid var(--color-hairline);
   scrollbar-width: none;
   scroll-snap-type: x proximity;
   overscroll-behavior-x: contain;
@@ -1070,37 +1085,42 @@
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  height: 34px;
-  padding-inline: 13px;
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-pill);
-  background: var(--color-linen);
-  font-size: 12.5px;
-  line-height: 1;
+  gap: 6px;
+  margin-bottom: -1px;
+  padding: 0 0 8px;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  font-size: 13px;
+  line-height: 1.4;
   color: var(--color-warm-gray);
   white-space: nowrap;
   scroll-snap-align: start;
-  transition: color var(--transition), background var(--transition),
-    border-color var(--transition);
+  transition: color var(--transition), border-color var(--transition);
+}
+
+.chip:focus-visible {
+  outline-offset: -2px;
 }
 
 .chip:hover {
   color: var(--color-charcoal);
-  border-color: var(--color-hairline);
-  background: var(--color-stone);
+  background: transparent;
+  border-color: transparent;
 }
 
 .chipActive {
   color: var(--color-charcoal);
   font-weight: 500;
-  border-color: var(--color-hairline);
-  background: var(--color-stone);
+  background: transparent;
+  border-bottom-color: var(--color-charcoal);
 }
 
 .chipCount {
   font-size: 10px;
   font-weight: 400;
+  line-height: 1;
   color: var(--color-warm-gray);
   font-variant-numeric: tabular-nums;
   opacity: 0.72;
@@ -1113,24 +1133,25 @@
 
 .chipSkeleton {
   flex: 0 0 auto;
-  width: 86px;
-  height: 34px;
-  border-radius: var(--radius-pill);
+  width: 72px;
+  height: 12px;
+  margin-bottom: 8px;
+  border-radius: var(--radius-xs);
 }
 
 .filterTools {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: var(--space-3);
   min-height: 38px;
   min-width: 0;
 }
 
 .filterSearch {
   display: flex;
-  flex: 0 1 360px;
+  flex: 0 1 340px;
   min-width: 0;
-  max-width: 360px;
+  max-width: 340px;
 }
 
 .searchField {
@@ -1208,7 +1229,7 @@
 .sortWrap {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-2);
   flex-shrink: 0;
   margin-left: auto;
 }

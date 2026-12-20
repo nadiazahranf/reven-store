@@ -133,12 +133,12 @@ export function Catalog({ slug, url }: CatalogProps) {
     <div class="container">
       <header class={`${styles.pageHead} ${styles.catalogHead}`}>
         <nav class={styles.pageEyebrow} aria-label="Breadcrumb">
-          <Link href="/">Beranda</Link>
-          <span aria-hidden="true">/</span>
+          <Link href="/">Beranda</Link>{" "}
+          <span aria-hidden="true">/</span>{" "}
           {filter.category ? (
             <>
-              <Link href="/produk">Katalog</Link>
-              <span aria-hidden="true">/</span>
+              <Link href="/produk">Katalog</Link>{" "}
+              <span aria-hidden="true">/</span>{" "}
               <span aria-current="page">{activeCategory?.name ?? "Kategori"}</span>
             </>
           ) : (
@@ -162,7 +162,7 @@ export function Catalog({ slug, url }: CatalogProps) {
       />
 
       {meta && (
-        <p class={styles.resultCount} role="status">
+        <p class={styles.catalogResultCount} role="status">
           {meta.total === 0 ? "Tidak ada produk" : `${from}–${to} dari ${meta.total} produk`}
           {filter.query ? ` untuk “${filter.query}”` : ""}
           {meta.total_pages > 1 ? ` · halaman ${meta.page} dari ${meta.total_pages}` : ""}
@@ -215,7 +215,7 @@ export function Catalog({ slug, url }: CatalogProps) {
         ))}
 
       {products.status === "ready" && totalPages > 1 && (
-        <nav class={styles.pagination} aria-label="Navigasi halaman">
+        <nav class={styles.catalogPagination} aria-label="Navigasi halaman">
           <button
             type="button"
             class="btn btnGhost"

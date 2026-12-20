@@ -25,8 +25,8 @@ export function Cart() {
       <div class="container">
         <header class={`${styles.pageHead} ${styles.cartHead}`}>
           <nav class={`${styles.pageEyebrow} ${styles.cartBreadcrumb}`} aria-label="Breadcrumb">
-            <Link href="/">Beranda</Link>
-            <span aria-hidden="true">/</span>
+            <Link href="/">Beranda</Link>{" "}
+            <span aria-hidden="true">/</span>{" "}
             <span aria-current="page">Keranjang</span>
           </nav>
           <h1 class={styles.pageTitle}>Keranjang</h1>
@@ -46,8 +46,8 @@ export function Cart() {
     <div class="container">
       <header class={`${styles.pageHead} ${styles.cartHead}`}>
         <nav class={`${styles.pageEyebrow} ${styles.cartBreadcrumb}`} aria-label="Breadcrumb">
-          <Link href="/">Beranda</Link>
-          <span aria-hidden="true">/</span>
+          <Link href="/">Beranda</Link>{" "}
+          <span aria-hidden="true">/</span>{" "}
           <span aria-current="page">Keranjang</span>
         </nav>
         <h1 class={styles.pageTitle}>Keranjang</h1>
@@ -136,7 +136,7 @@ export function Cart() {
           </ul>
 
           <div class={styles.cartFooter}>
-            <Link href="/produk" class={styles.sectionLink}>
+            <Link href="/produk" class={styles.cartBackLink}>
               ← Lanjut belanja
             </Link>
             {confirming ? (

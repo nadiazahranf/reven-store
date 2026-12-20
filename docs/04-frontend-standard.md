@@ -24,7 +24,7 @@ dan tidak boleh dilanggar tanpa memperbarui dokumen ini lebih dulu.
 | Foto | Kartu & kategori **4:5**; hero beranda full-bleed 86–90 vh split editorial (kiri gelap, kanan 3 foto produk di meja kayu); detail 4:5; `object-fit: cover` |
 | Radius | 4–8 px (`--radius-xs` s.d. `--radius-md`); tanpa badge mengambang |
 | Komponen | Header pencarian inline melebar (transparan di puncak beranda, solid di halaman lain), hero editorial gelap, value strip, 5 kartu kategori, grid produk bersih, footer 4 kolom charcoal |
-| Katalog | Strip kategori pill horizontal-scroll + baris pencarian/urutan 38 px |
+| Katalog | Strip tab kategori horizontal-scroll + baris pencarian/urutan 38 px |
 | Interaksi | Hover halus (zoom gambar halus, underline), tanpa `translateY`/shadow mengambang |
 | Batasan | Preact + TypeScript strict + CSS Modules, data API nyata, tanpa framework CSS baru |
 
@@ -368,33 +368,34 @@ Aturan:
 
 ### 7.4 Filter / sort bar
 
-- Dua lapis: **strip kategori** (pill horizontal-scroll) di atas dan **baris toolbar** pencarian
-  + urutan di bawahnya. Tanpa garis bawah section; jarak ke baris meta diatur margin.
+- Dua lapis: **strip kategori** (tab horizontal-scroll) di atas dan **baris toolbar**
+  pencarian + urutan di bawahnya. Tanpa garis bawah section; jarak ke baris meta diatur margin.
 - Strip kategori: `overflow-x: auto` tanpa scrollbar, `scroll-snap` per chip, kontainer
-  `padding: 4px` agar focus ring tidak terpotong, tanpa overflow horizontal halaman.
+  `padding: 0`, garis bawah 1 px `--color-hairline`, tanpa overflow horizontal halaman.
   Semua 10 kategori asli dari API + “Semua”.
-  - Chip: pill tinggi 34 px, radius `--radius-pill`, border 1 px `--color-hairline`
-    `#E3DFD8`, latar `--color-linen`; hover berubah ke surface penuh `--color-stone`
-    `#EFECE7` dengan teks Soft Charcoal.
-  - Chip aktif (`aria-pressed="true"`): latar `--color-stone` `#EFECE7`, border 1 px
-    `--color-hairline` `#E3DFD8`, teks Soft Charcoal weight 500 — **bukan** underline panjang.
+  - Chip: tab teks 13 px, tinggi 27 px (line-height 1.4 + padding bawah 8 px), radius 0,
+    latar transparan, border-bottom 1 px transparan, gap 24 px antarchip; hover teks Soft
+    Charcoal tanpa latar. Fokus keyboard memakai `outline-offset: -2px` agar ring tidak
+    terpotong kontainer scroll.
+  - Chip aktif (`aria-pressed="true"`): teks Soft Charcoal weight 500 dengan garis bawah
+    1 px Soft Charcoal — **bukan** pill maupun latar penuh.
   - Jumlah produk: 10 px, Warm Gray, `tabular-nums`, opacity 0.72; chip aktif memakai Taupe
     dark opacity 0.85. “Semua” menampilkan total produk dari jumlah kategori.
-- Toolbar longgar: flex `gap: 16px`, tinggi kontrol 38 px, tanpa kotak pembungkus dan tanpa
+- Toolbar longgar: flex `gap: 12px`, tinggi kontrol 38 px, tanpa kotak pembungkus dan tanpa
   divider vertikal. Search dan dropdown sort adalah dua kontrol terpisah dengan tinggi 38 px,
   radius `--radius-field` (10 px), border 1 px `--color-hairline` `#E3DFD8`, latar
   `--color-stone` `#EFECE7` tanpa bayangan default, serta `focus-within` border taupe + ring
   lembut. Isinya:
-  - Input pencarian di kiri dengan `max-width: 360px` (desktop) agar tidak memanjang sampai
+  - Input pencarian di kiri dengan `max-width: 340px` (desktop) agar tidak memanjang sampai
     kontrol urutan, ikon kaca pembesar kiri, dan tombol × untuk menghapus; submit lewat
     **Enter** (`enterkeyhint="search"`), tanpa tombol “Cari” terpisah.
-  - Kontrol urutan di kanan (`margin-left: auto`, jarak label ke dropdown 4 px) berisi label
+  - Kontrol urutan di kanan (`margin-left: auto`, jarak label ke dropdown 8 px) berisi label
     “Urutkan” 11 px non-uppercase (`letter-spacing: 0.01em`, Warm Gray) yang menjadi sr-only
     di < 720 px dan `<select>` berchevron kustom; di < 600 px pencarian memakai satu baris
     penuh dan sort/Reset berada di baris kedua.
   - Tautan **Reset** uppercase 10.5 px bergaris rambut muncul di ujung kanan hanya saat filter
     aktif (kategori, kata kunci, atau urutan bukan “Terbaru”), mengembalikan ke `/produk`.
-- Selama kategori dimuat, strip menampilkan skeleton pill (34 px); tidak ada chip kosong.
+- Selama kategori dimuat, strip menampilkan skeleton 72 × 12 px; tidak ada chip kosong.
 - Hasil pencarian diumumkan lewat `role="status"` (“1–12 dari 19 produk · halaman 1 dari 2”).
 - Toolbar tidak sticky; berada tepat di bawah page head katalog.
 
@@ -522,11 +523,11 @@ Data produk dan kategori wajib berasal dari API; tidak ada produk dummy di route
    Untuk kategori, lead memakai deskripsi kategori dari API bila ada. Ritme vertikal khusus
    katalog bertahap: breadcrumb `margin-bottom: 8px`, heading `12px`, deskripsi `24px` sebelum
    strip chip.
-2. Filter/sort bar: strip pill kategori dengan jumlah produk, baris toolbar berisi pencarian
+2. Filter/sort bar: strip tab kategori dengan jumlah produk, baris toolbar berisi pencarian
    (Enter untuk submit), urutan, dan tautan Reset. Semua perubahan menulis ulang URL dan
    mereset halaman ke 1.
-3. Baris meta hasil (`role="status"`, margin atas 32 px, margin bawah 40 px ke grid): rentang
-   produk, total, kata kunci, dan nomor halaman.
+3. Baris meta hasil (`role="status"`, margin atas 24 px, margin bawah 32 px ke grid, 12 px):
+   rentang produk, total, kata kunci, dan nomor halaman.
 4. Grid produk 12 per halaman memakai komponen kartu yang sama dengan beranda.
 5. Pagination (tombol Sebelumnya/Berikutnya + “Halaman x dari y”), hanya muncul bila > 1 halaman.
 6. State: skeleton chip + skeleton grid saat memuat, `empty-state` untuk hasil kosong (CTA
@@ -673,6 +674,36 @@ Data produk dan kategori wajib berasal dari API; tidak ada produk dummy di route
 ---
 
 ## 14. Catatan sinkronisasi implementasi
+
+**2026-12-20 — audit alignment ProductCard & scoping selector halaman**
+
+- `components/product-card.tsx`: saat kategori tidak tersedia, kartu tetap merender slot
+  `.cardCategory` kosong (`aria-hidden`) agar tinggi baris kicker sama dengan kartu lain.
+- `styles/components.module.css`: `.cardCategory` diberi `display: block` + `min-height: 1.65em`
+  (line-height sama 1.65); `.cardName` tetap Plus Jakarta Sans 15 px/600 dengan slot dua baris
+  `min-height`/`max-height: 2.8em` dan `flex: 0 0 auto`; `.cardDiscount` mendapat `line-height:
+  1.5`, `tabular-nums`, `white-space: nowrap`; `.priceCompare` mendapat `white-space: nowrap`
+  sehingga harga coret/diskon tidak terpecah internal dan baris harga/aksi tetap sejajar di grid
+  Beranda maupun Katalog (termasuk `Price size="large"` di detail).
+- `styles/routes.module.css`: modifier halaman kini terikat ke base-nya —
+  `.pageHead.catalogHead` (padding `40px 0`, eyebrow 8 px, title 12 px, lead `margin: 0 0 24px`)
+  dan `.pageHead.cartHead` (padding `24px 16px`, eyebrow 8 px, title 0, lead `margin: 8px 0 0`);
+  kelas generik Beranda diganti `.homeSection*`; tautan kembali Keranjang menjadi
+  `.cartBackLink` (gaya sama); `.catalogResultCount` (24 px atas / 32 px bawah, 12 px) &
+  `.catalogPagination` khusus Katalog. Padding/margin antarhalaman tidak lagi berbagi selector
+  yang sama; token `--color-hairline`/`--space-*` tidak berubah.
+- `styles/components.module.css`: strip kategori menjadi tab 13 px bergaris bawah hairline
+  (aktif: teks charcoal + underline 1 px charcoal, focus ring inset), jarak antarchip 24 px,
+  toolbar gap 12 px, search `max-width: 340px`, label urutan 8 px dari dropdown; input/select
+  tetap 38 px radius 10 px latar stone. Skeleton chip 72 × 12 px.
+- `routes/catalog.tsx`, `routes/cart.tsx`: breadcrumb memakai spasi literal di sekitar
+  pemisah sehingga teks DOM terbaca `Beranda / Katalog` / `Beranda / Keranjang` tanpa
+  mengubah gap visual 8 px.
+- Verifikasi: CDP 1440/1280/1120/1024/900/820/768/640/390 px di `/produk` dan `/` — semua kartu
+  dalam satu baris sejajar (media, kategori, nama 42 px, harga, aksi bawah), tanpa wrap diskon,
+  tanpa overflow horizontal; Katalog 4 kolom di ≥ 1120 px; Keranjang 2 kolom asimetris di
+  ≥ 960 px dengan tepi atas kartu/Ringkasan sejajar, nilai `tabular-nums`, dan jarak
+  header→breadcrumb 24 px; `npm run typecheck`, `npm run test` (47 test), `npm run build` lulus.
 
 **2026-12-20 — hapus catatan CS & alamat di panel Ringkasan Keranjang**
 

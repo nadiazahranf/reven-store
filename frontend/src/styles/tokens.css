@@ -19,7 +19,7 @@
   --color-success: #5c6f58;
 
   /* ---------- Tipografi ---------- */
-  --font-display: "DM Sans", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
   --font-body: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* ---------- Spacing (skala 4px) ---------- */

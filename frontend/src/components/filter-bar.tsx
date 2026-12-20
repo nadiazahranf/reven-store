@@ -21,7 +21,7 @@ interface FilterBarProps {
   onReset: () => void;
 }
 
-/** Bar filter katalog: kategori, pencarian, dan urutan. */
+/** Bar filter katalog: strip kategori, pencarian, dan urutan. */
 export function FilterBar({
   categories,
   loading = false,
@@ -48,6 +48,7 @@ export function FilterBar({
   }
 
   const hasFilters = category !== "" || query !== "" || sort !== "newest";
+  const totalCount = categories.reduce((sum, item) => sum + item.product_count, 0);
 
   return (
     <div class={styles.filterBar} role="group" aria-label="Filter katalog">
@@ -59,6 +60,9 @@ export function FilterBar({
           onClick={() => onCategoryChange("")}
         >
           Semua
+          {!loading && categories.length > 0 && (
+            <span class={styles.chipCount}>{totalCount}</span>
+          )}
         </button>
         {loading &&
           Array.from({ length: 5 }, (_, index) => (
@@ -88,12 +92,15 @@ export function FilterBar({
             <label class="sr-only" for="catalog-search">
               Cari produk
             </label>
+            <SearchIcon />
             <input
               id="catalog-search"
               class={styles.filterInput}
               type="search"
               placeholder="Cari nama produk…"
               value={term}
+              enterkeyhint="search"
+              autocomplete="off"
               onInput={(event) => setTerm((event.target as HTMLInputElement).value)}
             />
             {term && (
@@ -107,34 +114,54 @@ export function FilterBar({
               </button>
             )}
           </div>
-          <button type="submit" class="btn btnGhost">
-            Cari
-          </button>
         </form>
+
+        <span class={styles.toolDivider} aria-hidden="true" />
 
         <div class={styles.sortWrap}>
           <label class={styles.sortLabel} for="catalog-sort">
             Urutkan
           </label>
-          <select
-            id="catalog-sort"
-            class={styles.select}
-            value={sort}
-            onChange={(event) => onSortChange((event.target as HTMLSelectElement).value as ProductSort)}
-          >
-            {SORT_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-          {hasFilters && (
-            <button type="button" class={styles.resetButton} onClick={onReset}>
-              Reset
-            </button>
-          )}
+          <span class={styles.selectWrap}>
+            <select
+              id="catalog-sort"
+              class={styles.select}
+              value={sort}
+              onChange={(event) =>
+                onSortChange((event.target as HTMLSelectElement).value as ProductSort)
+              }
+            >
+              {SORT_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </span>
         </div>
+
+        {hasFilters && (
+          <button type="button" class={styles.resetButton} onClick={onReset}>
+            Reset
+          </button>
+        )}
       </div>
     </div>
+  );
+}
+
+function SearchIcon() {
+  return (
+    <svg
+      class={styles.searchIcon}
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.6" />
+      <path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+    </svg>
   );
 }

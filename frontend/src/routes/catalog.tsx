@@ -131,7 +131,7 @@ export function Catalog({ slug, url }: CatalogProps) {
 
   return (
     <div class="container">
-      <header class={styles.pageHead}>
+      <header class={`${styles.pageHead} ${styles.catalogHead}`}>
         <nav class={styles.pageEyebrow} aria-label="Breadcrumb">
           <Link href="/">Beranda</Link>
           <span aria-hidden="true">/</span>

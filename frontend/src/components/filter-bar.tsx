@@ -116,8 +116,6 @@ export function FilterBar({
           </div>
         </form>
 
-        <span class={styles.toolDivider} aria-hidden="true" />
-
         <div class={styles.sortWrap}>
           <label class={styles.sortLabel} for="catalog-sort">
             Urutkan

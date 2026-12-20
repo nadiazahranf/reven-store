@@ -35,9 +35,28 @@
   color: var(--color-charcoal);
 }
 
+/* Ritme bertahap khusus header katalog: breadcrumb 8 px, heading 12 px, deskripsi 24 px. */
+.catalogHead {
+  padding-bottom: 0;
+}
+
+.catalogHead .pageEyebrow {
+  margin-bottom: var(--space-2);
+}
+
+.catalogHead .pageTitle {
+  margin-bottom: var(--space-3);
+}
+
+.catalogHead .pageLead {
+  margin-top: 0;
+  margin-bottom: var(--space-5);
+}
+
 .resultCount {
-  margin: var(--space-5) 0 var(--space-6);
+  margin: var(--space-6) 0 var(--space-7);
   font-size: 11px;
+  line-height: 1.5;
   letter-spacing: 0.01em;
   color: var(--color-warm-gray);
 }

@@ -914,13 +914,16 @@
 .filterBar {
   display: grid;
   gap: var(--space-4);
-  padding-block: var(--space-4) 0;
+  padding-block: 0;
+  min-width: 0;
 }
 
 .chipRow {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
   padding: 4px;
   scrollbar-width: none;
@@ -940,9 +943,9 @@
   gap: 7px;
   height: 34px;
   padding-inline: 13px;
-  border: 1px solid transparent;
+  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-pill);
-  background: transparent;
+  background: var(--color-linen);
   font-size: 12.5px;
   line-height: 1;
   color: var(--color-warm-gray);
@@ -955,7 +958,7 @@
 .chip:hover {
   color: var(--color-charcoal);
   border-color: var(--color-hairline);
-  background: color-mix(in srgb, var(--color-stone) 55%, transparent);
+  background: var(--color-stone);
 }
 
 .chipActive {
@@ -970,12 +973,12 @@
   font-weight: 400;
   color: var(--color-warm-gray);
   font-variant-numeric: tabular-nums;
-  opacity: 0.8;
+  opacity: 0.72;
 }
 
 .chipActive .chipCount {
   color: var(--color-taupe-dark);
-  opacity: 0.9;
+  opacity: 0.85;
 }
 
 .chipSkeleton {
@@ -988,30 +991,35 @@
 .filterTools {
   display: flex;
   align-items: center;
-  min-height: 44px;
-  padding: 0 12px 0 2px;
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-md);
-  background: var(--color-white);
-  transition: border-color var(--transition), box-shadow var(--transition);
-}
-
-.filterTools:focus-within {
-  border-color: var(--color-taupe);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-taupe) 10%, transparent);
+  gap: 16px;
+  min-height: 38px;
+  min-width: 0;
 }
 
 .filterSearch {
   display: flex;
-  flex: 1 1 auto;
+  flex: 0 1 360px;
   min-width: 0;
+  max-width: 360px;
 }
 
 .searchField {
   position: relative;
   display: flex;
+  align-items: center;
   flex: 1;
+  width: 100%;
   min-width: 0;
+  height: 38px;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-field);
+  background: var(--color-stone);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.searchField:focus-within {
+  border-color: var(--color-taupe);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-taupe) 8%, transparent);
 }
 
 .searchIcon {
@@ -1025,7 +1033,7 @@
 
 .filterInput {
   width: 100%;
-  height: 42px;
+  height: 36px;
   padding: 0 34px 0 37px;
   border: 0;
   background: transparent;
@@ -1067,39 +1075,42 @@
   color: var(--color-charcoal);
 }
 
-.toolDivider {
-  flex-shrink: 0;
-  width: 1px;
-  height: 18px;
-  margin-inline: 10px;
-  background: var(--color-hairline);
-}
-
 .sortWrap {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   flex-shrink: 0;
+  margin-left: auto;
 }
 
 .sortLabel {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
   color: var(--color-warm-gray);
+  white-space: nowrap;
 }
 
 .selectWrap {
   position: relative;
   display: inline-flex;
   align-items: center;
+  height: 38px;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-field);
+  background: var(--color-stone);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.selectWrap:focus-within {
+  border-color: var(--color-taupe);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-taupe) 8%, transparent);
 }
 
 .selectWrap::after {
   content: "";
   position: absolute;
-  right: 3px;
+  right: 12px;
   top: 50%;
   width: 6px;
   height: 6px;
@@ -1112,12 +1123,12 @@
 .select {
   appearance: none;
   -webkit-appearance: none;
-  height: 42px;
-  max-width: 128px;
-  padding: 0 16px 0 2px;
+  height: 36px;
+  max-width: 152px;
+  padding: 0 30px 0 12px;
   border: 0;
   background: transparent;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--color-charcoal);
   cursor: pointer;
@@ -1130,7 +1141,6 @@
 
 .resetButton {
   flex-shrink: 0;
-  margin-left: var(--space-3);
   padding-bottom: 1px;
   border-bottom: 1px solid var(--color-hairline);
   font-size: 10.5px;
@@ -1161,16 +1171,28 @@
   }
 
   .filterTools {
-    padding-right: 8px;
+    gap: 10px;
+  }
+
+  .selectWrap::after {
+    right: 11px;
   }
 
   .select {
-    max-width: 112px;
+    max-width: 124px;
+    padding: 0 28px 0 10px;
     font-size: 12px;
   }
+}
 
-  .resetButton {
-    margin-left: var(--space-2);
+@media (max-width: 599px) {
+  .filterTools {
+    flex-wrap: wrap;
+  }
+
+  .filterSearch {
+    flex: 1 1 100%;
+    max-width: none;
   }
 }
 

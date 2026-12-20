@@ -24,7 +24,7 @@ dan tidak boleh dilanggar tanpa memperbarui dokumen ini lebih dulu.
 | Foto | Kartu & kategori **4:5**, hero 4:3.6, `object-fit: cover`, latar Subtle Stone |
 | Radius | 4–8 px (`--radius-xs` s.d. `--radius-md`); tanpa badge mengambang |
 | Komponen | Header pencarian inline melebar, value strip, 5 kartu kategori, grid produk bersih, footer 4 kolom charcoal |
-| Katalog | Strip kategori pill horizontal-scroll + toolbar pencarian/urutan menyatu 44 px |
+| Katalog | Strip kategori pill horizontal-scroll + baris pencarian/urutan 38 px |
 | Interaksi | Hover halus (zoom gambar halus, underline), tanpa `translateY`/shadow mengambang |
 | Batasan | Preact + TypeScript strict + CSS Modules, data API nyata, tanpa framework CSS baru |
 
@@ -152,8 +152,9 @@ Skala 4 px dengan lompatan besar untuk section:
 --radius-xs: 4px;
 --radius-sm: 6px;
 --radius-md: 8px;
---radius-lg: 10px;
---radius-xl: 12px;
+--radius-field: 10px;
+--radius-lg: 8px;
+--radius-xl: 8px;
 --radius-pill: 999px;
 
 --shadow-xs: 0 1px 2px rgba(45, 42, 38, 0.04);
@@ -162,8 +163,9 @@ Skala 4 px dengan lompatan besar untuk section:
 --shadow-lg: 0 20px 48px rgba(45, 42, 38, 0.1);
 ```
 
-- Radius utama 4–8 px: kartu, media, input, dan tombol memakai `--radius-sm`/`--radius-md`.
-  `--radius-pill` hanya untuk kasus khusus, bukan untuk kartu atau CTA.
+- Radius utama 4–8 px: kartu, media, dan tombol memakai `--radius-sm`/`--radius-md`;
+  kontrol field katalog (input pencarian, dropdown sort) memakai `--radius-field` 10 px.
+  `--radius-pill` hanya untuk chip kategori dan kasus khusus, bukan untuk kartu atau CTA.
 - Bayangan netral dan sangat tipis; kartu default **tanpa shadow** dan hanya mengandalkan
   border rambut + zoom gambar halus saat hover.
 - Tidak ada `translateY` atau kartu melayang saat hover.
@@ -350,25 +352,32 @@ Aturan:
 
 ### 7.4 Filter / sort bar
 
-- Dua lapis: **strip kategori** (pill horizontal-scroll) di atas dan **satu toolbar** pencarian
+- Dua lapis: **strip kategori** (pill horizontal-scroll) di atas dan **baris toolbar** pencarian
   + urutan di bawahnya. Tanpa garis bawah section; jarak ke baris meta diatur margin.
 - Strip kategori: `overflow-x: auto` tanpa scrollbar, `scroll-snap` per chip, kontainer
-  `padding: 4px` agar focus ring tidak terpotong. Semua 10 kategori asli dari API + “Semua”.
-  - Chip: pill tinggi 34 px, radius `--radius-pill`, border transparan, teks 12.5 px Warm Gray;
-    hover menampilkan border rambut + tint stone.
+  `padding: 4px` agar focus ring tidak terpotong, tanpa overflow horizontal halaman.
+  Semua 10 kategori asli dari API + “Semua”.
+  - Chip: pill tinggi 34 px, radius `--radius-pill`, border 1 px `--color-hairline`
+    `#E3DFD8`, latar `--color-linen`; hover berubah ke surface penuh `--color-stone`
+    `#EFECE7` dengan teks Soft Charcoal.
   - Chip aktif (`aria-pressed="true"`): latar `--color-stone` `#EFECE7`, border 1 px
     `--color-hairline` `#E3DFD8`, teks Soft Charcoal weight 500 — **bukan** underline panjang.
-  - Jumlah produk: 10 px, Warm Gray, `tabular-nums`, opacity 0.8; chip aktif memakai Taupe dark.
-    “Semua” menampilkan total produk dari jumlah kategori.
-- Toolbar menyatu: satu kotak tinggi 44 px, border rambut, radius `--radius-md`, latar putih,
-  `focus-within` border taupe + ring lembut. Isinya:
-  - Input pencarian borderless dengan ikon kaca pembesar kiri dan tombol × untuk menghapus;
-    submit lewat **Enter** (`enterkeyhint="search"`), tanpa tombol “Cari” terpisah. Tidak ada
-    border ganda di dalam bar.
-  - Divider vertikal 1 px, lalu `<select>` Urutan borderless dengan chevron kustom; label
-    “Urutkan” uppercase 10 px tampil di desktop dan menjadi sr-only di < 720 px.
-  - Tautan **Reset** uppercase 10.5 px bergaris rambut muncul di ujung kanan bar hanya saat
-    filter aktif (kategori, kata kunci, atau urutan bukan “Terbaru”), mengembalikan ke `/produk`.
+  - Jumlah produk: 10 px, Warm Gray, `tabular-nums`, opacity 0.72; chip aktif memakai Taupe
+    dark opacity 0.85. “Semua” menampilkan total produk dari jumlah kategori.
+- Toolbar longgar: flex `gap: 16px`, tinggi kontrol 38 px, tanpa kotak pembungkus dan tanpa
+  divider vertikal. Search dan dropdown sort adalah dua kontrol terpisah dengan tinggi 38 px,
+  radius `--radius-field` (10 px), border 1 px `--color-hairline` `#E3DFD8`, latar
+  `--color-stone` `#EFECE7` tanpa bayangan default, serta `focus-within` border taupe + ring
+  lembut. Isinya:
+  - Input pencarian di kiri dengan `max-width: 360px` (desktop) agar tidak memanjang sampai
+    kontrol urutan, ikon kaca pembesar kiri, dan tombol × untuk menghapus; submit lewat
+    **Enter** (`enterkeyhint="search"`), tanpa tombol “Cari” terpisah.
+  - Kontrol urutan di kanan (`margin-left: auto`, jarak label ke dropdown 4 px) berisi label
+    “Urutkan” 11 px non-uppercase (`letter-spacing: 0.01em`, Warm Gray) yang menjadi sr-only
+    di < 720 px dan `<select>` berchevron kustom; di < 600 px pencarian memakai satu baris
+    penuh dan sort/Reset berada di baris kedua.
+  - Tautan **Reset** uppercase 10.5 px bergaris rambut muncul di ujung kanan hanya saat filter
+    aktif (kategori, kata kunci, atau urutan bukan “Terbaru”), mengembalikan ke `/produk`.
 - Selama kategori dimuat, strip menampilkan skeleton pill (34 px); tidak ada chip kosong.
 - Hasil pencarian diumumkan lewat `role="status"` (“1–12 dari 19 produk · halaman 1 dari 2”).
 - Toolbar tidak sticky; berada tepat di bawah page head katalog.
@@ -449,11 +458,13 @@ Data produk dan kategori wajib berasal dari API; tidak ada produk dummy di route
 ### 8.2 Katalog (`/produk` dan `/kategori/:slug`)
 
 1. Page head: breadcrumb kecil (Beranda / Katalog / Kategori), H1 Display, lead satu kalimat.
-   Untuk kategori, lead memakai deskripsi kategori dari API bila ada.
-2. Filter/sort bar: strip pill kategori dengan jumlah produk, toolbar menyatu berisi pencarian
+   Untuk kategori, lead memakai deskripsi kategori dari API bila ada. Ritme vertikal khusus
+   katalog bertahap: breadcrumb `margin-bottom: 8px`, heading `12px`, deskripsi `24px` sebelum
+   strip chip.
+2. Filter/sort bar: strip pill kategori dengan jumlah produk, baris toolbar berisi pencarian
    (Enter untuk submit), urutan, dan tautan Reset. Semua perubahan menulis ulang URL dan
    mereset halaman ke 1.
-3. Baris meta hasil (`role="status"`, margin atas 24 px, margin bawah 32 px ke grid): rentang
+3. Baris meta hasil (`role="status"`, margin atas 32 px, margin bawah 40 px ke grid): rentang
    produk, total, kata kunci, dan nomor halaman.
 4. Grid produk 12 per halaman memakai komponen kartu yang sama dengan beranda.
 5. Pagination (tombol Sebelumnya/Berikutnya + “Halaman x dari y”), hanya muncul bila > 1 halaman.
@@ -579,6 +590,50 @@ Data produk dan kategori wajib berasal dari API; tidak ada produk dummy di route
 ---
 
 ## 14. Catatan sinkronisasi implementasi
+
+**2026-12-20 — ritme vertikal header katalog bertahap**
+
+- `routes/catalog.tsx` & `styles/routes.module.css`: header katalog memakai komposisi
+  `pageHead catalogHead`; hanya katalog yang berubah — breadcrumb `margin-bottom: 8px`,
+  heading `12px`, lead `24px` (lead `margin-top: 0`, `pageHead` padding-bottom `0`). Halaman
+  lain (keranjang, cara order) tetap memakai ritme lama.
+- `styles/components.module.css`: `.filterBar` tidak lagi menambah padding atas 16 px agar
+  jarak deskripsi → chip tepat 24 px.
+- Verifikasi: `npm run typecheck`, `npm run test` (41 test), `npm run build`; QA CDP di
+  1440/390 px — breadcrumb→heading 8 px, heading→deskripsi 12 px, deskripsi→chip 24 px,
+  halaman `/keranjang` tidak berubah.
+
+**2026-12-20 — penyelarasan editorial katalog (chip, toolbar, ritme)**
+
+- `styles/tokens.css`: menambah `--radius-field: 10px` untuk kontrol field katalog.
+- `styles/components.module.css`: chip kategori kini selalu berborder `1px solid #E3DFD8`
+  dengan latar linen; hover dan chip aktif memakai surface penuh `#EFECE7`; count lebih
+  subtle (opacity 0.72/0.85). Search tetap 360 px, search field dan dropdown sort disetel
+  38 px (inner 36 px), radius 10 px, border hairline, latar stone, tanpa border/shadow default
+  keras; label “Urutkan” 4 px dari dropdown, tetap non-uppercase, tanpa divider vertikal.
+- `styles/routes.module.css`: `.resultCount` memakai margin `32px 0 40px` sehingga jarak
+  toolbar → meta → grid lebih lega; caption kartu tetap seragam (kategori eyebrow, nama
+  Newsreader dua baris, harga Rupiah Plus Jakarta Sans, aksi sejajar di dasar kartu).
+- Verifikasi: `npm run typecheck`, `npm run test` (41 test), `npm run build`; QA CDP di
+  1440/1024/390/360 px — chip 34 px border hairline, hover/active `rgb(239, 236, 231)`,
+  search 360×38 px (radius 10 px, bg stone), select 38 px dengan radius/border/bg sama,
+  label→dropdown 4 px, toolbar→meta 32 px, meta→grid 40 px, `docScrollWidth` = viewport,
+  Enter search, sort, chip kategori, dan pagination berfungsi.
+
+**2026-12-20 — toolbar filter katalog lebih longgar**
+
+- `components/filter-bar.tsx`: divider vertikal dihapus.
+- `styles/components.module.css`: `.filterTools` menjadi flex tanpa border/latar pembungkus;
+  `.filterSearch` dibatasi `max-width: 380px` di desktop, `.sortWrap` didorong ke kanan dengan
+  `margin-left: auto`; `.searchField` dan `.selectWrap` sama-sama 44 px, radius 8 px, border
+  `1px solid #E3DFD8`, latar putih, dan focus ring taupe; label “Urutkan” 11 px non-uppercase;
+  di < 600 px pencarian satu baris penuh dan sort/Reset turun ke baris kedua. Hover `.chip`
+  memakai surface `#EFECE7` penuh; `.filterBar`/`.chipRow` diberi `min-width: 0` dan
+  `max-width: 100%` agar tidak menimbulkan overflow halaman.
+- Verifikasi: `npm run typecheck`, `npm run test` (41 test), `npm run build`; QA CDP di
+  1440/1024/768/390/360 px — search 380×44 px di desktop, select 44 px dengan border/radius
+  sama, tanpa divider, hover chip `rgb(239, 236, 231)`, `docScrollWidth` = viewport, Reset
+  tampil di kanan saat filter aktif.
 
 **2026-12-20 — perapian mega menu Kategori**
 

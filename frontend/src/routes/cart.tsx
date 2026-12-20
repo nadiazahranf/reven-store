@@ -2,8 +2,8 @@ import { useState } from "preact/hooks";
 import { Link } from "@/components/link";
 import { cart, cartCount, cartEmpty, cartTotal, clearCart, removeFromCart, setQty } from "@/state/cart";
 import { useDocumentMeta } from "@/lib/seo";
-import { formatRupiah, imageUrl } from "@/lib/format";
-import { cartWhatsAppUrl, STORE_ADDRESS, WA_NUMBER } from "@/lib/whatsapp";
+import { formatProductName, formatRupiah, imageUrl } from "@/lib/format";
+import { cartWhatsAppUrl } from "@/lib/whatsapp";
 import { EmptyState } from "@/components/empty-state";
 import styles from "@/styles/routes.module.css";
 
@@ -23,8 +23,8 @@ export function Cart() {
   if (cartEmpty.value) {
     return (
       <div class="container">
-        <header class={styles.pageHead}>
-          <nav class={styles.pageEyebrow} aria-label="Breadcrumb">
+        <header class={`${styles.pageHead} ${styles.cartHead}`}>
+          <nav class={`${styles.pageEyebrow} ${styles.cartBreadcrumb}`} aria-label="Breadcrumb">
             <Link href="/">Beranda</Link>
             <span aria-hidden="true">/</span>
             <span aria-current="page">Keranjang</span>
@@ -44,8 +44,8 @@ export function Cart() {
 
   return (
     <div class="container">
-      <header class={styles.pageHead}>
-        <nav class={styles.pageEyebrow} aria-label="Breadcrumb">
+      <header class={`${styles.pageHead} ${styles.cartHead}`}>
+        <nav class={`${styles.pageEyebrow} ${styles.cartBreadcrumb}`} aria-label="Breadcrumb">
           <Link href="/">Beranda</Link>
           <span aria-hidden="true">/</span>
           <span aria-current="page">Keranjang</span>
@@ -63,68 +63,76 @@ export function Cart() {
       <div class={styles.cartLayout}>
         <div>
           <ul class={styles.cartLines}>
-            {lines.map((line) => (
-              <li key={line.slug} class={styles.cartLine}>
-                {line.image_url ? (
-                  <img
-                    class={styles.cartLineMedia}
-                    src={imageUrl(line.image_url, 600)}
-                    alt={line.name}
-                    width={88}
-                    height={88}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                ) : (
-                  <div class={`${styles.cartLineMedia} ${styles.cartLineMediaEmpty}`} aria-hidden="true" />
-                )}
+            {lines.map((line) => {
+              const displayName = formatProductName(line.name) || line.name;
+              return (
+                <li key={line.slug} class={styles.cartLine}>
+                  {line.image_url ? (
+                    <img
+                      class={styles.cartLineMedia}
+                      src={imageUrl(line.image_url, 600)}
+                      alt={displayName}
+                      width={104}
+                      height={104}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : (
+                    <div
+                      class={`${styles.cartLineMedia} ${styles.cartLineMediaEmpty}`}
+                      aria-hidden="true"
+                    />
+                  )}
 
-                <div>
-                  <Link href={`/produk/${line.slug}`} class={styles.cartLineName}>
-                    {line.name}
-                  </Link>
-                  <p class={styles.cartLinePrice}>{formatRupiah(line.price)} / item</p>
-                  <button
-                    type="button"
-                    class={styles.removeLink}
-                    onClick={() => removeFromCart(line.slug)}
-                  >
-                    Hapus
-                  </button>
-                </div>
+                  <div class={styles.cartLineInfo}>
+                    <Link href={`/produk/${line.slug}`} class={styles.cartLineName}>
+                      {displayName}
+                    </Link>
+                    <p class={styles.cartLinePrice}>{formatRupiah(line.price)} / item</p>
+                    <div
+                      class={styles.qtyInline}
+                      role="group"
+                      aria-label={`Jumlah ${displayName}`}
+                    >
+                      <button
+                        type="button"
+                        class={styles.qtySmall}
+                        aria-label={`Kurangi jumlah ${displayName}`}
+                        disabled={line.qty <= 1}
+                        onClick={() => setQty(line.slug, line.qty - 1)}
+                      >
+                        −
+                      </button>
+                      <span class={styles.qtyValueSmall} aria-live="polite">
+                        {line.qty}
+                      </span>
+                      <button
+                        type="button"
+                        class={styles.qtySmall}
+                        aria-label={`Tambah jumlah ${displayName}`}
+                        disabled={line.qty >= 20}
+                        onClick={() => setQty(line.slug, line.qty + 1)}
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
 
-                <div class={styles.cartLineActions}>
-                  <div
-                    class={styles.qtyInline}
-                    role="group"
-                    aria-label={`Jumlah ${line.name}`}
-                  >
+                  <div class={styles.cartLineSide}>
+                    <strong class={styles.cartLineTotal}>
+                      {formatRupiah(line.price * line.qty)}
+                    </strong>
                     <button
                       type="button"
-                      class={styles.qtySmall}
-                      aria-label={`Kurangi jumlah ${line.name}`}
-                      disabled={line.qty <= 1}
-                      onClick={() => setQty(line.slug, line.qty - 1)}
+                      class={styles.removeLink}
+                      onClick={() => removeFromCart(line.slug)}
                     >
-                      −
-                    </button>
-                    <span class={styles.qtyValueSmall} aria-live="polite">
-                      {line.qty}
-                    </span>
-                    <button
-                      type="button"
-                      class={styles.qtySmall}
-                      aria-label={`Tambah jumlah ${line.name}`}
-                      disabled={line.qty >= 20}
-                      onClick={() => setQty(line.slug, line.qty + 1)}
-                    >
-                      +
+                      Hapus
                     </button>
                   </div>
-                  <strong class={styles.cartLineTotal}>{formatRupiah(line.price * line.qty)}</strong>
-                </div>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
 
           <div class={styles.cartFooter}>
@@ -137,12 +145,20 @@ export function Cart() {
                 <button type="button" class={styles.removeLink} onClick={emptyCart}>
                   Ya, kosongkan
                 </button>
-                <button type="button" class={styles.cancelLink} onClick={() => setConfirming(false)}>
+                <button
+                  type="button"
+                  class={styles.cancelLink}
+                  onClick={() => setConfirming(false)}
+                >
                   Batal
                 </button>
               </span>
             ) : (
-              <button type="button" class={styles.removeLink} onClick={() => setConfirming(true)}>
+              <button
+                type="button"
+                class={styles.clearLink}
+                onClick={() => setConfirming(true)}
+              >
                 Kosongkan keranjang
               </button>
             )}
@@ -153,31 +169,24 @@ export function Cart() {
           <h2 class={styles.summaryTitle}>Ringkasan</h2>
           <div class={styles.summaryRow}>
             <span>Subtotal ({cartCount.value} item)</span>
-            <span>{formatRupiah(total)}</span>
+            <span class={styles.summaryValue}>{formatRupiah(total)}</span>
           </div>
           <div class={styles.summaryRow}>
             <span>Ongkos kirim</span>
-            <span>Dihitung CS</span>
+            <span class={styles.summaryValueMuted}>Dihitung CS</span>
           </div>
           <div class={styles.summaryTotal}>
             <span>Total estimasi</span>
             <strong>{formatRupiah(total)}</strong>
           </div>
           <a
-            class="btn btnPrimary btnBlock"
+            class={`btn btnPrimary btnBlock ${styles.cartCta}`}
             href={cartWhatsAppUrl(lines, total)}
             target="_blank"
             rel="noopener noreferrer"
           >
             Lanjut pesan via WhatsApp
           </a>
-          <p class={styles.summaryHint}>
-            Pesanan diteruskan ke CS Reven (+{WA_NUMBER}) berisi daftar produk dan total estimasi.
-            Pembayaran dan ongkir dikonfirmasi di sana.
-          </p>
-          <p class={styles.summaryHint}>
-            Ambil di toko: {STORE_ADDRESS}
-          </p>
         </aside>
       </div>
     </div>

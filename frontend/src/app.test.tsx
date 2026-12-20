@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/preact";
 import { App } from "@/app";
-import { clearCart } from "@/state/cart";
+import { addToCart, clearCart } from "@/state/cart";
 import type { Category, Product, ProductDetail } from "@/lib/api";
 
 const wallet: Product = {
@@ -135,6 +135,32 @@ describe("App", () => {
 
     expect(await screen.findByText("Keranjang masih kosong")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Mulai belanja" })).toBeTruthy();
+  });
+
+  it("menampilkan item keranjang dengan nama Title Case dan total", async () => {
+    addToCart(
+      {
+        slug: "virello-wallet",
+        name: "VIRELLO WALLET",
+        price: 184000,
+        image_url: "https://img.berdu.my.id/img/1200/abc/wallet.jpg",
+      },
+      2,
+    );
+    window.history.replaceState(null, "", "/keranjang");
+    render(<App />);
+
+    expect(await screen.findByText("Virello Wallet")).toBeTruthy();
+    expect(screen.getByText("Subtotal (2 item)")).toBeTruthy();
+    expect(screen.getAllByText("Rp 368.000").length).toBeGreaterThan(0);
+
+    const wa = screen.getByRole("link", { name: "Lanjut pesan via WhatsApp" }) as HTMLAnchorElement;
+    expect(wa.href).toContain("https://wa.me/6285852289466");
+    expect(decodeURIComponent(wa.href)).toContain("VIRELLO WALLET");
+
+    fireEvent.click(screen.getByRole("button", { name: "Tambah jumlah Virello Wallet" }));
+    expect(await screen.findByText("Subtotal (3 item)")).toBeTruthy();
+    expect(screen.getAllByText("Rp 552.000").length).toBeGreaterThan(0);
   });
 
   it("menampilkan 404 untuk route tak dikenal", async () => {

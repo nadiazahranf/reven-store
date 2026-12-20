@@ -554,12 +554,29 @@ Data produk dan kategori wajib berasal dari API; tidak ada produk dummy di route
 
 ### 8.4 Keranjang (`/keranjang`)
 
-1. Page head: breadcrumb, H1 Display + lead.
-2. Dua kolom di desktop:
-   - **Daftar item:** tiap baris = gambar 84–96 px (rasio 1:1, radius kecil), nama, harga satuan, stepper qty,
-     total baris, tautan hapus. Baris memakai permukaan Subtle Stone + border rambut.
-   - **Cart summary** sesuai §7.5.
-3. Aksi: lanjut belanja, kosongkan keranjang dengan konfirmasi inline.
+1. Page head: breadcrumb “Beranda / Keranjang” (spasi 8 px, seluruhnya Warm Gray muted, termasuk
+   item aktif), H1 Newsreader “Keranjang”, lead “Periksa pesanan Anda, lalu lanjutkan ke WhatsApp
+   untuk konfirmasi stok dan ongkir.” Ritme atas dirapatkan lewat `.cartHead` (padding atas 24 px,
+   jarak breadcrumb→judul dan judul→lead 8 px) plus padding atas `.cartLayout` 16 px — total
+   konten naik ±32 px tanpa mepet header.
+2. Asymmetric grid dalam `.container` (1280 px):
+   - **Desktop ≥ 960 px:** kolom kiri ±65% (`1.65fr`) untuk daftar item, kolom kanan ±35%
+     (`minmax(320px, 0.9fr)`) untuk panel Ringkasan dengan `position: sticky; top: calc(var(--header-height) + 24px)`.
+   - **Mobile < 960 px:** satu kolom, urutan item lalu Ringkasan.
+   - **Item card:** kartu Subtle Stone + border hairline, thumbnail 96 px mobile / 104 px ≥ 640 px
+     (`object-fit: cover`, border 1 px `#E3DFD8`, radius 6 px), kolom tengah berisi nama produk
+     Plus Jakarta Sans 14 px weight 600 Title Case (via `formatProductName`, data asli tidak
+     diubah), harga satuan, dan stepper `− 1 +` (34 px, latar linen); sisi kanan (desktop) /
+     baris aksi (mobile) berisi subtotal item `tabular-nums` dan tombol “Hapus” muted danger.
+   - **Bar aksi bawah daftar:** hairline atas, “← Lanjut belanja” di kiri dan “Kosongkan keranjang”
+     di kanan (konfirmasi inline tetap di tempat yang sama).
+3. **Panel Ringkasan:** seksi `#EFECE7` dengan border hairline `#E3DFD8`, padding 24 px mobile /
+   32 px ≥ 640 px, judul “Ringkasan” Newsreader `clamp(20px, 1.8vw, 22px)` line-height 1.25.
+   Baris `flex space-between` + `tabular-nums`: “Subtotal (n item)”, “Ongkos kirim — Dihitung CS”,
+   lalu “Total estimasi” dengan border-top hairline; nominal total Plus Jakarta Sans
+   `clamp(18px, 1.6vw, 20px)` weight 600 `tabular-nums` agar seimbang dengan label 13 px. Tombol
+   CTA charcoal blok penuh tinggi ≥ 48 px (`Lanjut pesan via WhatsApp`) menjadi elemen terakhir
+   panel; catatan CS dan alamat toko tidak diulang di sini karena sudah tersedia di footer.
 4. Empty state: breadcrumb + page head, lalu “Keranjang masih kosong” + CTA “Mulai belanja”.
 5. Handoff WhatsApp berisi daftar produk, qty, dan total estimasi; format pesan tidak berubah.
 
@@ -656,6 +673,48 @@ Data produk dan kategori wajib berasal dari API; tidak ada produk dummy di route
 ---
 
 ## 14. Catatan sinkronisasi implementasi
+
+**2026-12-20 — hapus catatan CS & alamat di panel Ringkasan Keranjang**
+
+- `routes/cart.tsx`: blok `.summaryNotes` (CS Reven + alamat ambil di toko) di bawah tombol
+  WhatsApp dihapus; import `STORE_ADDRESS`/`WA_NUMBER` yang tidak terpakai dibersihkan.
+  Informasi tersebut tetap tersedia di footer.
+- `styles/routes.module.css`: aturan `.summaryNotes`, `.summaryHint`, `.summaryNoteLabel`
+  dihapus. Layout 2 kolom, alignment harga, CTA WhatsApp, dan state cart tidak berubah.
+
+**2026-12-20 — skala tipografi panel Ringkasan Keranjang**
+
+- `styles/routes.module.css`: heading “Ringkasan” `clamp(22px, 2vw, 26px)` → `clamp(20px, 1.8vw, 22px)`
+  (line-height 1.25); nominal “Total estimasi” `clamp(22px, 2.4vw, 26px)` →
+  `clamp(18px, 1.6vw, 20px)` dengan `tabular-nums` tetap; teks catatan CS dan alamat
+  `11.5px` → `12.5px` (line-height 1.65, Warm Gray) dan label catatan memakai Taupe-dark agar
+  lebih terbaca dengan nuansa muted. Layout 2 kolom, state cart, dan integrasi WhatsApp tidak
+  berubah.
+
+**2026-12-20 — ritme atas halaman Keranjang lebih ringkas**
+
+- `routes/cart.tsx` & `styles/routes.module.css`: header keranjang (termasuk empty state) memakai
+  `.cartHead` — padding atas 40→24 px, margin bawah breadcrumb 12→8 px, margin atas lead 12→8 px;
+  `.cartLayout` padding atas 24→16 px. Total konten (breadcrumb → kartu pertama/Ringkasan) naik
+  32 px; tepi atas kartu item pertama dan panel Ringkasan tetap sejajar; state cart, routing,
+  dan WhatsApp tidak berubah.
+
+**2026-12-20 — redesign halaman Keranjang (grid asimetris + ringkasan sticky)**
+
+- `routes/cart.tsx`: header keranjang memakai breadcrumb muted; item card direstrukturisasi
+  menjadi media + info (nama Title Case via `formatProductName`, harga satuan, stepper) + sisi
+  subtotal/Hapus; tombol kosongkan memakai `.clearLink`; panel Ringkasan memiliki kelas nilai
+  `summaryValue`/`summaryValueMuted` dan catatan CS/alamat dalam `.summaryNotes`. State cart,
+  `cartWhatsAppUrl`, dan routing tidak diubah.
+- `styles/routes.module.css`: `.cartLayout` 1 kolom < 960 px dan `minmax(0, 1.65fr)
+  minmax(320px, 0.9fr)` ≥ 960 px dengan Ringkasan sticky di bawah header; thumbnail 96/104 px
+  berborder hairline; stepper 34 px latar linen; subtotal & baris ringkasan `tabular-nums`;
+  CTA ≥ 48 px; hairline pemisah footer daftar item dan catatan ringkasan.
+- Verifikasi: `npm run typecheck`, `npm run test` (47 test, termasuk test item keranjang
+  Title Case + total + link WhatsApp), `npm run build`; QA CDP 1440, 1024, 900, 390 px — grid
+  2 kolom ≥ 960 px (`755.75px / 412.25px` di 1440), Ringkasan sticky tepat di `top: 96px` saat
+  scroll dengan 8 item, stack 1 kolom di 900/390 dengan Ringkasan setelah daftar item,
+  thumbnail 104/96 px border hairline, stepper 34 px, CTA 48 px, tanpa overflow horizontal.
 
 **2026-12-20 — font nama kartu produk ke Plus Jakarta Sans**
 

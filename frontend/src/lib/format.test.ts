@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { excerpt, formatDate, formatRupiah, imageUrl, stockLabel } from "@/lib/format";
+import { excerpt, formatDate, formatProductName, formatRupiah, imageUrl, stockLabel } from "@/lib/format";
 
 describe("formatRupiah", () => {
   it("memformat integer rupiah dengan pemisah ribuan", () => {
@@ -39,6 +39,20 @@ describe("excerpt", () => {
 
   it("membiarkan teks pendek", () => {
     expect(excerpt("Dompet kecil", 50)).toBe("Dompet kecil");
+  });
+});
+
+describe("formatProductName", () => {
+  it("mengubah nama all-caps menjadi Title Case", () => {
+    expect(formatProductName("VIRELLO WALLET")).toBe("Virello Wallet");
+    expect(formatProductName("HARIER BACKPACK")).toBe("Harier Backpack");
+    expect(formatProductName("APOLLO LONG WALLET")).toBe("Apollo Long Wallet");
+    expect(formatProductName("SAYEKTI BELT")).toBe("Sayekti Belt");
+  });
+
+  it("merapikan spasi berlebih dan string kosong", () => {
+    expect(formatProductName("  ATHENA   WALLET ")).toBe("Athena Wallet");
+    expect(formatProductName("")).toBe("");
   });
 });
 

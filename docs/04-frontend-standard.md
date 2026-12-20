@@ -19,7 +19,7 @@ dan tidak boleh dilanggar tanpa memperbarui dokumen ini lebih dulu.
 | Area | Keputusan |
 |------|-----------|
 | Palet | Soft Linen, Subtle Stone, Soft Charcoal, Muted Taupe, hairline `#E3DFD8` |
-| Tipografi | **Newsreader** (heading & nama produk) + Plus Jakarta Sans (body, UI, harga) |
+| Tipografi | **Newsreader** (heading) + **Plus Jakarta Sans** (body, UI, harga, nama produk kartu) |
 | Layout | Container 1280 px, header satu baris 72 px, **tanpa announcement strip** |
 | Foto | Kartu & kategori **4:5**; hero beranda full-bleed 86–90 vh split editorial (kiri gelap, kanan 3 foto produk di meja kayu); detail 4:5; `object-fit: cover` |
 | Radius | 4–8 px (`--radius-xs` s.d. `--radius-md`); tanpa badge mengambang |
@@ -65,7 +65,7 @@ Ciri yang wajib terasa:
   `#2D2A26`, aksen taupe `#7D6B5D`. Tidak ada warna neon atau merah menyala.
 - **Garis rambut & sudut halus.** Pemisah 1 px `#E3DFD8`, radius 4–8 px, bayangan sangat tipis.
   Tidak ada badge mengambang berbentuk pill atau kartu “melayang”.
-- **Tipografi editorial.** Newsreader untuk heading dan nama produk; Plus Jakarta Sans untuk
+- **Tipografi editorial.** Newsreader untuk heading; Plus Jakarta Sans untuk
   body, navigasi, tombol, dan harga. Tidak ada serif dekoratif lain.
 - **Satu aksen kuat per layar.** CTA utama solid Soft Charcoal; aksi sekunder berupa tautan teks
   bergaris bawah rambut. Eyebrow memakai Muted Taupe.
@@ -195,14 +195,14 @@ Skala 4 px dengan lompatan besar untuk section:
 ```
 
 Dua family, tidak lebih. Dimuat dari Google Fonts dengan `display=swap`, `preconnect`,
-dan subset latin. Newsreader dipakai untuk heading (`h1`–`h4`) dan nama produk; seluruh UI,
+dan subset latin. Newsreader dipakai untuk heading (`h1`–`h4`); seluruh UI,
 body, navigasi, tombol, dan harga memakai Plus Jakarta Sans.
 
 | Peran | Font | Ukuran | Aturan |
 |-------|------|--------|--------|
 | Hero H1 | Display | `clamp(28px, 3.6vw, 44px)` | weight 500, line-height 1.18, tracking `-0.02em` |
 | Judul section H2 | Display | `clamp(24px, 2.8vw, 30px)` | weight 500, line-height 1.2 |
-| Nama produk (kartu) | Display | 17 px | weight 500, line-height 1.3, maksimal 2 baris |
+| Nama produk (kartu) | Body | 15 px | weight 600, line-height 1.4, tracking `-0.01em`, maksimal 2 baris |
 | Judul halaman detail | Display | `clamp(28px, 3.6vw, 42px)` | weight 500 |
 | Body / deskripsi | Body | 14–15 px | line-height 1.7–1.8, maksimal 68ch |
 | Navigasi | Body | 13 px | sentence case, tracking normal, warna Warm Gray |
@@ -211,8 +211,8 @@ body, navigasi, tombol, dan harga memakai Plus Jakarta Sans.
 
 Aturan:
 
-- Heading (`h1`–`h4`) dan nama produk memakai `--font-display`; body, navigasi, tombol, dan
-  harga memakai `--font-body`.
+- Heading (`h1`–`h4`) memakai `--font-display`; body, navigasi, tombol, harga, dan nama produk
+  kartu (weight 600, tracking `-0.01em`) memakai `--font-body`.
 - Jangan memakai uppercase untuk paragraf, navigasi, tombol, atau nama produk.
 - Maksimal dua weight berbeda dalam satu layar.
 - Angka harga selalu memakai `tabular-nums` agar tidak “melompat” saat cart berubah.
@@ -342,17 +342,21 @@ Aturan:
 - Gambar **rasio 4:5** (`aspect-ratio: 4 / 5`), `object-fit: cover`, latar Subtle Stone, border
   1 px `--color-hairline`, sudut `--radius-sm` (6 px). Rasio ini wajib sama di beranda, katalog,
   dan produk terkait.
-- **Tanpa badge mengambang.** Diskon ditampilkan sebagai teks inline `-26%` (11 px, Muted Taupe)
-  di sebelah harga coret; produk stok habis memakai label netral kecil “Stok habis” di sudut
-  kiri bawah gambar (latar linen, `--radius-xs`) plus `opacity: .55` pada gambar.
+- **Tanpa badge mengambang.** Diskon ditampilkan sebagai teks inline `-26%` (11 px, weight 600,
+  Taupe-dark) di sebelah harga coret; produk stok habis memakai label netral kecil “Stok habis”
+  di sudut kiri bawah gambar (latar linen, `--radius-xs`) plus `opacity: .55` pada gambar.
 - Body kartu tanpa latar/padding kotak, `flex: 1` agar aksi selalu sejajar di dasar kartu:
-  kategori (uppercase 10 px, tracking `0.13em`, Muted Taupe) → nama produk (**Newsreader**
-  17 px, weight 500, line-height 1.3, tinggi minimum 2.6em untuk 2 baris, maksimal 2 baris) →
-  baris harga (`<Price />`, IDR, weight 600) + diskon inline (`-26%`, 10.5 px Muted Taupe).
-  Padding atas caption 14 px, jarak antar elemen 3 px.
+  kategori (uppercase 10 px, tracking `0.13em`, Muted Taupe) → nama produk (**Plus Jakarta
+  Sans** 15 px, weight 600, line-height 1.4, tracking `-0.01em`, Title Case via
+  `formatProductName`, tinggi minimum 2.8em untuk 2 baris, maksimal 2 baris) → baris harga
+  (`<Price />`, IDR, weight 600) + diskon inline (`-26%`). Padding atas caption 14 px, jarak
+  antar elemen 3 px.
 - Tinggi nama yang seragam membuat baris harga dan tautan aksi sejajar antar kartu dalam satu
   baris grid.
-- Harga coret memakai Warm Gray + `line-through`, **bukan** merah.
+- Harga coret `12 px` weight 500 Warm Gray (`#6E6963`, kontras ±5,0:1 di linen) + `line-through`,
+  **bukan** merah; label diskon `11 px` weight 600 Taupe-dark (`#66564A`, ±6,5:1) tetap lebih
+  tenang dari harga utama charcoal weight 600 `13.5 px` (±13,2:1). Nama produk dari API
+  (all-caps) dikonversi ke Title Case hanya saat render kartu; data sumber tidak berubah.
 - Hover: zoom gambar halus `scale(1.02)` (300 ms) dan nama produk berubah ke Muted Taupe dark;
   tidak ada `translateY` atau shadow.
 - Aksi cepat berupa **tautan teks bergaris rambut** “+ Keranjang” (11 px, weight 500) yang
@@ -495,8 +499,12 @@ Aturan:
    (`clamp(28px, 3.5vw, 44px)`) agar transisi ke section Produk pilihan tidak menyisakan ruang
    kosong berlebih.
 5. **Produk pilihan** — tab garis bawah (Semua, Tas, Dompet, Ransel, Aksesoris) yang memfilter
-   maksimal 8 kartu dari `fetchProducts({ sort: "newest", page_size: 24 })`. Setiap kartu
-   memiliki aksi cepat “+ Keranjang”. Skeleton saat loading, `empty-state` saat kosong/error.
+   maksimal 8 kartu dari `fetchProducts({ sort: "newest", page_size: 24 })`. Khusus tab “Semua”,
+   delapan kartu pertama disusun ulang secara deterministik (`spreadFeatured`) agar kategori
+   tersebar merata di dua baris: bucket terbanyak diambil bergantian, tanpa tiga kategori sama
+   berurutan, dan saat sisa seri diutamakan kategori berbeda dari sebelumnya. Tab lain tetap
+   memakai urutan API. Setiap kartu memiliki aksi cepat “+ Keranjang”. Skeleton saat loading,
+   `empty-state` saat kosong/error.
 6. **Material & Workshop** — blok 2 kolom: foto produk (kiri) + narasi kulit full-grain,
    tiga poin bernomor `01`–`03` (pilih & konsultasi, pembayaran, pengiriman), tautan
    “Cara order & konsultasi”.
@@ -648,6 +656,31 @@ Data produk dan kategori wajib berasal dari API; tidak ada produk dummy di route
 ---
 
 ## 14. Catatan sinkronisasi implementasi
+
+**2026-12-20 — font nama kartu produk ke Plus Jakarta Sans**
+
+- `styles/components.module.css`: `.cardName` beralih dari `--font-display` ke `--font-body`
+  (Plus Jakarta Sans) 15 px weight 600, line-height 1.4, tracking `-0.01em`, `min-height:
+  2.8em`; nama tetap Title Case dan kicker kategori tetap uppercase 10 px. Heading “Produk
+  pilihan.” dan heading lain tetap memakai Newsreader.
+
+**2026-12-20 — tipografi & kontras kartu produk, urutan tab “Semua”**
+
+- `lib/format.ts`: `formatProductName()` mengubah nama API all-caps menjadi Title Case
+  (`VIRELLO WALLET` → `Virello Wallet`) tanpa mengubah data sumber; dipakai di kartu produk
+  untuk nama tampil, `alt`, dan `aria-label` (halaman detail tetap memakai nama API).
+- `components/product-card.tsx`: nama kartu memakai `formatProductName`.
+- `styles/components.module.css`: `.cardName` tracking `0.01em`; `.priceCompare` 12 px weight
+  500 Warm Gray; `.cardDiscount` 11 px weight 600 Taupe-dark. Kontras di linen: harga utama
+  13,2:1, harga coret 5,0:1, label diskon 6,5:1. Kicker kategori tetap uppercase 10 px tracking
+  `0.13em`.
+- `routes/home.tsx`: `spreadFeatured()` hanya untuk tab “Semua” pada 8 produk teratas (set
+  produk tetap sama); urutan hasil: Virello Wallet, Rogue Wallet, Broto Waistbag, Asoka Wallet |
+  Athena Wallet, Harier Backpack, Bilfold Wallet, Sayekti Belt — baris 2 selang-seling tanpa
+  dompet berdampingan, tidak ada tiga dompet beruntun di baris 1. Filter Dompet/Tas/Ransel/
+  Aksesoris tidak berubah urutannya.
+- Verifikasi: `npm run typecheck`, `npm run test` (46 test), `npm run build`; CDP 1440×900 dan
+  390×844 tanpa overflow horizontal, screenshot kartu produk diperiksa.
 
 **2026-12-20 — micro-interaction kartu kategori & ritme bawah section**
 

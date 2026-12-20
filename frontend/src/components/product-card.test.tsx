@@ -26,14 +26,14 @@ const fixture: Product = {
 describe("ProductCardItem", () => {
   it("menampilkan nama, harga, dan kategori", () => {
     render(<ProductCardItem product={fixture} />);
-    expect(screen.getByText("XAVIER WALLET")).toBeTruthy();
+    expect(screen.getByText("Xavier Wallet")).toBeTruthy();
     expect(screen.getByText("Rp 154.000")).toBeTruthy();
     expect(screen.getByText("Dompet")).toBeTruthy();
   });
 
   it("memakai alt = nama produk dan gambar ukuran kartu", () => {
     render(<ProductCardItem product={fixture} />);
-    const image = screen.getByAltText("XAVIER WALLET") as HTMLImageElement;
+    const image = screen.getByAltText("Xavier Wallet") as HTMLImageElement;
     expect(image.src).toContain("/img/600/");
     expect(image.getAttribute("loading")).toBe("lazy");
   });

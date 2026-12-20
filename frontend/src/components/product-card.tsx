@@ -1,5 +1,5 @@
 import type { Product, ProductCard } from "@/lib/api";
-import { imageUrl } from "@/lib/format";
+import { imageUrl, formatProductName } from "@/lib/format";
 import { Link } from "@/components/link";
 import { Price } from "@/components/price";
 import styles from "@/styles/components.module.css";
@@ -29,16 +29,17 @@ export function ProductCardItem({
   const category = "category" in product ? product.category.name : categoryName;
   const out = product.stock_status === "out_of_stock";
   const discount = product.discount_percent;
+  const displayName = formatProductName(product.name);
 
   return (
     <article class={out ? `${styles.card} ${styles.cardSoldOut}` : styles.card}>
-      <Link href={`/produk/${product.slug}`} aria-label={`Lihat detail ${product.name}`}>
+      <Link href={`/produk/${product.slug}`} aria-label={`Lihat detail ${displayName}`}>
         <div class={styles.cardMedia}>
           {product.image_url ? (
             <img
               class={styles.cardImg}
               src={imageUrl(product.image_url, 600)}
-              alt={product.name}
+              alt={displayName}
               width={600}
               height={750}
               loading={priority ? "eager" : "lazy"}
@@ -55,7 +56,7 @@ export function ProductCardItem({
       <div class={styles.cardBody}>
         {category && <span class={styles.cardCategory}>{category}</span>}
         <Link href={`/produk/${product.slug}`}>
-          <h3 class={styles.cardName}>{product.name}</h3>
+          <h3 class={styles.cardName}>{displayName}</h3>
         </Link>
         <div class={styles.cardPriceLine}>
           <Price value={product.price} compareAt={product.compare_at_price} />

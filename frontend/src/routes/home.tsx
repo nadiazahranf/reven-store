@@ -128,6 +128,50 @@ interface ShowcaseCategory {
   image_alt?: string;
 }
 
+/**
+ * Sebar kategori pada 8 produk pertama tab "Semua": ambil dari bucket kategori terbanyak,
+ * larang tiga kategori sama berurutan, dan saat seri utamakan kategori berbeda dari
+ * sebelumnya. Urutan bucket mengikuti kemunculan pertama (produk terbaru). Data sumber
+ * serta urutan filter tab lain tidak diubah.
+ */
+function spreadFeatured<T extends { category: { slug: string } }>(products: T[]): T[] {
+  const buckets = new Map<string, T[]>();
+  for (const product of products) {
+    const bucket = buckets.get(product.category.slug);
+    if (bucket) bucket.push(product);
+    else buckets.set(product.category.slug, [product]);
+  }
+  const order = [...buckets.keys()];
+  const result: T[] = [];
+  let lastSlug = "";
+  let run = 0;
+
+  while (result.length < products.length) {
+    const remaining = (slug: string) => buckets.get(slug)?.length ?? 0;
+    const candidates = order.filter((slug) => remaining(slug) > 0);
+    candidates.sort((a, b) => {
+      const aBlocked = a === lastSlug && run >= 2 ? 1 : 0;
+      const bBlocked = b === lastSlug && run >= 2 ? 1 : 0;
+      if (aBlocked !== bBlocked) return aBlocked - bBlocked;
+      const countDiff = remaining(b) - remaining(a);
+      if (countDiff !== 0) return countDiff;
+      const aPrev = a === lastSlug ? 1 : 0;
+      const bPrev = b === lastSlug ? 1 : 0;
+      if (aPrev !== bPrev) return aPrev - bPrev;
+      return order.indexOf(a) - order.indexOf(b);
+    });
+    const slug = candidates[0];
+    const bucket = buckets.get(slug);
+    const next = bucket?.shift();
+    if (!next) break;
+    result.push(next);
+    run = slug === lastSlug ? run + 1 : 1;
+    lastSlug = slug;
+  }
+
+  return result;
+}
+
 /** Beranda: hero tenang, value strip, kategori, produk pilihan, workshop, testimoni. */
 export function Home() {
   const [categoryReload, setCategoryReload] = useState(0);
@@ -182,7 +226,8 @@ export function Home() {
     tab === "all"
       ? products
       : products.filter((product) => TAB_CATEGORIES[tab].includes(product.category.slug));
-  const visibleProducts = filtered.slice(0, 8);
+  const picked = filtered.slice(0, 8);
+  const visibleProducts = tab === "all" ? spreadFeatured(picked) : picked;
 
   useEffect(() => {
     if (!addedSlug) return;

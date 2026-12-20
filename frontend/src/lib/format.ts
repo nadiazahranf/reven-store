@@ -12,6 +12,15 @@ export function formatRupiah(amount: number): string {
   return rupiah.format(amount);
 }
 
+/** Tampilkan nama produk API (all-caps) sebagai Title Case: "VIRELLO WALLET" → "Virello Wallet". */
+export function formatProductName(name: string): string {
+  const clean = (name ?? "").replace(/\s+/g, " ").trim();
+  if (!clean) return "";
+  return clean
+    .toLocaleLowerCase("id-ID")
+    .replace(/(^|[\s\-/(])(\p{L})/gu, (_, lead: string, char: string) => `${lead}${char.toLocaleUpperCase("id-ID")}`);
+}
+
 /** Format tanggal ISO menjadi "10 Des 2026" (id-ID). */
 export function formatDate(iso?: string): string {
   if (!iso) return "";

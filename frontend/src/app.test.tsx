@@ -87,15 +87,15 @@ describe("App", () => {
     render(<App />);
 
     expect(screen.getByText(/Warisan Kerajinan Kulit Asli Indonesia/)).toBeTruthy();
-    expect(await screen.findAllByText("XAVIER WALLET")).not.toHaveLength(0);
-    expect(await screen.findByText("MARQUE SLINGBAG")).toBeTruthy();
+    expect(await screen.findAllByText("Xavier Wallet")).not.toHaveLength(0);
+    expect(await screen.findByText("Marque Slingbag")).toBeTruthy();
     expect(screen.getAllByText("Dompet").length).toBeGreaterThan(0);
   });
 
   it("menambah produk dari kartu pilihan di beranda", async () => {
     render(<App />);
 
-    expect(await screen.findAllByText("XAVIER WALLET")).not.toHaveLength(0);
+    expect(await screen.findAllByText("Xavier Wallet")).not.toHaveLength(0);
     fireEvent.click(screen.getAllByRole("button", { name: "Tambah" })[0]);
 
     expect(await screen.findByRole("button", { name: "Ditambahkan" })).toBeTruthy();

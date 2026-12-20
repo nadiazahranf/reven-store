@@ -487,7 +487,13 @@ Aturan:
    Section “Lima siluet utama.” di bawahnya tidak berubah.
 4. **Kategori** — lima kartu potret 4:5 (Tas Selempang, Dompet Kulit, Ransel & Kerja, Tote Bag,
    Aksesoris) dengan foto produk pertama dari API per kategori, label + jumlah produk di bawah
-   gambar. Grid 2 kolom mobile → 3 → 5 kolom desktop.
+   gambar. Grid 2 kolom mobile → 3 → 5 kolom desktop. Wrapper foto `overflow: hidden`; saat
+   hover/`:focus-visible` foto zoom halus `scale(1.03)` dengan
+   `transform 350ms cubic-bezier(0.22, 1, 0.36, 1)` tanpa shadow/lift, nama kategori memakai
+   underline 1 px (hairline saat diam → taupe saat hover) `text-underline-offset: 4px`, dan
+   zoom dimatikan pada `prefers-reduced-motion: reduce`. Padding bawah section dirapatkan
+   (`clamp(28px, 3.5vw, 44px)`) agar transisi ke section Produk pilihan tidak menyisakan ruang
+   kosong berlebih.
 5. **Produk pilihan** — tab garis bawah (Semua, Tas, Dompet, Ransel, Aksesoris) yang memfilter
    maksimal 8 kartu dari `fetchProducts({ sort: "newest", page_size: 24 })`. Setiap kartu
    memiliki aksi cepat “+ Keranjang”. Skeleton saat loading, `empty-state` saat kosong/error.
@@ -642,6 +648,26 @@ Data produk dan kategori wajib berasal dari API; tidak ada produk dummy di route
 ---
 
 ## 14. Catatan sinkronisasi implementasi
+
+**2026-12-20 — micro-interaction kartu kategori & ritme bawah section**
+
+- `routes/home.tsx`: section “Lima siluet utama.” mendapat kelas `categorySection`.
+- `styles/routes.module.css`: `.categorySection { padding-bottom: clamp(28px, 3.5vw, 44px) }`;
+  `.categoryImg` transition `transform 350ms cubic-bezier(0.22, 1, 0.36, 1)`, zoom
+  `scale(1.03)` pada `.categoryCard:hover` / `:focus-visible` (tanpa shadow/lift);
+  `.categoryName` underline 1 px `text-underline-offset: 4px` (hairline `#E3DFD8` → taupe saat
+  hover/focus); media query `prefers-reduced-motion: reduce` mematikan transisi dan transform
+  zoom. Jumlah kartu, foto, dan routing tidak berubah.
+- Verifikasi: `npm run typecheck`, `npm run test` (44 test), `npm run build`; CDP 1440 px —
+  `overflow: hidden`, transisi `0.35s cubic-bezier(0.22, 1, 0.36, 1)`, hover transform
+  `matrix(1.03…)`, tanpa box-shadow, jarak kartu→border section berikutnya 44 px, reduced-motion
+  transform `none`.
+
+**2026-12-20 — penghapusan indikator dots hero**
+
+- `routes/home.tsx` dan `styles/routes.module.css`: markup `.heroDots`/`.heroDot*` serta seluruh
+  aturan CSS dan override responsifnya dihapus; tata letak hero dan transisi ke value strip tidak
+  berubah.
 
 **2026-12-20 — penghalusan transisi hero → value strip**
 

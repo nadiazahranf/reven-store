@@ -282,7 +282,7 @@ export function Home() {
         </div>
       </section>
 
-      <section class={`container ${styles.section}`} aria-labelledby="kategori-title">
+      <section class={`container ${styles.section} ${styles.categorySection}`} aria-labelledby="kategori-title">
         <div class={styles.sectionHead}>
           <div>
             <p class={styles.sectionEyebrow}>Kategori</p>

@@ -10,20 +10,26 @@ import { EmptyState } from "@/components/empty-state";
 import { addToCart } from "@/state/cart";
 import styles from "@/styles/routes.module.css";
 
-const TRUST = [
+type TrustIconName = "tag" | "shield" | "pin" | "box";
+
+const TRUST: { icon: TrustIconName; title: string; text: string }[] = [
   {
+    icon: "tag",
     title: "100% Kulit Sapi Asli",
     text: "Full-grain pilihan, bukan bahan sintetis.",
   },
   {
+    icon: "shield",
     title: "Garansi Jahitan",
     text: "Pendampingan perbaikan langsung dari workshop.",
   },
   {
+    icon: "pin",
     title: "Buatan Malang",
     text: "Dijahit teliti dengan kontrol kualitas satu per satu.",
   },
   {
+    icon: "box",
     title: "Pengiriman Seluruh Indonesia",
     text: "Kemasan rapi dan aman sampai tujuan.",
   },
@@ -200,45 +206,62 @@ export function Home() {
 
   return (
     <>
-      <section class={`container ${styles.hero}`}>
-        <div class={styles.heroCopy}>
-          <p class={styles.heroEyebrow}>Atelier Kulit Asli · Malang</p>
-          <h1 class={styles.heroTitle}>
-            Tas dan dompet kulit sapi asli, dibuat tenang untuk pemakaian harian.
-          </h1>
-          <p class={styles.heroLead}>
-            Warisan Kerajinan Kulit Asli Indonesia. Diproduksi langsung oleh pengrajin kami di
-            Bululawang, Malang dari kulit full-grain pilihan yang lentur, awet, dan semakin nyaman
-            seiring waktu.
-          </p>
-          <div class={styles.heroActions}>
-            <Link href="/produk" class="btn btnPrimary">
-              Lihat Koleksi
-            </Link>
-            <Link href="/cara-order" class={styles.heroTextLink}>
-              Cara Order &amp; Konsultasi
-            </Link>
-          </div>
+      <section class={styles.hero} aria-labelledby="hero-title">
+        <div class={styles.heroVisual} aria-hidden="true">
+          <img
+            class={`${styles.heroShot} ${styles.heroShotSling}`}
+            src="/hero/slingbag.jpg"
+            alt=""
+            width={800}
+            height={1000}
+            loading="eager"
+            decoding="async"
+            fetchpriority="high"
+          />
+          <img
+            class={`${styles.heroShot} ${styles.heroShotBrief}`}
+            src="/hero/briefcase.jpg"
+            alt=""
+            width={800}
+            height={1000}
+            loading="eager"
+            decoding="async"
+            fetchpriority="high"
+          />
+          <img
+            class={`${styles.heroShot} ${styles.heroShotWallet}`}
+            src="/hero/wallet.png"
+            alt=""
+            width={800}
+            height={1000}
+            loading="eager"
+            decoding="async"
+          />
         </div>
+        <div class={styles.heroOverlay} aria-hidden="true" />
 
-        <div class={styles.heroVisual}>
-          <div class={styles.heroImageWrap}>
-            {heroProduct ? (
-              <img
-                class={styles.heroImage}
-                src={imageUrl(heroProduct.image_url, 1200)}
-                alt={heroProduct.name}
-                width={1200}
-                height={1080}
-                loading="eager"
-                decoding="async"
-                fetchpriority="high"
-              />
-            ) : (
-              <div class={styles.heroPlaceholder} aria-hidden="true">
-                REVEN
-              </div>
-            )}
+        <div class={`container ${styles.heroInner}`}>
+          <div class={styles.heroCopy}>
+            <p class={styles.heroEyebrow}>Atelier Kulit Asli · Malang</p>
+            <h1 id="hero-title" class={styles.heroTitle}>
+              Tas dan dompet kulit sapi asli, dibuat tenang untuk pemakaian harian.
+            </h1>
+            <p class={styles.heroLead}>
+              Warisan Kerajinan Kulit Asli Indonesia. Diproduksi langsung oleh pengrajin kami di
+              Bululawang, Malang dari kulit full-grain pilihan yang lentur, awet, dan semakin
+              nyaman seiring waktu.
+            </p>
+            <div class={styles.heroActions}>
+              <Link href="/produk" class={`btn ${styles.heroCta}`}>
+                Lihat Koleksi
+              </Link>
+              <Link href="/cara-order" class={styles.heroTextLink}>
+                Cara Order &amp; Konsultasi
+                <span class={styles.heroArrow} aria-hidden="true">
+                  →
+                </span>
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -247,7 +270,12 @@ export function Home() {
         <div class={`container ${styles.trustGrid}`}>
           {TRUST.map((item) => (
             <div key={item.title} class={styles.trustItem}>
-              <strong>{item.title}</strong>
+              <div class={styles.trustHead}>
+                <span class={styles.trustIcon} aria-hidden="true">
+                  <TrustIcon name={item.icon} />
+                </span>
+                <strong>{item.title}</strong>
+              </div>
               <span class={styles.trustText}>{item.text}</span>
             </div>
           ))}
@@ -466,5 +494,80 @@ export function Home() {
         </div>
       </section>
     </>
+  );
+}
+
+function TrustIcon({ name }: { name: TrustIconName }) {
+  const props = {
+    width: 18,
+    height: 18,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    "aria-hidden": true,
+  };
+
+  if (name === "tag") {
+    return (
+      <svg {...props}>
+        <path
+          d="M20 13.2 13.2 20a1.8 1.8 0 0 1-2.5 0L3.5 12.8V4h8.8l7.7 7.7a1.1 1.1 0 0 1 0 1.5Z"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linejoin="round"
+        />
+        <circle cx="8" cy="8.2" r="1.25" stroke="currentColor" stroke-width="1.5" />
+      </svg>
+    );
+  }
+
+  if (name === "shield") {
+    return (
+      <svg {...props}>
+        <path
+          d="M12 3.2 19 6v5.4c0 4.4-2.8 7.7-7 9.4-4.2-1.7-7-5-7-9.4V6l7-2.8Z"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linejoin="round"
+        />
+        <path
+          d="m8.8 11.9 2.1 2.1 4.3-4.3"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    );
+  }
+
+  if (name === "pin") {
+    return (
+      <svg {...props}>
+        <path
+          d="M12 21s6.2-5.3 6.2-10.5a6.2 6.2 0 1 0-12.4 0C5.8 15.7 12 21 12 21Z"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linejoin="round"
+        />
+        <circle cx="12" cy="10.4" r="2.1" stroke="currentColor" stroke-width="1.5" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg {...props}>
+      <path
+        d="m12 3.5 7.5 4v9L12 20.5l-7.5-4v-9L12 3.5Z"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linejoin="round"
+      />
+      <path
+        d="m4.8 7.7 7.2 3.9 7.2-3.9M12 11.6v8.6"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linejoin="round"
+      />
+    </svg>
   );
 }

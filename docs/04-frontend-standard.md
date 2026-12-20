@@ -1,6 +1,6 @@
 # 04 — Standar Frontend (Preact)
 
-Status: **berlaku** · Versi: **3.1** · Terakhir diubah: 2026-12-19
+Status: **berlaku** · Versi: **3.1** · Terakhir diubah: 2026-12-20
 
 Dokumen ini adalah kontrak tampilan storefront Reven. Versi 3.1 menetapkan arah visual
 **Calm Minimalist Editorial**: tenang, low-contrast, netral, dengan garis rambut 1 px,
@@ -21,9 +21,9 @@ dan tidak boleh dilanggar tanpa memperbarui dokumen ini lebih dulu.
 | Palet | Soft Linen, Subtle Stone, Soft Charcoal, Muted Taupe, hairline `#E3DFD8` |
 | Tipografi | **Newsreader** (heading & nama produk) + Plus Jakarta Sans (body, UI, harga) |
 | Layout | Container 1280 px, header satu baris 72 px, **tanpa announcement strip** |
-| Foto | Kartu & kategori **4:5**, hero 4:3.6, `object-fit: cover`, latar Subtle Stone |
+| Foto | Kartu & kategori **4:5**; hero beranda full-bleed 86–90 vh split editorial (kiri gelap, kanan 3 foto produk di meja kayu); detail 4:5; `object-fit: cover` |
 | Radius | 4–8 px (`--radius-xs` s.d. `--radius-md`); tanpa badge mengambang |
-| Komponen | Header pencarian inline melebar, value strip, 5 kartu kategori, grid produk bersih, footer 4 kolom charcoal |
+| Komponen | Header pencarian inline melebar (transparan di puncak beranda, solid di halaman lain), hero editorial gelap, value strip, 5 kartu kategori, grid produk bersih, footer 4 kolom charcoal |
 | Katalog | Strip kategori pill horizontal-scroll + baris pencarian/urutan 38 px |
 | Interaksi | Hover halus (zoom gambar halus, underline), tanpa `translateY`/shadow mengambang |
 | Batasan | Preact + TypeScript strict + CSS Modules, data API nyata, tanpa framework CSS baru |
@@ -226,7 +226,7 @@ frontend/src/
 ├── main.tsx                 # mount <App /> ke #app
 ├── app.tsx                  # shell: header, outlet route, footer
 ├── routes/
-│   ├── home.tsx             # hero tenang, value strip, 5 kategori, produk pilihan, workshop, testimoni
+│   ├── home.tsx             # hero editorial full-bleed, value strip, 5 kategori, produk pilihan, workshop, testimoni
 │   ├── catalog.tsx          # /produk, /kategori/:slug
 │   ├── product.tsx          # /produk/:slug
 │   ├── cart.tsx             # /keranjang
@@ -285,11 +285,23 @@ Aturan:
 ### 7.1 Header satu baris (tanpa announcement strip)
 
 - Announcement bar **dihapus**; header langsung berada di atas konten.
-- Sticky di `top: 0`, latar Soft Linen semi-transparan dengan `backdrop-filter: blur(10px)`,
-  garis bawah 1 px `--color-hairline`.
+- Sticky di `top: 0`; default (semua halaman non-beranda dan beranda setelah scroll) memakai latar
+  Soft Linen semi-transparan dengan `backdrop-filter: blur(10px)`, garis bawah 1 px
+  `--color-hairline`, dan teks `#2D2A26`.
 - Tinggi 72 px desktop, 72 px mobile. Satu baris: brand kiri, navigasi tengah, aksi kanan.
-- Komponen `components/header.tsx`: logo gambar `/reven-logo.jpg` (40 × 40 px,
-  `mix-blend-mode: multiply`) sebagai tautan beranda.
+- **Header transparan khusus beranda:** saat `path === "/"`, `scrollY ≤ 8`, dan panel menu
+  seluler tertutup, header memakai varian `.headerTransparent` — latar transparan tanpa border
+  hairline/backdrop blur, scrim gradien gelap tipis setinggi 72 px di belakangnya, teks/ikon
+  off-white `#F7F6F3`. Listener scroll pasif memperbarui state (`threshold 8 px`) dan disinkronkan
+  ulang saat URL berubah; kelas kembali solid dengan transisi warna 180 ms ketika pengguna
+  scroll, membuka panel menu seluler, atau berpindah ke halaman lain. Pencarian dan mega menu
+  yang terbuka di puncak beranda tetap memakai header transparan (field pencarian putih dengan
+  ikon gelap).
+- Komponen `components/header.tsx`: logo gambar `/reven-logo.jpg` (40 × 40 px) di-mask dengan
+  `/reven-logo-mark.png` (PNG alpha turunan logo asli; berkas JPG asli dipertahankan) agar latar
+  putih JPEG transparan. Di header solid mark berwarna gelap; di header transparan diberi
+  `filter: invert(1)` sehingga mark menjadi off-white tanpa kotak latar. Logo tetap menjadi
+  tautan beranda.
 - Navigasi utama (desktop ≥ 900 px): **Semua Produk** → `/produk`, **Kategori** (tombol mega
   menu), **Testimoni** → `/#testimoni`, **Blog** → `https://reven.id/blog` (tab baru). Item
   aktif memakai teks Soft Charcoal + garis bawah 1 px charcoal; non-aktif Warm Gray.
@@ -436,12 +448,43 @@ Aturan:
 ### 8.1 Beranda (`/`)
 
 1. **Header satu baris** (global, tanpa announcement strip).
-2. **Hero 50/50 tenang** — kiri: eyebrow “Atelier Kulit Asli · Malang”, H1 “Tas dan dompet
-   kulit sapi asli, dibuat tenang untuk pemakaian harian.”, paragraf singkat, satu CTA solid
-   “Lihat Koleksi” → `/produk` + tautan teks “Cara Order & Konsultasi” → `/cara-order`.
-   Kanan: foto produk (rasio 4:3.6, `--radius-md`, border rambut) dari produk terbaru API.
-3. **Value strip 4 kolom** — bergaris rambut atas/bawah, tanpa ikon: 100% Kulit Sapi Asli,
-   Garansi Jahitan, Buatan Malang, Pengiriman Seluruh Indonesia. 2 kolom di mobile.
+2. **Hero split editorial full-bleed** — section selebar viewport (`width: 100%`, `min-height`
+   86 vh mobile / 90 vh ≥ 900 px, `overflow: hidden`, `position: relative`, latar
+   `#1C1815` + glow hangat halus di kanan) dengan `margin-top:
+   calc((var(--header-height) + 1px) * -1)` agar hero berada tepat di bawah header
+   transparan tanpa celah 1 px.
+   - **Sisi kiri (~45–50%)** solid `#1C1815`; `.heroCopy` dibatasi `max-width:
+     clamp(360px, 38vw, 580px)` sehingga teks/CTA tidak pernah tertimpa visual. Kicker
+     “Atelier Kulit Asli · Malang” uppercase 12 px tracking `0.15em` warna `#D6CFC7`; H1
+     “Tas dan dompet kulit sapi asli, dibuat tenang untuk pemakaian harian.” Newsreader
+     32–48 px, line-height 1.25, warna `#FBF9F6`; subtext Plus Jakarta Sans `#D6CFC7`
+     max-width 480 px; CTA “Lihat Koleksi” solid `#3A332B` border `#E3DFD8` teks `#FBF9F6`
+     (hover `#4A4036`) + tautan “Cara Order & Konsultasi →” krem `#EFE9DF` bergaris bawah
+     tipis dengan panah bergeser saat hover. Tidak ada indikator slide/dots di hero.
+   - **Sisi kanan (foto produk di meja kayu)** — `.heroVisual` selebar `min(58%, 860px)`
+     di kanan berisi tiga foto produk statis: sling bag full-grain `/hero/slingbag.jpg`
+     (kiri, lebih kecil, di belakang), tas messenger/briefcase `/hero/briefcase.jpg`
+     (kanan, dominan), dan dompet lipat `/hero/wallet.png` (depan tengah, PNG cutout
+     transparan dengan drop-shadow). Semua foto memakai mask gradien (fade atas/kiri-kanan;
+     cutout dompet organik) sehingga melebur ke latar gelap. `.heroOverlay` adalah gradien
+     kiri `#1C1815` solid hingga 40%, lalu bertahap transparan ke kanan (0.94 @48%,
+     0.66 @61%, 0.3 @76%, 0.08 @90%, 0 @100%) untuk mengunci area teks tetap gelap dan
+     meleburkan foto ke kiri.
+   - **Mobile (< 900 px)** — hero menjadi kolom: teks di atas, lalu `.heroVisual` di bawah
+     (tinggi `clamp(270px, 38vh, 380px)`, mask fade atas 18%), overlay vertikal solid hingga
+     46% tinggi hero; tidak ada foto yang menabrak teks. Scrim gelap vertikal `.hero::after`
+     (`linear-gradient(to bottom, transparent 65%, rgba(28,24,21,0.35) 100%)`, di bawah teks
+     namun di atas foto) meleburkan tepi meja kayu ke `#1c1815` sebelum bertemu value strip,
+     sehingga sisi kiri bawah tetap gelap merata tanpa highlight terang. Data
+     produk/kategori hero tetap dari API namun tidak dipakai sebagai visual hero.
+3. **Value strip 4 kolom** — border atas hairline `#E3DFD8` (batas dark-to-light yang
+   disengaja) dan border bawah hairline, latar linen, ikon stroke 18 px `#7A736B`
+   (tag, shield, pin, box) di kiri judul tiap kolom;
+   100% Kulit Sapi Asli, Garansi Jahitan, Buatan Malang, Pengiriman Seluruh Indonesia. Divider
+   antar-kolom berupa hairline `#E3DFD8` inset vertikal (24 px atas/bawah di desktop, 20 px di
+   2 kolom), divider baris mobile inset 16 px dari tepi luar; deskripsi memakai `text-wrap:
+   pretty` agar tidak menyisakan satu kata menggantung. 2 kolom di mobile, 4 kolom ≥ 1000 px.
+   Section “Lima siluet utama.” di bawahnya tidak berubah.
 4. **Kategori** — lima kartu potret 4:5 (Tas Selempang, Dompet Kulit, Ransel & Kerja, Tote Bag,
    Aksesoris) dengan foto produk pertama dari API per kategori, label + jumlah produk di bawah
    gambar. Grid 2 kolom mobile → 3 → 5 kolom desktop.
@@ -524,15 +567,17 @@ Data produk dan kategori wajib berasal dari API; tidak ada produk dummy di route
 ## 9. Aturan styling
 
 - **Token wajib.** Tidak ada hex, `rgba`, nama font, atau nilai spacing ajaib di file
-  `*.module.css`. Pengecualian: overlay transparan berbasis token warna boleh memakai
-  `color-mix()`/`rgba` di `global.css` saja.
+  `*.module.css`. Pengecualian: overlay/palet hero lookbook (`#1A1613`, `#D6CFC7`, `#FBF9F6`,
+  `#3A332B`, `#EFE9DF`, `#E6C79C`, `#E3DFD8`) dan `rgba` transparan pada header transparan/hero
+  sesuai brief visual; nilai reuse lain memakai token.
 - CSS Modules untuk komponen & route; `tokens.css` + `global.css` hanya untuk fondasi.
 - Mobile-first, `min-width`. Tidak ada layout desktop yang “diturunkan” dengan `max-width`.
 - Container: `max-width: var(--container)`, padding inline `var(--gutter)`.
 - Garis pemisah 1 px `--color-hairline`; hindari border tebal.
 - Permukaan bergantian: Soft Linen → Subtle Stone (kartu/panel) → Soft Charcoal (band kontras
   & footer). Maksimal satu band gelap per halaman di luar footer.
-- Rasio foto: kartu, kategori, dan detail **4:5**; hero 4:3.6; gambar keranjang 1:1.
+- Rasio foto: kartu, kategori, dan detail **4:5**; hero beranda full-bleed 86–90 vh (tanpa
+  rasio tetap); gambar keranjang 1:1.
 - `prefers-reduced-motion` mematikan transform/zoom, bukan hanya mempercepat.
 
 ---
@@ -556,11 +601,14 @@ Data produk dan kategori wajib berasal dari API; tidak ada produk dummy di route
 
 - Bundel awal ≤ 60 KB gzip; cek laporan `npm run build`.
 - Route di-`lazy` bila > 20 KB (`import()` + `<Suspense>` skeleton).
-- Gambar: `imageUrl(url, 600)` untuk kartu, `1200` untuk hero/detail. `width`/`height`
-  eksplisit, `loading="lazy"` kecuali empat kartu pertama & hero (`fetchpriority="high"`).
+- Gambar: `imageUrl(url, 600)` untuk kartu, `1200` untuk detail. Aset statis hero:
+  `/hero/briefcase.jpg` (800×1000, ±82 KB), `/hero/slingbag.jpg` (800×1000, ±94 KB),
+  `/hero/wallet.png` (800×1000 cutout transparan, ±622 KB) — semuanya `width`/`height`
+  eksplisit, `loading="eager"`, `decoding="async"`, `fetchpriority="high"` untuk dua foto
+  utama; logo memakai `/reven-logo.jpg` + mask `/reven-logo-mark.png` (10 KB).
 - Font: maksimal 2 family, `display=swap`, subset latin, `preconnect`.
 - SVG inline per ikon; tidak ada library ikon penuh.
-- Jangan menambah gambar dekoratif besar; ornamen dibuat dengan CSS.
+- Jangan menambah gambar dekoratif besar selain tiga foto produk hero; ornamen lain dibuat dengan CSS.
 
 ---
 
@@ -594,6 +642,78 @@ Data produk dan kategori wajib berasal dari API; tidak ada produk dummy di route
 ---
 
 ## 14. Catatan sinkronisasi implementasi
+
+**2026-12-20 — penghalusan transisi hero → value strip**
+
+- `styles/routes.module.css`:
+  - `.hero::after` diganti dari fade linen menjadi bottom scrim gelap
+    `linear-gradient(to bottom, transparent 65%, rgba(28, 24, 21, 0.35) 100%)` (z-index 2,
+    di atas foto/overlay tetapi di bawah `.heroInner` z3) sehingga tepi meja kayu melebur ke
+    `#1C1815` dan sisi kiri bawah tetap gelap merata.
+  - `.trustStrip` kembali memakai `border-top: 1px solid var(--color-hairline)` (#E3DFD8).
+  - Tinggi hero: mobile `min-height: 82vh`; desktop `min-height: clamp(560px, calc(100vh -
+    144px), 86vh)` dengan `max-height: 90vh` pada viewport ≥ 760px; `padding-block`
+    `.heroInner` dirapatkan (`calc(var(--header-height) + clamp(24px, 4vh, 48px))` /
+    `clamp(64px, 9vh, 96px)`) agar baris kedua deskripsi value strip tetap terlihat di
+    desktop umum.
+- Verifikasi CDP: 1440×900 (hero 756 px, strip 111 px, bottom 867 px), 1366×768 (hero 624,
+  strip bottom 735), 1280×720 (hero 608, strip bottom 718), 1024×768 (hero 624, strip bottom
+  735) — value strip terlihat penuh; border atas `1px solid rgb(227,223,216)`; scrim sesuai
+  brief; sisi kiri bawah `#1C1815`; tanpa overflow horizontal. Header transparan di puncak `/`,
+  solid saat scroll dan di halaman lain; tata letak kiri-kanan produk tidak berubah.
+
+**2026-12-20 — hero split editorial dengan fokus produk di kanan**
+
+- `frontend/public/hero/`: `briefcase.jpg` (tas messenger, 800×1000), `slingbag.jpg` (sling
+  bag full-grain, 800×1000), dan `wallet.png` (dompet lipat cutout transparan, 800×1000)
+  diambil dari foto produk Reven (API) lalu di-crop 4:5; semua berada di meja kayu workshop.
+  `hero-atelier.jpg` dihapus.
+- `routes/home.tsx`: hero memakai `.heroVisual` berisi tiga `<img>` dekoratif (`alt=""`,
+  `aria-hidden` pada wrapper) menggantikan gambar latar tunggal; salinan dan CTA tidak berubah.
+- `styles/routes.module.css`: `.hero` latar `#1C1815` + radial glow; `.heroVisual` kanan
+  `min(58%, 860px)`; `.heroShotBrief` (kanan, 72% tinggi, z1), `.heroShotSling` (kiri, 54%,
+  z2), `.heroShotWallet` (tengah depan, 38%, z3, drop-shadow); mask gradien per foto dan
+  `.heroOverlay` kiri solid hingga 40% lalu fade ke kanan; `.heroCopy` `clamp(360px, 38vw,
+  580px)`; di < 900 px hero menjadi kolom (teks di atas, visual di bawah dengan fade atas)
+  sehingga tidak ada foto menabrak teks; `.hero::after` fade 48–72 px ke linen tetap ada.
+- Header transparan beranda, logo mask, value strip, dan halaman non-beranda tidak berubah.
+- Verifikasi: `npm run typecheck`, `npm run test` (44 test), `npm run build`; QA CDP
+  1440/1024/768/390 px — hero menempel y=0, tinggi 810 px (900 px viewport) / 726 px
+  (844 px viewport), strip tepat di bawah hero tanpa gap, tanpa overflow horizontal, kotak
+  teks berakhir sebelum visual di semua breakpoint, header transparan di puncak `/` dan
+  solid setelah scroll / di halaman lain.
+
+**2026-12-20 — hero editorial full-bleed & header transparan beranda (revisi menjadi split editorial di atas)**
+
+- `frontend/public/reven-logo-mark.png` adalah mask alpha turunan dari
+  `frontend/public/reven-logo.jpg` (berkas asli tetap dipertahankan).
+- `components/header.tsx`: state `scrolled` dengan listener scroll pasif + sinkronisasi saat URL
+  berubah (`threshold 8 px`); `headerTransparent` hanya saat `path === "/"`, belum scroll, dan
+  panel menu seluler tertutup.
+- `styles/components.module.css`: `.headerTransparent` (latar transparan, scrim `::before`
+  gradien gelap 72 px, teks/ikon linen, logo `filter: invert(1)`, search field putih dengan ikon
+  gelap) dan transisi warna; `.brandLogo` memakai mask `/reven-logo-mark.png` sehingga latar
+  putih JPEG tidak tampil. Halaman non-beranda tetap memakai header solid lama.
+- `components/header.test.tsx`: tambah 3 test (transparan→solid saat scroll→transparan lagi,
+  solid saat menu seluler dibuka, solid di non-beranda).
+- `.trustStrip` tidak memakai border atas agar menyatu dengan fade kaki hero.
+
+**2026-12-20 — penghalusan value strip beranda**
+
+- `routes/home.tsx`: `TRUST` mendapat properti `icon` (`tag`, `shield`, `pin`, `box`);
+  komponen `TrustIcon` merender SVG stroke 18 × 18, `stroke-width: 1.5`, `currentColor`,
+  `aria-hidden`; markup tiap kolom memakai `.trustHead` (ikon kiri + judul) dan `.trustText`.
+  Data judul/deskripsi dan section lain tidak berubah.
+- `styles/routes.module.css`: `.trustIcon` `#7A736B`; padding item 20 × 16 px (mobile) /
+  24 × 20 px (desktop ≥ 1000 px), kolom pertama/kiri tanpa padding luar. Divider antar-kolom
+  memakai pseudo-element hairline `#E3DFD8` inset vertikal (`top/bottom: 24px` desktop,
+  `20px` mobile); pemisah baris mobile inset 16 px dari tepi luar. Judul `text-wrap: balance`,
+  deskripsi `text-wrap: pretty` untuk mencegah orphan word. Layout section Kategori tidak
+  disentuh.
+- Verifikasi: `npm run typecheck`, `npm run test` (41 test), `npm run build`; QA CDP di
+  1440/1024/768/390/360 px — 4 ikon 18 px `rgb(122, 115, 107)`, divider inset 1 px,
+  `text-wrap` pretty/balance aktif, deskripsi tidak menyisakan satu kata menggantung,
+  `docScrollWidth` = viewport, heading “Lima siluet utama.” tetap.
 
 **2026-12-20 — heading testimoni & penghapusan label “Terverifikasi”**
 

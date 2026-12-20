@@ -25,6 +25,7 @@ const CATEGORY_GROUPS: readonly CategoryGroupDef[] = [
 
 const BLOG_URL = "https://reven.id/blog";
 const HOVER_CLOSE_DELAY = 140;
+const HEADER_SCROLL_THRESHOLD = 8;
 
 /** Header situs: brand, navigasi utama dengan mega menu, aksi utilitas. */
 export function Header() {
@@ -34,6 +35,9 @@ export function Header() {
   const [megaOpen, setMegaOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [term, setTerm] = useState("");
+  const [scrolled, setScrolled] = useState(
+    () => typeof window !== "undefined" && window.scrollY > HEADER_SCROLL_THRESHOLD,
+  );
 
   const headerRef = useRef<HTMLElement>(null);
   const megaRef = useRef<HTMLDivElement>(null);
@@ -46,6 +50,7 @@ export function Header() {
   const categories = useAsync((signal) => fetchCategories(signal), []);
 
   const path = (url || "/").split("?")[0];
+  const isHome = path === "/";
   const isProductsActive = path === "/produk" || path.startsWith("/produk/");
   const isCategoryActive = path.startsWith("/kategori/") || megaOpen;
 
@@ -82,6 +87,17 @@ export function Header() {
     closeAllMenus();
     // Tutup semua panel saat URL berubah.
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [url]);
+
+  useEffect(() => {
+    const syncScroll = () => setScrolled(window.scrollY > HEADER_SCROLL_THRESHOLD);
+    syncScroll();
+    window.addEventListener("scroll", syncScroll, { passive: true });
+    return () => window.removeEventListener("scroll", syncScroll);
+  }, []);
+
+  useEffect(() => {
+    setScrolled(window.scrollY > HEADER_SCROLL_THRESHOLD);
   }, [url]);
 
   useEffect(() => {
@@ -280,12 +296,20 @@ export function Header() {
     );
   }
 
+  // Header transparan hanya di beranda saat masih di puncak halaman.
+  // Panel menu seluler membuat header kembali solid agar teks & logo tetap terbaca.
+  const transparentHeader = isHome && !scrolled && !menuOpen;
+  const headerClass = [
+    styles.header,
+    transparentHeader ? styles.headerTransparent : "",
+    searchOpen ? styles.headerSearchOpen : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
     <>
-      <header
-        ref={headerRef}
-        class={searchOpen ? `${styles.header} ${styles.headerSearchOpen}` : styles.header}
-      >
+      <header ref={headerRef} class={headerClass}>
         <div class={`container ${styles.headerInner}`}>
           <Link href="/" class={styles.brand} aria-label="Reven Leather — beranda">
             <img

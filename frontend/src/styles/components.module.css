@@ -5,9 +5,128 @@
   position: sticky;
   top: 0;
   z-index: 40;
-  background: color-mix(in srgb, var(--color-linen) 94%, transparent);
+  background-color: color-mix(in srgb, var(--color-linen) 94%, transparent);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--color-hairline);
+  transition: background-color var(--transition), border-color var(--transition);
+}
+
+/* Scrim gelap tipis di balik header transparan beranda. */
+.header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: var(--header-height);
+  background: linear-gradient(
+    180deg,
+    rgba(26, 22, 19, 0.55) 0%,
+    rgba(26, 22, 19, 0.22) 58%,
+    rgba(26, 22, 19, 0) 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition);
+}
+
+.headerTransparent {
+  background-color: transparent;
+  border-bottom-color: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: var(--color-linen);
+}
+
+.headerTransparent::before {
+  opacity: 1;
+}
+
+.headerTransparent .brandLogo {
+  filter: invert(1);
+}
+
+.headerTransparent .navLink,
+.headerTransparent .categoryButton {
+  color: rgba(247, 246, 243, 0.78);
+}
+
+.headerTransparent .navLink:hover,
+.headerTransparent .categoryButton:hover,
+.headerTransparent .navLinkActive,
+.headerTransparent .categoryButtonActive {
+  color: var(--color-linen);
+}
+
+.headerTransparent .navLinkActive,
+.headerTransparent .categoryButtonActive {
+  border-bottom-color: var(--color-linen);
+}
+
+.headerTransparent .searchToggle,
+.headerTransparent .menuButton {
+  color: var(--color-linen);
+}
+
+.headerTransparent .searchToggle:hover,
+.headerTransparent .menuButton:hover {
+  background: rgba(247, 246, 243, 0.14);
+}
+
+.headerTransparent .cartLink {
+  border-color: rgba(247, 246, 243, 0.3);
+  background: rgba(26, 22, 19, 0.14);
+  color: var(--color-linen);
+}
+
+.headerTransparent .cartLink:hover {
+  border-color: rgba(247, 246, 243, 0.5);
+  background: rgba(247, 246, 243, 0.14);
+}
+
+.headerTransparent .cartCount {
+  background: var(--color-linen);
+  color: var(--color-charcoal);
+}
+
+.headerTransparent .loginLink {
+  border-color: rgba(247, 246, 243, 0.32);
+  color: var(--color-linen);
+}
+
+.headerTransparent .loginLink:hover {
+  border-color: rgba(247, 246, 243, 0.5);
+  background: rgba(247, 246, 243, 0.14);
+}
+
+.headerTransparent .searchClose {
+  color: var(--color-warm-gray);
+}
+
+.headerTransparent .searchClose:hover {
+  color: var(--color-charcoal);
+}
+
+.headerTransparent .searchOpen {
+  border-color: rgba(227, 223, 216, 0.65);
+  background: var(--color-white);
+}
+
+.headerTransparent .searchOpen .searchToggle {
+  color: var(--color-charcoal);
+}
+
+.headerTransparent .searchOpen .searchToggle:hover {
+  background: var(--color-stone);
+}
+
+.headerTransparent .brand:focus-visible,
+.headerTransparent .navLink:focus-visible,
+.headerTransparent .categoryButton:focus-visible,
+.headerTransparent .searchToggle:focus-visible,
+.headerTransparent .cartLink:focus-visible,
+.headerTransparent .loginLink:focus-visible,
+.headerTransparent .menuButton:focus-visible {
+  outline-color: var(--color-linen);
 }
 
 .headerInner {
@@ -29,7 +148,16 @@
   width: 40px;
   height: 40px;
   object-fit: contain;
-  mix-blend-mode: multiply;
+  /* Mask memakai berkas turunan logo asli; latar putih JPEG tidak ikut tampil. */
+  -webkit-mask-image: url("/reven-logo-mark.png");
+  mask-image: url("/reven-logo-mark.png");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  transition: filter var(--transition);
 }
 
 .nav {
@@ -329,7 +457,7 @@
   flex-shrink: 0;
   border-radius: var(--radius-xs);
   color: var(--color-charcoal);
-  transition: background var(--transition);
+  transition: background var(--transition), color var(--transition);
 }
 
 .searchToggle:hover {
@@ -365,7 +493,7 @@
   font-weight: 500;
   color: var(--color-charcoal);
   white-space: nowrap;
-  transition: background var(--transition);
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
 }
 
 .cartLink:hover {
@@ -406,7 +534,7 @@
   font-weight: 500;
   color: var(--color-charcoal);
   white-space: nowrap;
-  transition: background var(--transition), border-color var(--transition);
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
 }
 
 .loginLink:hover {
@@ -422,6 +550,7 @@
   flex-shrink: 0;
   color: var(--color-charcoal);
   border-radius: var(--radius-xs);
+  transition: background var(--transition), color var(--transition);
 }
 
 .menuButton:hover {

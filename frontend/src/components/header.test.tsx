@@ -22,6 +22,7 @@ beforeEach(() => {
   clearCart();
   localStorage.clear();
   window.history.replaceState(null, "", "/");
+  Object.defineProperty(window, "scrollY", { value: 0, configurable: true, writable: true });
   vi.stubGlobal(
     "fetch",
     vi.fn(async () =>
@@ -147,4 +148,45 @@ describe("Header", () => {
     expect(window.location.pathname).toBe("/produk");
     expect(window.location.search).toBe("?q=dompet");
   });
+
+  it("transparan di beranda saat di puncak dan solid setelah scroll", async () => {
+    renderHeaderAtCurrentPath();
+    const header = document.querySelector("header")!;
+
+    expect(header.className).toMatch(/headerTransparent/);
+
+    Object.defineProperty(window, "scrollY", { value: 120, configurable: true, writable: true });
+    fireEvent.scroll(window);
+    await waitFor(() => expect(header.className).not.toMatch(/headerTransparent/));
+
+    Object.defineProperty(window, "scrollY", { value: 0, configurable: true, writable: true });
+    fireEvent.scroll(window);
+    await waitFor(() => expect(header.className).toMatch(/headerTransparent/));
+  });
+
+  it("kembali solid saat panel menu seluler dibuka di beranda", () => {
+    renderHeaderAtCurrentPath();
+    const header = document.querySelector("header")!;
+
+    expect(header.className).toMatch(/headerTransparent/);
+    fireEvent.click(screen.getByRole("button", { name: "Buka menu" }));
+    expect(header.className).not.toMatch(/headerTransparent/);
+  });
+
+  it("solid di halaman non-beranda", () => {
+    window.history.replaceState(null, "", "/produk");
+    renderHeaderAtCurrentPath();
+
+    const header = document.querySelector("header")!;
+    expect(header.className).not.toMatch(/headerTransparent/);
+  });
 });
+
+function renderHeaderAtCurrentPath() {
+  return render(
+    <Router>
+      <Route path="/" component={() => <Header />} />
+      <Route path="/produk" component={() => <Header />} />
+    </Router>,
+  );
+}

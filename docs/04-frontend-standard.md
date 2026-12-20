@@ -451,7 +451,11 @@ Aturan:
 6. **Material & Workshop** — blok 2 kolom: foto produk (kiri) + narasi kulit full-grain,
    tiga poin bernomor `01`–`03` (pilih & konsultasi, pembayaran, pengiriman), tautan
    “Cara order & konsultasi”.
-7. **Testimoni** — tiga kartu Subtle Stone berbingkai rambut dengan kutipan, nama, dan kota.
+7. **Testimoni** — tiga kartu Subtle Stone berbingkai rambut, padding ringkas `18px 20px`,
+   tanpa margin bawaan `<figure>`, kutipan rata kiri menyatu dengan blok identitas di bawahnya.
+   Nama dan kota · produk dipisahkan hairline atas + padding 12 px; tanpa label “Terverifikasi”,
+   avatar, atau badge ramai. Grid 1 kolom mobile → 3 kolom ≥ 820 px, kartu mengikuti panjang
+   kutipan (`align-items: start`). Heading section: “Cerita pemakaian.”
 
 Data produk dan kategori wajib berasal dari API; tidak ada produk dummy di route.
 
@@ -590,6 +594,31 @@ Data produk dan kategori wajib berasal dari API; tidak ada produk dummy di route
 ---
 
 ## 14. Catatan sinkronisasi implementasi
+
+**2026-12-20 — heading testimoni & penghapusan label “Terverifikasi”**
+
+- `routes/home.tsx`: heading section menjadi “Cerita pemakaian.”; span “Terverifikasi”
+  dihapus dari `figcaption` sehingga label tidak dirender. Data `TESTIMONIALS`, urutan,
+  struktur kartu, dan routing tidak berubah.
+- `styles/routes.module.css`: aturan `.testimonialVerified` yang tidak terpakai dihapus;
+  layout kartu, hairline divider, dan alignment tetap.
+- Verifikasi: `npm run typecheck`, `npm run test` (41 test), `npm run build`; QA CDP di
+  1440/1024/390 px — heading baru tampil, teks “Terverifikasi” tidak ada di DOM, tanpa
+  overflow horizontal.
+
+**2026-12-20 — penyelarasan section Ulasan Pelanggan (testimoni)**
+
+- `routes/home.tsx`: semula menambahkan micro-label “Terverifikasi” di atas nama reviewer
+  dalam `figcaption` (kemudian dihapus pada catatan berikutnya); struktur data
+  `TESTIMONIALS` tidak berubah.
+- `styles/routes.module.css`: `.testimonialCard` kini `margin: 0` (menghapus margin bawaan
+  `<figure>` 40 px yang membuat kartu menyempit dan terasa kosong), padding `18px 20px`,
+  gap 16 px; `.testimonialQuote` rata kiri tanpa margin; `.testimonialPerson` dipisah hairline
+  atas + padding 12 px; `.testimonialVerified` semula 10.5 px/500 `#7A736B` (kemudian
+  dihapus); grid gap 16 px, `align-items: start`, 3 kolom ≥ 820 px.
+- Verifikasi: `npm run typecheck`, `npm run test` (41 test), `npm run build`; QA CDP di
+  1440/1024/390 px — kartu selebar kolom grid (394.7 px di 1440), tepi kiri kutipan = nama
+  = 21 px dari tepi kartu, tanpa overflow horizontal.
 
 **2026-12-20 — ritme vertikal header katalog bertahap**
 

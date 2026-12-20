@@ -449,7 +449,7 @@ export function Home() {
         <div class={styles.testimonialHead}>
           <p class={styles.sectionEyebrow}>Ulasan Pelanggan</p>
           <h2 id="testimoni-title" class={styles.sectionTitle}>
-            Catatan pemakaian harian.
+            Cerita pemakaian.
           </h2>
         </div>
 

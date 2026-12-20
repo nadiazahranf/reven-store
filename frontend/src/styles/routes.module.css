@@ -565,28 +565,32 @@
 }
 
 .testimonialHead {
-  margin-bottom: var(--space-7);
+  margin-bottom: var(--space-6);
 }
 
 .testimonialGrid {
   display: grid;
-  gap: var(--space-5);
+  align-items: start;
+  gap: var(--space-4);
 }
 
 .testimonialCard {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: var(--space-5);
-  padding: var(--space-5);
+  gap: var(--space-4);
+  min-width: 0;
+  margin: 0;
+  padding: 18px 20px;
   border: 1px solid var(--color-hairline);
   border-radius: var(--radius-md);
   background: var(--color-stone);
 }
 
 .testimonialQuote {
+  margin: 0;
   font-size: 13.5px;
-  line-height: 1.8;
+  line-height: 1.72;
+  text-align: left;
   color: var(--color-charcoal);
 }
 
@@ -594,6 +598,8 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-hairline);
 }
 
 .testimonialName {
@@ -610,7 +616,7 @@
 @media (min-width: 820px) {
   .testimonialGrid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-5);
+    gap: var(--space-4);
   }
 }
 

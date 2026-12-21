@@ -254,33 +254,14 @@ export function Home() {
       <section class={styles.hero} aria-labelledby="hero-title">
         <div class={styles.heroVisual} aria-hidden="true">
           <img
-            class={`${styles.heroShot} ${styles.heroShotSling}`}
-            src="/hero/slingbag.jpg"
+            class={styles.heroMedia}
+            src="/hero/workshop-hero.jpg"
             alt=""
-            width={800}
-            height={1000}
+            width={1920}
+            height={1080}
             loading="eager"
             decoding="async"
             fetchpriority="high"
-          />
-          <img
-            class={`${styles.heroShot} ${styles.heroShotBrief}`}
-            src="/hero/briefcase.jpg"
-            alt=""
-            width={800}
-            height={1000}
-            loading="eager"
-            decoding="async"
-            fetchpriority="high"
-          />
-          <img
-            class={`${styles.heroShot} ${styles.heroShotWallet}`}
-            src="/hero/wallet.png"
-            alt=""
-            width={800}
-            height={1000}
-            loading="eager"
-            decoding="async"
           />
         </div>
         <div class={styles.heroOverlay} aria-hidden="true" />

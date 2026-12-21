@@ -61,102 +61,51 @@
   color: var(--color-warm-gray);
 }
 
-/* ---------- Beranda: hero split editorial ---------- */
+/* ---------- Beranda: hero editorial full-bleed satu foto ---------- */
 .hero {
   position: relative;
   width: 100%;
   min-height: 82vh;
   margin-top: calc((var(--header-height) + 1px) * -1);
   overflow: hidden;
-  background:
-    radial-gradient(ellipse 62% 90% at 82% 40%, #2b221c 0%, rgba(43, 34, 28, 0) 68%),
-    #1c1815;
+  background: #241a13;
   isolation: isolate;
 }
 
+/* Satu foto hero penuh: cover dari kanan-tengah agar briefcase utuh, tanpa mask/sambungan. */
 .heroVisual {
   position: absolute;
-  inset: 0 0 0 auto;
-  z-index: 1;
-  width: min(58%, 860px);
-  overflow: hidden;
+  inset: 0;
+  z-index: 0;
   pointer-events: none;
 }
 
-.heroShot {
-  position: absolute;
+.heroVisual::after {
+  display: none;
+}
+
+.heroMedia {
   display: block;
-  width: auto;
-  height: auto;
-  aspect-ratio: 4 / 5;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  filter: brightness(0.98) contrast(1.05) saturate(0.95);
+  object-position: right center;
+  filter: saturate(1.05) contrast(1.04) brightness(1.01);
 }
 
-.heroShotBrief {
-  right: 0;
-  bottom: -2%;
-  z-index: 1;
-  height: 72%;
-  -webkit-mask-image:
-    linear-gradient(180deg, transparent 0%, #000 13%, #000 100%),
-    linear-gradient(90deg, transparent 0%, #000 20%, #000 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(180deg, transparent 0%, #000 13%, #000 100%),
-    linear-gradient(90deg, transparent 0%, #000 20%, #000 100%);
-  mask-composite: intersect;
-}
-
-.heroShotSling {
-  left: 5%;
-  bottom: -1%;
-  z-index: 2;
-  height: 54%;
-  filter: brightness(1.08) contrast(1.05) saturate(1.02);
-  -webkit-mask-image:
-    linear-gradient(180deg, transparent 0%, #000 12%, #000 100%),
-    linear-gradient(90deg, transparent 0%, #000 24%, #000 88%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(180deg, transparent 0%, #000 12%, #000 100%),
-    linear-gradient(90deg, transparent 0%, #000 24%, #000 88%, transparent 100%);
-  mask-composite: intersect;
-}
-
-.heroShotWallet {
-  left: 38%;
-  bottom: 4%;
-  z-index: 3;
-  height: 38%;
-  filter: brightness(1.12) contrast(1.04) drop-shadow(0 26px 30px rgba(0, 0, 0, 0.6));
-}
-
-/* Gradient gelap dari kiri: menjaga area teks solid #1c1815 dan meleburkan foto ke kanan. */
+/* Scrim asimetris: gelap hangat di kiri untuk teks, tipis di kanan agar kulit & produk tetap hidup. */
 .heroOverlay {
   position: absolute;
   inset: 0;
   z-index: 2;
   background: linear-gradient(
     90deg,
-    #1c1815 0%,
-    #1c1815 40%,
-    rgba(28, 24, 21, 0.94) 48%,
-    rgba(28, 24, 21, 0.66) 61%,
-    rgba(28, 24, 21, 0.3) 76%,
-    rgba(28, 24, 21, 0.08) 90%,
-    rgba(28, 24, 21, 0) 100%
+    rgba(36, 26, 19, 0.86) 0%,
+    rgba(36, 26, 19, 0.68) 24%,
+    rgba(36, 26, 19, 0.48) 48%,
+    rgba(36, 26, 19, 0.28) 72%,
+    rgba(36, 26, 19, 0.08) 100%
   );
-  pointer-events: none;
-}
-
-/* Scrim gelap halus di kaki hero: tepi meja kayu melebur ke #1c1815 sebelum bertemu value strip. */
-.hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background: linear-gradient(to bottom, transparent 65%, rgba(28, 24, 21, 0.35) 100%);
   pointer-events: none;
 }
 
@@ -266,22 +215,14 @@
   }
 
   .heroOverlay {
-    z-index: 2;
-    background: linear-gradient(
-      180deg,
-      #1c1815 0%,
-      #1c1815 46%,
-      rgba(28, 24, 21, 0.55) 60%,
-      rgba(28, 24, 21, 0.1) 78%,
-      rgba(28, 24, 21, 0) 100%
-    );
+    display: none;
   }
 
   .heroInner {
     order: 0;
     display: block;
     min-height: 0;
-    padding-block: calc(var(--header-height) + 40px) 12px;
+    padding-block: calc(var(--header-height) + 40px) 20px;
   }
 
   .heroCopy {
@@ -292,31 +233,33 @@
     position: relative;
     inset: auto;
     order: 1;
-    flex: 1;
+    flex: 1 1 auto;
     width: 100%;
-    max-width: none;
-    height: clamp(270px, 38vh, 380px);
-    margin-top: -12px;
-    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%);
-    mask-image: linear-gradient(180deg, transparent 0%, #000 18%);
+    min-height: clamp(270px, 38vh, 380px);
+    overflow: hidden;
   }
 
-  .heroShotBrief {
-    right: 2%;
-    bottom: -6%;
-    height: 86%;
+  /* Fade atas tipis hanya pada latar kayu, tidak menyentuh briefcase. */
+  .heroVisual::after {
+    content: "";
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(
+      180deg,
+      #241a13 0%,
+      rgba(36, 26, 19, 0.72) 8%,
+      rgba(36, 26, 19, 0.3) 22%,
+      rgba(36, 26, 19, 0.08) 48%,
+      rgba(36, 26, 19, 0.04) 100%
+    );
+    pointer-events: none;
   }
 
-  .heroShotSling {
-    left: 1%;
-    bottom: -3%;
-    height: 66%;
-  }
-
-  .heroShotWallet {
-    left: 34%;
-    bottom: 0;
-    height: 50%;
+  .heroMedia {
+    position: absolute;
+    inset: 0;
   }
 }
 

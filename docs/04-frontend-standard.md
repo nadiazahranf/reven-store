@@ -21,7 +21,7 @@ dan tidak boleh dilanggar tanpa memperbarui dokumen ini lebih dulu.
 | Palet | Soft Linen, Subtle Stone, Soft Charcoal, Muted Taupe, hairline `#E3DFD8` |
 | Tipografi | **Newsreader** (heading) + **Plus Jakarta Sans** (body, UI, harga, nama produk kartu) |
 | Layout | Container 1280 px, header satu baris 72 px, **tanpa announcement strip** |
-| Foto | Kartu & kategori **4:5**; hero beranda full-bleed 86–90 vh split editorial (kiri gelap, kanan 3 foto produk di meja kayu); detail 4:5; `object-fit: cover` |
+| Foto | Kartu & kategori **4:5**; hero beranda full-bleed 86–90 vh foto editorial tunggal `/hero/workshop-hero.jpg` (1920×1080, cover `right center`, scrim asimetris kiri); detail 4:5; `object-fit: cover` |
 | Radius | 4–8 px (`--radius-xs` s.d. `--radius-md`); tanpa badge mengambang |
 | Komponen | Header pencarian inline melebar (transparan di puncak beranda, solid di halaman lain), hero editorial gelap, value strip, 5 kartu kategori, grid produk bersih, footer 4 kolom charcoal |
 | Katalog | Strip tab kategori horizontal-scroll + baris pencarian/urutan 38 px |
@@ -453,12 +453,12 @@ Aturan:
 ### 8.1 Beranda (`/`)
 
 1. **Header satu baris** (global, tanpa announcement strip).
-2. **Hero split editorial full-bleed** — section selebar viewport (`width: 100%`, `min-height`
+2. **Hero foto editorial full-bleed** — section selebar viewport (`width: 100%`, `min-height`
    86 vh mobile / 90 vh ≥ 900 px, `overflow: hidden`, `position: relative`, latar
-   `#1C1815` + glow hangat halus di kanan) dengan `margin-top:
+   `#241A13`) dengan `margin-top:
    calc((var(--header-height) + 1px) * -1)` agar hero berada tepat di bawah header
    transparan tanpa celah 1 px.
-   - **Sisi kiri (~45–50%)** solid `#1C1815`; `.heroCopy` dibatasi `max-width:
+   - **Sisi kiri (~45–50%)** `.heroCopy` dibatasi `max-width:
      clamp(360px, 38vw, 580px)` sehingga teks/CTA tidak pernah tertimpa visual. Kicker
      “Atelier Kulit Asli · Malang” uppercase 12 px tracking `0.15em` warna `#D6CFC7`; H1
      “Tas dan dompet kulit sapi asli, dibuat tenang untuk pemakaian harian.” Newsreader
@@ -466,22 +466,24 @@ Aturan:
      max-width 480 px; CTA “Lihat Koleksi” solid `#3A332B` border `#E3DFD8` teks `#FBF9F6`
      (hover `#4A4036`) + tautan “Cara Order & Konsultasi →” krem `#EFE9DF` bergaris bawah
      tipis dengan panah bergeser saat hover. Tidak ada indikator slide/dots di hero.
-   - **Sisi kanan (foto produk di meja kayu)** — `.heroVisual` selebar `min(58%, 860px)`
-     di kanan berisi tiga foto produk statis: sling bag full-grain `/hero/slingbag.jpg`
-     (kiri, lebih kecil, di belakang), tas messenger/briefcase `/hero/briefcase.jpg`
-     (kanan, dominan), dan dompet lipat `/hero/wallet.png` (depan tengah, PNG cutout
-     transparan dengan drop-shadow). Semua foto memakai mask gradien (fade atas/kiri-kanan;
-     cutout dompet organik) sehingga melebur ke latar gelap. `.heroOverlay` adalah gradien
-     kiri `#1C1815` solid hingga 40%, lalu bertahap transparan ke kanan (0.94 @48%,
-     0.66 @61%, 0.3 @76%, 0.08 @90%, 0 @100%) untuk mengunci area teks tetap gelap dan
-     meleburkan foto ke kiri.
-   - **Mobile (< 900 px)** — hero menjadi kolom: teks di atas, lalu `.heroVisual` di bawah
-     (tinggi `clamp(270px, 38vh, 380px)`, mask fade atas 18%), overlay vertikal solid hingga
-     46% tinggi hero; tidak ada foto yang menabrak teks. Scrim gelap vertikal `.hero::after`
-     (`linear-gradient(to bottom, transparent 65%, rgba(28,24,21,0.35) 100%)`, di bawah teks
-     namun di atas foto) meleburkan tepi meja kayu ke `#1c1815` sebelum bertemu value strip,
-     sehingga sisi kiri bawah tetap gelap merata tanpa highlight terang. Data
-     produk/kategori hero tetap dari API namun tidak dipakai sebagai visual hero.
+   - **Satu gambar hero penuh** — `/hero/workshop-hero.jpg` (1920×1080, turunan editorial
+     dari `/hero/briefcase.jpg` dengan latar panel kayu & meja diperpanjang mulus tanpa
+     sambungan) dirender sebagai satu `<img>` `.heroMedia` di dalam `.heroVisual` yang
+     menutupi seluruh hero. `object-fit: cover`, `object-position: right center`, tanpa mask
+     atau komposisi dua foto; briefcase berada utuh di kanan. Sedikit warm/contrast pada foto:
+     `filter: saturate(1.05) contrast(1.04) brightness(1.01)` tanpa menggelapkan detail
+     bayangan meja.
+   - **Scrim asimetris** — `.heroOverlay` adalah `linear-gradient(90deg, rgba(36, 26, 19,
+     0.86) 0%, rgba(36, 26, 19, 0.68) 24%, rgba(36, 26, 19, 0.48) 48%, rgba(36, 26, 19,
+     0.28) 72%, rgba(36, 26, 19, 0.08) 100%)`: kiri gelap hangat agar teks tajam, kanan
+     hampir transparan agar detail kulit dan produk tetap hidup.
+   - **Mobile (< 900 px)** — hero menjadi kolom: teks di atas di atas latar `#241A13`,
+     lalu `.heroVisual` di bawah memakai gambar tunggal yang sama (`object-fit: cover`,
+     `object-position: right center`, `flex: 1 1 auto`, `min-height: clamp(270px, 38vh,
+     380px)`); fade atas tipis `.heroVisual::after` (solid 0% → 0.72 @8% → 0.3 @22% →
+     0.08 @48% → 0.04 @100%) hanya menyentuh latar kayu dan tidak memotong briefcase.
+     `.heroOverlay` horizontal dimatikan di mobile. Data produk/kategori hero tetap dari API
+     namun tidak dipakai sebagai visual hero.
 3. **Value strip 4 kolom** — border atas hairline `#E3DFD8` (batas dark-to-light yang
    disengaja) dan border bawah hairline, latar linen, ikon stroke 18 px `#7A736B`
    (tag, shield, pin, box) di kiri judul tiap kolom;
@@ -634,13 +636,15 @@ Data produk dan kategori wajib berasal dari API; tidak ada produk dummy di route
 - Bundel awal ≤ 60 KB gzip; cek laporan `npm run build`.
 - Route di-`lazy` bila > 20 KB (`import()` + `<Suspense>` skeleton).
 - Gambar: `imageUrl(url, 600)` untuk kartu, `1200` untuk detail. Aset statis hero:
-  `/hero/briefcase.jpg` (800×1000, ±82 KB), `/hero/slingbag.jpg` (800×1000, ±94 KB),
-  `/hero/wallet.png` (800×1000 cutout transparan, ±622 KB) — semuanya `width`/`height`
-  eksplisit, `loading="eager"`, `decoding="async"`, `fetchpriority="high"` untuk dua foto
-  utama; logo memakai `/reven-logo.jpg` + mask `/reven-logo-mark.png` (10 KB).
+  `/hero/workshop-hero.jpg` (1920×1080, ±195 KB, satu-satunya foto hero yang dirender) —
+  `width`/`height` eksplisit, `loading="eager"`, `decoding="async"`, `fetchpriority="high"`.
+  `/hero/briefcase.jpg`, `/hero/slingbag.jpg` (800×1000), dan `/hero/wallet.png` (800×1000
+  cutout transparan, ±622 KB) tetap tersedia sebagai aset sumber tetapi tidak dirender di
+  hero. Logo memakai `/reven-logo.jpg` + mask `/reven-logo-mark.png` (10 KB).
 - Font: maksimal 2 family, `display=swap`, subset latin, `preconnect`.
 - SVG inline per ikon; tidak ada library ikon penuh.
-- Jangan menambah gambar dekoratif besar selain tiga foto produk hero; ornamen lain dibuat dengan CSS.
+- Jangan menambah gambar dekoratif besar selain satu foto hero yang dirender; ornamen lain
+  dibuat dengan CSS.
 
 ---
 
@@ -674,6 +678,71 @@ Data produk dan kategori wajib berasal dari API; tidak ada produk dummy di route
 ---
 
 ## 14. Catatan sinkronisasi implementasi
+
+**2026-12-21 — hero Beranda jadi satu foto editorial full-bleed + scrim asimetris**
+
+- `public/hero/workshop-hero.jpg` (1920×1080, ±195 KB) ditambahkan: komposisi editorial
+  tunggal dari `/hero/briefcase.jpg` dengan panel kayu dan meja diperpanjang mulus ke kiri,
+  briefcase utuh di kanan, tanpa watermark atau sambungan latar.
+- `routes/home.tsx`: `.heroVisual` kini berisi satu `<img>` `.heroMedia`
+  (`/hero/workshop-hero.jpg`, 1920×1080, eager, `fetchpriority="high"`); dua foto terpisah
+  (slingbag + briefcase) dihapus dari hero.
+- `styles/routes.module.css`: `.hero` berlatar `#241a13`; `.heroVisual` full-bleed dengan
+  `.heroMedia { object-fit: cover; object-position: right center; filter: saturate(1.05)
+  contrast(1.04) brightness(1.01); }` tanpa mask/sambungan. `.heroOverlay` diganti gradien
+  asimetris `linear-gradient(90deg, rgba(36, 26, 19, 0.86) 0%, rgba(36, 26, 19, 0.68) 24%,
+  rgba(36, 26, 19, 0.48) 48%, rgba(36, 26, 19, 0.28) 72%, rgba(36, 26, 19, 0.08) 100%)`.
+  Aturan lama `.heroShot*`, `.heroVisual::after` desktop, dan `.hero::after` dihapus.
+  Mobile (< 900 px): teks di atas latar `#241a13`, lalu `.heroVisual` di bawah dengan gambar
+  yang sama (`object-fit: cover; object-position: right center`, `min-height: clamp(270px,
+  38vh, 380px)`) plus fade atas tipis `.heroVisual::after` (solid → 0.72 @8% → 0.3 @22% →
+  0.08 @48% → 0.04 @100%) yang hanya menyentuh latar kayu.
+- Dipertahankan: teks hero, CTA `#3A332B`/`#E3DFD8`, header transparan, value strip 4 kolom
+  ≥ 1000 px, tinggi hero, routing, Cart/Catalog, state cart, dan integrasi WhatsApp.
+- Verifikasi CDP 1440x900, 1366x768, 1280x720, 1024x768, 900x700, 899x700, 768x1024,
+  640x800, 414x896, 390x844, 360x800, 320x568: 1 gambar hero (`cover`, `right center`),
+  briefcase utuh di semua viewport, teks/CTA tajam, tanpa overflow horizontal. `npm run
+  typecheck`, `npm run test`, `npm run build` lulus.
+
+**2026-12-21 — fokus komposisi hero pada dua tas utama + scrim transisi latar**
+
+- `routes/home.tsx`: foto dompet `/hero/wallet.png` dihapus dari `.heroVisual`; hero kini
+  hanya memuat sling bag dan briefcase sebagai dua tas utama.
+- `styles/routes.module.css`: `.heroShotBrief` diperbesar ke tinggi 76%, `.heroShotSling`
+  ke 58% (`left: 4%`) agar keduanya mengisi bidang kanan; `.heroVisual::after` diisi scrim dua
+  lapis agar transisi latar menyatu ke `#1C1815`: gradien vertikal (0.98 @0% → 0.88 @10% →
+  0.64 @20% → 0.36 @31% → 0.15 @41% → transparan @52%) + radial lembut di celah tas
+  (`ellipse 20% 64% at 47% 60%`, 0.9 → 0.72 @24% → 0.46 @46% → 0.22 @66% → 0.06 @84% →
+  transparan @100%) untuk menyamarkan sambungan panel kayu tanpa memotong bodi tas.
+  Mobile (< 900 px): `.heroVisual` menjadi flex terpusat (`flex: 1 1 auto`), briefcase/sling
+  memakai tinggi 86%/66% (96%/76% di 600–899 px, briefcase di-mask fade kanan 93%→100%)
+  dengan overlap `margin-left` negatif dan `translateY` agar tepi meja tetap terpotong rapi;
+  scrim desktop dimatikan.
+- Dipertahankan: teks hero, CTA `#3A332B`/`#E3DFD8`, overlay kiri, value strip 4 kolom
+  ≥ 1000 px, tinggi hero, dan integrasi API.
+- Verifikasi CDP 1440x900, 1280x720, 1024x768, 901x700, 900x700, 899x700, 768x1024, 640x800,
+  600x900, 414x896, 390x844, 375x667, 360x800, 320x568: dua tas terlihat utuh dan
+  proporsional tanpa dompet di tengah, transisi latar mulus ke warna dasar, teks/CTA tidak
+  tertimpa, value strip 4 kolom di 1440/1280/1024, tanpa overflow horizontal dan tidak ada
+  kotak/tepi tas yang terpotong viewport. `npm run typecheck`, `npm run test`, `npm run build`
+  lulus.
+
+**2026-12-21 — persempit overlay hero Beranda agar foto kanan tidak ikut gelap**
+
+- `styles/routes.module.css`: gradien `.heroOverlay` dipersempit dari fade panjang hingga
+  100% menjadi `#1C1815` solid 0–34%, 0.96 @40%, 0.86 @43%, 0.55 @46%, 0.2 @48.5%,
+  transparan @51%, sehingga teks kiri/CTA tetap di atas area gelap tetapi sling bag, dompet,
+  dan briefcase di kanan tampil jernih. `.hero::after` diberi `mask-image` horizontal
+  (solid 0–36%, transparan @51%) agar scrim bawah hanya menyentuh kaki kiri; `transparent`
+  dimulai dari 68%. Mobile: overlay vertikal solid 0–30% lalu transparan @54% dan scrim
+  bawah mulai 72% tanpa mask horizontal.
+- Dipertahankan: kontras `#FBF9F6`/`#D6CFC7` di `#1C1815`, CTA `#3A332B` border `#E3DFD8`,
+  value strip 4 kolom ≥ 1000 px (grid `repeat(4, minmax(0, 1fr))`), tinggi hero, dan posisi
+  foto hero.
+- Verifikasi CDP 1440x900, 1366x768, 1280x720, 1024x768, 900x700, 768x1024, 390x844:
+  foto kanan jauh lebih terang, teks & CTA tidak tertimpa, value strip 4 kolom pada 1440
+  dan 1024, tanpa overflow horizontal. `npm run typecheck`, `npm run test`, `npm run build`
+  lulus.
 
 **2026-12-20 — audit alignment ProductCard & scoping selector halaman**
 

@@ -19,6 +19,26 @@ interface ProductProps {
   slug?: string;
 }
 
+/**
+ * Copy ringkas pengganti deskripsi generik dari data, dipetakan per kategori.
+ * Field `description` tetap dipakai untuk meta & structured data.
+ */
+const PRODUCT_BLURBS: Record<string, string> = {
+  dompet: "Dompet ramping dari kulit sapi full-grain, dijahit tangan di Malang.",
+  "ikat-pinggang": "Ikat pinggang kulit sapi full-grain dengan ujung rapi dan jahitan tangan.",
+  "tas-slingbag": "Slingbag ringkas dari kulit sapi full-grain, nyaman dibawa harian.",
+  waistbag: "Waistbag kulit sapi full-grain dengan kompartemen praktis untuk bepergian.",
+  handbag: "Handbag kulit sapi full-grain dengan bentuk tegas dan jahitan tangan.",
+  aksesories: "Aksesori kulit sapi full-grain, detail kecil yang menyelesaikan gaya.",
+  backpack: "Backpack kulit sapi full-grain, kuat menampung kebutuhan harian.",
+  "grafir-nama": "Grafir nama manual pada produk kulit, dikerjakan rapi di Malang.",
+  totebag: "Totebag kulit sapi full-grain dengan ruang lega untuk kerja dan jalan.",
+  sleeve: "Sleeve kulit sapi full-grain untuk melindungi laptop saat dibawa.",
+};
+
+const FALLBACK_BLURB =
+  "Kulit sapi full-grain pilihan, dipotong dan dijahit tangan di Malang.";
+
 /** Halaman detail produk: /produk/:slug. */
 export function Product({ slug }: ProductProps) {
   const [reload, setReload] = useState(0);
@@ -109,6 +129,7 @@ export function Product({ slug }: ProductProps) {
 
   const savings = product.compare_at_price - product.price;
   const soldOut = product.stock_status === "out_of_stock";
+  const blurb = PRODUCT_BLURBS[product.category.slug] ?? FALLBACK_BLURB;
 
   function add() {
     addToCart(
@@ -141,21 +162,32 @@ export function Product({ slug }: ProductProps) {
         </div>
 
         <div class={layout.productInfo}>
-          <p class={layout.productCategory}>{product.category.name}</p>
-          <h1 class={layout.productTitle}>{product.name}</h1>
+          <header class={layout.productHeadline}>
+            <p class={layout.productCategory}>{product.category.name}</p>
+            <h1 class={layout.productTitle}>{product.name}</h1>
+          </header>
 
-          <div class={layout.productPriceRow}>
-            <Price value={product.price} compareAt={product.compare_at_price} size="large" />
-            <StockBadge status={product.stock_status} />
+          <div class={layout.productCommerce}>
+            <div class={layout.productStatusRow}>
+              <StockBadge status={product.stock_status} />
+            </div>
+
+            <div class={layout.productPriceRow}>
+              <Price value={product.price} compareAt={product.compare_at_price} size="large" />
+            </div>
+
+            {savings > 0 && (
+              <p class={layout.notice}>
+                <span>Hemat {formatRupiah(savings)}</span>
+                <span class={layout.noticeDot} aria-hidden="true">
+                  ·
+                </span>
+                <span>{product.discount_percent}% dari harga normal</span>
+              </p>
+            )}
           </div>
 
-          {savings > 0 && (
-            <p class={layout.notice}>
-              Hemat {formatRupiah(savings)} ({product.discount_percent}%) dari harga normal.
-            </p>
-          )}
-
-          <p class={layout.productDesc}>{product.description}</p>
+          <p class={layout.productDesc}>{blurb}</p>
 
           <div class={layout.productActions}>
             <div class={ui.qty}>
@@ -205,74 +237,76 @@ export function Product({ slug }: ProductProps) {
             </p>
           )}
 
-          <section class={layout.materialPanel} aria-labelledby="material-title">
-            <h2 id="material-title" class={layout.materialTitle}>
+          <section class={layout.productFacts} aria-labelledby="material-title">
+            <h2 id="material-title" class={layout.factsTitle}>
               Material &amp; perawatan
             </h2>
-            <dl class={layout.materialList}>
-              <div class={layout.materialRow}>
+            <dl class={layout.factsList}>
+              <div class={layout.factsRow}>
                 <dt>Material</dt>
                 <dd>Kulit sapi full-grain pilihan, bukan kulit sintetis.</dd>
               </div>
-              <div class={layout.materialRow}>
+              <div class={layout.factsRow}>
                 <dt>Konstruksi</dt>
                 <dd>Dipotong dan dijahit tangan di atelier Malang.</dd>
               </div>
-              <div class={layout.materialRow}>
+              <div class={layout.factsRow}>
                 <dt>Karakter</dt>
                 <dd>Patina alami; warna dan kilau menua bersama pemakaian.</dd>
               </div>
-              <div class={layout.materialRow}>
+              <div class={layout.factsRow}>
                 <dt>Perawatan</dt>
                 <dd>Lap dengan kain kering, hindari air berlebih, simpan di tempat teduh.</dd>
               </div>
             </dl>
+
+            <dl class={`${layout.factsList} ${layout.factsMeta}`}>
+              {product.sku && (
+                <div class={layout.factsRow}>
+                  <dt>SKU</dt>
+                  <dd>{product.sku}</dd>
+                </div>
+              )}
+              <div class={layout.factsRow}>
+                <dt>Kategori</dt>
+                <dd>
+                  <Link href={`/kategori/${product.category.slug}`}>{product.category.name}</Link>
+                </dd>
+              </div>
+              {product.updated_at && (
+                <div class={layout.factsRow}>
+                  <dt>Diperbarui</dt>
+                  <dd>{formatDate(product.updated_at)}</dd>
+                </div>
+              )}
+              <div class={layout.factsRow}>
+                <dt>Pengiriman</dt>
+                <dd>Dihitung oleh CS sesuai alamat</dd>
+              </div>
+            </dl>
           </section>
 
-          <dl class={layout.metaList}>
-            {product.sku && (
-              <div class={layout.metaRow}>
-                <dt>SKU</dt>
-                <dd>{product.sku}</dd>
-              </div>
-            )}
-            <div class={layout.metaRow}>
-              <dt>Kategori</dt>
-              <dd>
-                <Link href={`/kategori/${product.category.slug}`}>{product.category.name}</Link>
-              </dd>
-            </div>
-            {product.updated_at && (
-              <div class={layout.metaRow}>
-                <dt>Diperbarui</dt>
-                <dd>{formatDate(product.updated_at)}</dd>
-              </div>
-            )}
-            <div class={layout.metaRow}>
-              <dt>Pengiriman</dt>
-              <dd>Dihitung oleh CS sesuai alamat</dd>
-            </div>
-          </dl>
-
-          <p class={layout.finePrint}>
-            Produk handmade: warna dan serat kulit dapat sedikit berbeda antar unit. Butuh bantuan
-            ukuran? <Link href="/cara-order">Baca cara order</Link>.
-          </p>
+          <div class={layout.finePrint}>
+            <p>Produk handmade: warna dan serat kulit dapat sedikit berbeda antar unit.</p>
+            <Link href="/cara-order" class={layout.finePrintLink}>
+              Baca cara order →
+            </Link>
+          </div>
         </div>
       </div>
 
       {product.related.length > 0 && (
-        <section class={layout.section} aria-labelledby="terkait-title">
-          <div class={layout.sectionHead}>
-            <div>
-              <h2 id="terkait-title" class={layout.sectionTitle}>
+        <section class={layout.relatedSection} aria-labelledby="terkait-title">
+          <div class={layout.relatedHead}>
+            <div class={layout.relatedHeadRow}>
+              <h2 id="terkait-title" class={layout.relatedTitle}>
                 Masih dari {product.category.name}
               </h2>
-              <p class={layout.sectionLead}>Model lain yang mungkin Anda suka.</p>
+              <Link href={`/kategori/${product.category.slug}`} class={layout.relatedLink}>
+                Lihat kategori
+              </Link>
             </div>
-            <Link href={`/kategori/${product.category.slug}`} class={layout.sectionLink}>
-              Lihat kategori
-            </Link>
+            <p class={layout.relatedLead}>Model lain yang mungkin Anda suka.</p>
           </div>
           <ProductGrid products={product.related} categoryName={product.category.name} />
         </section>

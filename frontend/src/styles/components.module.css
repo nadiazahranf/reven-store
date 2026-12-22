@@ -1355,7 +1355,10 @@
 
 .galleryStage {
   position: relative;
+  width: 100%;
   aspect-ratio: 4 / 5;
+  /* Batasi tinggi agar foto utama tidak mendominasi layar desktop. */
+  max-height: min(560px, 62vh);
   overflow: hidden;
   border: 1px solid var(--color-hairline);
   border-radius: var(--radius-md);
@@ -1392,16 +1395,19 @@
 
 .galleryCaption {
   position: absolute;
-  left: var(--space-4);
-  bottom: var(--space-4);
-  padding: 4px 10px;
+  left: var(--space-3);
+  bottom: var(--space-3);
+  padding: 5px 9px;
   border: 1px solid var(--color-hairline);
   border-radius: var(--radius-xs);
-  background: var(--color-linen);
-  color: var(--color-charcoal);
-  font-size: 10px;
+  background: color-mix(in srgb, var(--color-linen) 92%, transparent);
+  backdrop-filter: blur(4px);
+  color: var(--color-taupe-dark);
+  font-size: 9.5px;
   font-weight: 500;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.1em;
+  line-height: 1.4;
+  text-transform: uppercase;
 }
 
 .galleryThumbs {
@@ -1412,14 +1418,26 @@
 .galleryThumb {
   position: relative;
   flex: 0 0 auto;
-  width: 68px;
-  height: 68px;
+  width: 56px;
+  height: 56px;
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--color-hairline);
   border-radius: var(--radius-sm);
   background: var(--color-stone);
-  transition: border-color var(--transition);
+  opacity: 0.72;
+  transition: border-color var(--transition), opacity var(--transition);
+}
+
+.galleryThumb::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: transparent;
+  transition: background var(--transition);
 }
 
 .galleryThumb img {
@@ -1430,16 +1448,22 @@
 
 .galleryThumb:hover {
   border-color: var(--color-taupe);
+  opacity: 1;
 }
 
 .galleryThumb[aria-pressed="true"] {
   border-color: var(--color-charcoal);
+  opacity: 1;
+}
+
+.galleryThumb[aria-pressed="true"]::after {
+  background: var(--color-charcoal);
 }
 
 @media (min-width: 900px) {
   .galleryThumb {
-    width: 78px;
-    height: 78px;
+    width: 62px;
+    height: 62px;
   }
 }
 

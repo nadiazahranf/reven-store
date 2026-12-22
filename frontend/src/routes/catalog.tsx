@@ -100,20 +100,8 @@ export function Catalog({ slug, url }: CatalogProps) {
       ? categories.data.data.find((item) => item.slug === filter.category)
       : undefined;
 
-  const unknownCategory =
-    filter.category !== "" && categories.status === "ready" && !activeCategory;
-
   const heading = filter.category ? (activeCategory?.name ?? "Koleksi") : "Semua produk";
   const hasFilters = filter.category !== "" || filter.query !== "" || filter.sort !== "newest";
-
-  const lead = filter.query
-    ? `Hasil pencarian untuk “${filter.query}”${activeCategory ? ` di ${activeCategory.name}` : ""}.`
-    : unknownCategory
-      ? "Kategori tidak ditemukan. Pilih kategori lain di bawah atau kembali ke katalog."
-      : filter.category
-        ? activeCategory?.description?.trim() ||
-          `Koleksi ${activeCategory?.name ?? "pilihan"} Reven: kulit sapi asli, dibuat tangan di Malang.`
-        : "Semua produk di bawah adalah buatan tangan dengan bahan kulit asli.";
 
   useDocumentMeta(
     filter.category ? `${heading} — Katalog` : "Katalog Produk",
@@ -146,7 +134,6 @@ export function Catalog({ slug, url }: CatalogProps) {
           )}
         </nav>
         <h1 class={styles.pageTitle}>{heading}</h1>
-        <p class={styles.pageLead}>{lead}</p>
       </header>
 
       <FilterBar

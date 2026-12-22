@@ -44,12 +44,8 @@
   margin-bottom: var(--space-2);
 }
 
+/* Tanpa subteks: heading langsung memberi jarak ke baris chip kategori. */
 .pageHead.catalogHead .pageTitle {
-  margin-bottom: var(--space-3);
-}
-
-.pageHead.catalogHead .pageLead {
-  margin-top: 0;
   margin-bottom: var(--space-5);
 }
 
@@ -419,6 +415,34 @@
   }
 }
 
+/* ---------- Beranda: konsol ritme & reveal (di-scope ke .homePage) ---------- */
+.homePage {
+  position: relative;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .homePage [data-reveal] {
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 440ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 440ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .homePage [data-reveal][data-revealed="true"] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .homePage [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
 /* ---------- Beranda: section (di-scope dengan prefix .home*) ---------- */
 .homeSection {
   padding-block: var(--section-y);
@@ -483,9 +507,13 @@
   }
 }
 
-/* ---------- Beranda: kategori ---------- */
+/* ---------- Beranda: kategori (rapat ke value strip, napas bawah lebih lega) ---------- */
 .categorySection {
-  padding-bottom: clamp(28px, 3.5vw, 44px);
+  padding-block: clamp(36px, 4.8vw, 60px) clamp(52px, 6.5vw, 88px);
+}
+
+.categorySection .homeSectionHead {
+  margin-bottom: var(--space-6);
 }
 
 .categoryStrip {
@@ -612,9 +640,14 @@
   }
 }
 
-/* ---------- Beranda: produk pilihan + tab ---------- */
+/* ---------- Beranda: produk pilihan + tab (pita penuh permukaan stone) ---------- */
+.productBand {
+  border-block: 1px solid var(--color-hairline);
+  background: var(--color-stone);
+}
+
 .productSection {
-  border-top: 1px solid var(--color-hairline);
+  padding-block: clamp(64px, 8vw, 108px);
 }
 
 .productHead {
@@ -663,10 +696,161 @@
   }
 }
 
-/* ---------- Beranda: material & workshop ---------- */
+/* ---------- Beranda: cerita editorial Bululawang (napas paling lapang) ---------- */
+.editorialSection {
+  padding-block: clamp(72px, 9.5vw, 124px);
+  background: var(--color-linen);
+}
+
+.editorialInner {
+  max-width: 880px;
+  text-align: center;
+}
+
+.editorialEyebrow {
+  margin-bottom: var(--space-5);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-taupe);
+}
+
+.editorialFigure {
+  position: relative;
+  margin: 0;
+  padding-block: clamp(28px, 4vw, 44px);
+}
+
+/* Hairline atas & bawah digambar dengan scaleX agar bisa ditarik dari kiri ke kanan. */
+.editorialFigure::before,
+.editorialFigure::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: #e3dfd8;
+  transform: scaleX(1);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.editorialFigure::before {
+  top: 0;
+}
+
+.editorialFigure::after {
+  bottom: 0;
+}
+
+.editorialQuote {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 3.4vw, 38px);
+  font-weight: 400;
+  line-height: 1.38;
+  letter-spacing: -0.01em;
+  color: var(--color-charcoal);
+  text-wrap: balance;
+}
+
+.editorialCite {
+  margin-top: var(--space-5);
+  font-size: 11.5px;
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+  color: var(--color-warm-gray);
+}
+
+.editorialNote {
+  max-width: 52ch;
+  margin: var(--space-5) auto 0;
+  font-size: 13px;
+  line-height: 1.85;
+  color: var(--color-warm-gray);
+  text-wrap: pretty;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .editorialFigure::before,
+  .editorialFigure::after {
+    transition: transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .editorialFigure::after {
+    transition-duration: 780ms;
+    transition-delay: 120ms;
+  }
+
+  .editorialInner:not([data-revealed="true"]) .editorialFigure::before,
+  .editorialInner:not([data-revealed="true"]) .editorialFigure::after {
+    transform: scaleX(0);
+  }
+
+  .editorialEyebrow {
+    transition: opacity 420ms ease;
+  }
+
+  .editorialInner:not([data-revealed="true"]) .editorialEyebrow {
+    opacity: 0;
+  }
+
+  .editorialQuote {
+    transition:
+      opacity 500ms ease,
+      transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: 80ms;
+  }
+
+  .editorialInner:not([data-revealed="true"]) .editorialQuote {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  .editorialCite {
+    transition: opacity 420ms ease;
+    transition-delay: 300ms;
+  }
+
+  .editorialInner:not([data-revealed="true"]) .editorialCite {
+    opacity: 0;
+  }
+
+  .editorialNote {
+    transition: opacity 460ms ease;
+    transition-delay: 380ms;
+  }
+
+  .editorialInner:not([data-revealed="true"]) .editorialNote {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editorialFigure::before,
+  .editorialFigure::after {
+    transform: scaleX(1);
+    transition: none;
+  }
+
+  .editorialEyebrow,
+  .editorialQuote,
+  .editorialCite,
+  .editorialNote {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ---------- Beranda: material & workshop (pita stone, kepadatan sedang) ---------- */
 .workshopSection {
-  padding-block: var(--section-y);
-  border-top: 1px solid var(--color-hairline);
+  padding-block: clamp(56px, 6.8vw, 92px);
+  border-block: 1px solid var(--color-hairline);
+  background: var(--color-stone);
 }
 
 .workshopGrid {
@@ -740,6 +924,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.workshopPointBody {
+  min-width: 0;
+}
+
 .workshopPointText {
   line-height: 1.7;
   color: var(--color-warm-gray);
@@ -748,6 +936,16 @@
 .workshopPointText strong {
   font-weight: 500;
   color: var(--color-charcoal);
+}
+
+.workshopPointMeta {
+  display: block;
+  margin-top: 3px;
+  font-size: 11.5px;
+  line-height: 1.65;
+  letter-spacing: 0.01em;
+  color: var(--color-taupe);
+  overflow-wrap: anywhere;
 }
 
 .workshopLink {
@@ -764,6 +962,99 @@
   border-color: var(--color-charcoal);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  /* Kolom kiri: satu reveal lembut, tanpa parallax. */
+  .workshopGrid[data-workshop] .workshopVisual {
+    opacity: 0;
+    transform: translateY(12px) scale(1.01);
+    transition:
+      opacity 560ms ease,
+      transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .workshopGrid[data-workshop][data-revealed="true"] .workshopVisual {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Kolom kanan: stagger eyebrow -> heading -> paragraf -> 01–03 -> CTA. */
+  .workshopGrid[data-workshop] .workshopCopy > .homeSectionEyebrow,
+  .workshopGrid[data-workshop] .workshopCopy > .workshopTitle,
+  .workshopGrid[data-workshop] .workshopCopy > .workshopLead,
+  .workshopGrid[data-workshop] .workshopCopy .workshopPoint,
+  .workshopGrid[data-workshop] .workshopCopy > .workshopLink {
+    opacity: 0;
+    transform: translateY(10px);
+    transition:
+      opacity 440ms ease,
+      transform 440ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .workshopGrid[data-workshop][data-revealed="true"] .workshopCopy > .homeSectionEyebrow,
+  .workshopGrid[data-workshop][data-revealed="true"] .workshopCopy > .workshopTitle,
+  .workshopGrid[data-workshop][data-revealed="true"] .workshopCopy > .workshopLead,
+  .workshopGrid[data-workshop][data-revealed="true"] .workshopCopy .workshopPoint,
+  .workshopGrid[data-workshop][data-revealed="true"] .workshopCopy > .workshopLink {
+    opacity: 1;
+    transform: none;
+  }
+
+  .workshopGrid[data-workshop] .workshopCopy > .homeSectionEyebrow {
+    transition-delay: 80ms;
+  }
+
+  .workshopGrid[data-workshop] .workshopCopy > .workshopTitle {
+    transition-delay: 160ms;
+  }
+
+  .workshopGrid[data-workshop] .workshopCopy > .workshopLead {
+    transition-delay: 240ms;
+  }
+
+  .workshopGrid[data-workshop] .workshopCopy .workshopPoint:nth-child(1) {
+    transition-delay: 320ms;
+  }
+
+  .workshopGrid[data-workshop] .workshopCopy .workshopPoint:nth-child(2) {
+    transition-delay: 390ms;
+  }
+
+  .workshopGrid[data-workshop] .workshopCopy .workshopPoint:nth-child(3) {
+    transition-delay: 460ms;
+  }
+
+  .workshopGrid[data-workshop] .workshopCopy > .workshopLink {
+    transition-delay: 540ms;
+  }
+
+  .workshopGrid[data-workshop] .workshopPoints {
+    border-top-color: transparent;
+    transition: border-top-color 420ms ease 220ms;
+  }
+
+  .workshopGrid[data-workshop][data-revealed="true"] .workshopPoints {
+    border-top-color: var(--color-hairline);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workshopGrid[data-workshop] .workshopVisual,
+  .workshopGrid[data-workshop] .workshopCopy > .homeSectionEyebrow,
+  .workshopGrid[data-workshop] .workshopCopy > .workshopTitle,
+  .workshopGrid[data-workshop] .workshopCopy > .workshopLead,
+  .workshopGrid[data-workshop] .workshopCopy .workshopPoint,
+  .workshopGrid[data-workshop] .workshopCopy > .workshopLink {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .workshopGrid[data-workshop] .workshopPoints {
+    border-top-color: var(--color-hairline);
+    transition: none;
+  }
+}
+
 @media (min-width: 1000px) {
   .workshopGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -771,10 +1062,9 @@
   }
 }
 
-/* ---------- Beranda: testimoni ---------- */
+/* ---------- Beranda: testimoni (kembali ke linen, lebih ringkas) ---------- */
 .testimonialSection {
-  padding-block: var(--section-y);
-  border-top: 1px solid var(--color-hairline);
+  padding-block: clamp(52px, 6.4vw, 84px) clamp(64px, 8vw, 104px);
   scroll-margin-top: calc(var(--header-height) + 16px);
 }
 
@@ -851,8 +1141,14 @@
 .productInfo {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-5);
   min-width: 0;
+}
+
+.productHeadline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
 .productCategory {
@@ -867,73 +1163,105 @@
   font-size: clamp(28px, 3.6vw, 42px);
 }
 
+/* Status jadi baris kecil di atas harga; harga & harga coret punya ruang sendiri. */
+.productCommerce {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.productStatusRow {
+  display: flex;
+  align-items: center;
+}
+
 .productPriceRow {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   gap: var(--space-3);
+}
+
+.productPriceRow > p {
+  align-items: baseline;
+  gap: var(--space-4);
 }
 
 .productDesc {
   color: var(--color-warm-gray);
   font-size: 14px;
   line-height: 1.8;
-  white-space: pre-line;
+  max-width: 46ch;
 }
 
 .productActions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: stretch;
   gap: var(--space-3);
-  margin-top: var(--space-1);
+}
+
+.productActions :global(.btn) {
+  min-height: 46px;
+  padding: 10px var(--space-5);
 }
 
 .notice {
-  padding: var(--space-3) var(--space-4);
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  padding-left: var(--space-3);
   border-left: 2px solid var(--color-taupe);
-  border-radius: var(--radius-xs);
-  background: var(--color-taupe-soft);
-  color: var(--color-charcoal);
-  font-size: 12.5px;
+  background: transparent;
+  color: var(--color-warm-gray);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.noticeDot {
+  color: var(--color-taupe);
 }
 
 .waAction {
-  grid-column: 1 / -1;
+  flex: 1 1 100%;
   width: 100%;
 }
 
-.materialPanel {
+/* Panel fakta: material & metadata memakai grid key-value yang sama. */
+.productFacts {
   padding: var(--space-5);
   border: 1px solid var(--color-hairline);
   border-radius: var(--radius-md);
   background: var(--color-stone);
 }
 
-.materialTitle {
-  margin-bottom: var(--space-3);
+.factsTitle {
+  margin-bottom: var(--space-4);
   font-size: 18px;
 }
 
-.materialList {
+.factsList {
   display: grid;
   gap: var(--space-3);
 }
 
-.materialRow {
+.factsRow {
   display: grid;
-  grid-template-columns: 88px minmax(0, 1fr);
+  grid-template-columns: 92px minmax(0, 1fr);
   gap: var(--space-3);
+  align-items: baseline;
   padding-top: var(--space-3);
   border-top: 1px solid var(--color-hairline);
 }
 
-.materialRow:first-child {
+.factsRow:first-child {
   padding-top: 0;
   border-top: 0;
 }
 
-.materialList dt {
+.factsList dt {
   font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.1em;
@@ -942,35 +1270,30 @@
   color: var(--color-taupe);
 }
 
-.materialList dd {
+.factsList dd {
   font-size: 12.5px;
   line-height: 1.65;
   color: var(--color-charcoal);
+  overflow-wrap: anywhere;
 }
 
-.metaList {
-  display: grid;
-  gap: var(--space-3);
-  margin-top: var(--space-2);
-  padding-top: var(--space-5);
+.factsMeta {
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
   border-top: 1px solid var(--color-hairline);
-  font-size: 12.5px;
+}
+
+.factsMeta .factsRow {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.factsMeta .factsRow dd {
   color: var(--color-warm-gray);
 }
 
-.metaRow {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-4);
-}
-
-.metaList dt {
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--color-charcoal);
-}
-
-.metaList dd a {
+.factsList dd a {
   color: var(--color-taupe);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -988,19 +1311,99 @@
 }
 
 .finePrint {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
   font-size: 11.5px;
   line-height: 1.7;
   color: var(--color-warm-gray);
 }
 
-.finePrint a {
+.finePrintLink {
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--color-hairline);
+  font-size: 11.5px;
+  font-weight: 500;
   color: var(--color-taupe);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  transition: color var(--transition), border-color var(--transition);
+}
+
+.finePrintLink:hover {
+  color: var(--color-charcoal);
+  border-color: var(--color-charcoal);
+}
+
+/* ---------- Detail produk: rekomendasi kategori ---------- */
+.relatedSection {
+  padding-block: var(--space-8) var(--space-9);
+  border-top: 1px solid var(--color-hairline);
+}
+
+.relatedHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+
+.relatedHeadRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.relatedTitle {
+  font-size: clamp(22px, 2.6vw, 28px);
+}
+
+.relatedLead {
+  color: var(--color-warm-gray);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.relatedLink {
+  flex: 0 0 auto;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--color-hairline);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: var(--color-taupe);
+  white-space: nowrap;
+  transition: color var(--transition), border-color var(--transition);
+}
+
+.relatedLink:hover {
+  color: var(--color-charcoal);
+  border-color: var(--color-charcoal);
+}
+
+/* Rapikan baris harga kartu rekomendasi tanpa mengubah kartu di Beranda/Katalog. */
+.relatedSection [class*="cardPriceLine"] {
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.relatedSection [class*="cardPriceLine"] > p {
+  gap: var(--space-2);
+}
+
+.relatedSection [class*="cardDiscount"] {
+  margin-left: 2px;
+  padding-left: var(--space-2);
+  border-left: 1px solid var(--color-hairline);
+  font-weight: 500;
+  color: var(--color-taupe);
 }
 
 @media (max-width: 479px) {
-  .productActions .btn {
+  .productActions :global(.btn) {
     width: 100%;
   }
 }

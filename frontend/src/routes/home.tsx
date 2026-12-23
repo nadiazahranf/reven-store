@@ -1,4 +1,4 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { Link } from "@/components/link";
 import { fetchCategories, fetchProducts } from "@/lib/api";
 import { useAsync } from "@/lib/use-async";
@@ -8,6 +8,7 @@ import { ProductGrid, type CardProduct } from "@/components/product-card";
 import { ProductGridSkeleton } from "@/components/skeleton";
 import { EmptyState } from "@/components/empty-state";
 import { addToCart } from "@/state/cart";
+import { STORE_ADDRESS } from "@/lib/whatsapp";
 import styles from "@/styles/routes.module.css";
 
 type TrustIconName = "tag" | "shield" | "pin" | "box";
@@ -63,21 +64,22 @@ const CATEGORY_CURATION = [
   },
 ];
 
-const WORKSHOP_POINTS = [
+const WORKSHOP_POINTS: { number: string; title: string; text: string; meta?: string }[] = [
   {
     number: "01",
-    title: "Pilih produk & konsultasi",
-    text: "Tanya ukuran atau warna langsung lewat WhatsApp CS kami.",
+    title: "Konsultasi & ukuran",
+    text: "Tanya kecocokan model atau warna lewat WhatsApp CS.",
   },
   {
     number: "02",
-    title: "Pembayaran mudah",
-    text: "Tersedia transfer bank atau e-wallet sesuai kebutuhan.",
+    title: "Pembayaran fleksibel",
+    text: "Transfer bank, e-wallet, atau metode yang tersedia saat checkout.",
   },
   {
     number: "03",
-    title: "Dikirim dari Malang",
-    text: "Pengemasan rapi dari Jl. Pahlawan I Kav. 9, Bululawang, Kab. Malang.",
+    title: "Pengiriman Bululawang",
+    text: "Dikemas dan diperiksa sebelum dikirim ke seluruh Indonesia.",
+    meta: STORE_ADDRESS,
   },
 ];
 
@@ -172,12 +174,150 @@ function spreadFeatured<T extends { category: { slug: string } }>(products: T[])
   return result;
 }
 
-/** Beranda: hero tenang, value strip, kategori, produk pilihan, workshop, testimoni. */
+/**
+ * Reveal halus khusus Beranda: elemen [data-reveal] dan blok [data-editorial] mulai dari
+ * state tersembunyi lalu di-reveal sekali saat benar-benar isIntersecting di viewport.
+ * Fallback statis hanya dipakai untuk reduced motion atau browser tanpa IntersectionObserver.
+ */
+function useHomeReveal(rootRef: { current: HTMLDivElement | null }) {
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const nodes = Array.from(
+      root.querySelectorAll<HTMLElement>("[data-reveal], [data-editorial], [data-workshop]"),
+    );
+    if (nodes.length === 0) return;
+
+    const revealAll = () => {
+      nodes.forEach((node) => node.setAttribute("data-revealed", "true"));
+    };
+
+    const reduceMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (reduceMotion || typeof IntersectionObserver === "undefined") {
+      revealAll();
+      return;
+    }
+
+    const observers: IntersectionObserver[] = [];
+    let stopFastScrollFallback: (() => void) | null = null;
+    const startObserving = () => {
+      // Scroll Beranda berjalan di viewport dokumen (html/body overflow: visible),
+      // jadi root observer adalah viewport (null), bukan wrapper internal.
+      const rootMargin = "0px 0px -8% 0px";
+      const baseThreshold = 0.12;
+      const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 1;
+
+      // Kelompokkan per threshold agar elemen normal memakai 0.12, sementara elemen
+      // sangat tinggi (grid produk di layar pendek) tetap mencapai ambang saat masuk layar.
+      const groups = new Map<number, HTMLElement[]>();
+      nodes.forEach((node) => {
+        const height = node.getBoundingClientRect().height || 1;
+        const reachableRatio = (viewportHeight * 0.15) / height;
+        const threshold = Math.min(
+          baseThreshold,
+          Math.max(0.02, Math.round(reachableRatio * 1000) / 1000),
+        );
+        const group = groups.get(threshold);
+        if (group) group.push(node);
+        else groups.set(threshold, [node]);
+      });
+
+      groups.forEach((groupNodes, threshold) => {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.setAttribute("data-revealed", "true");
+              observer.unobserve(entry.target);
+            });
+          },
+          { root: null, rootMargin, threshold },
+        );
+        groupNodes.forEach((node) => observer.observe(node));
+        observers.push(observer);
+      });
+
+      // Fallback ringan bila scroll sangat cepat melewati callback observer.
+      // Hanya elemen yang benar-benar sudah berada di viewport yang di-reveal.
+      let frame = 0;
+      const revealVisible = () => {
+        frame = 0;
+        const viewportH = window.innerHeight || document.documentElement.clientHeight;
+        nodes.forEach((node) => {
+          if (node.getAttribute("data-revealed") === "true") return;
+          const rect = node.getBoundingClientRect();
+          if (rect.top < viewportH && rect.bottom > 0) {
+            node.setAttribute("data-revealed", "true");
+          }
+        });
+      };
+      const schedule = () => {
+        if (frame) return;
+        frame = window.requestAnimationFrame(revealVisible);
+      };
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", schedule, { passive: true });
+      stopFastScrollFallback = () => {
+        window.removeEventListener("scroll", schedule);
+        window.removeEventListener("resize", schedule);
+        if (frame) window.cancelAnimationFrame(frame);
+      };
+    };
+
+    // Saat kembali dari Katalog/Keranjang, router melakukan smooth scroll ke atas.
+    // Tunggu posisi scroll stabil dulu agar elemen yang dilewati saat reset tidak ikut ter-reveal.
+    let stopWaiting: (() => void) | null = null;
+    if (window.scrollY > 0) {
+      let lastY = window.scrollY;
+      let settleTimer = 0;
+      let maxTimer = 0;
+      let started = false;
+      const finish = () => {
+        if (started) return;
+        started = true;
+        window.removeEventListener("scroll", onScroll);
+        window.clearTimeout(settleTimer);
+        window.clearTimeout(maxTimer);
+        startObserving();
+      };
+      const onScroll = () => {
+        window.clearTimeout(settleTimer);
+        if (Math.abs(window.scrollY - lastY) >= 1) lastY = window.scrollY;
+        settleTimer = window.setTimeout(finish, 120);
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      settleTimer = window.setTimeout(finish, 120);
+      maxTimer = window.setTimeout(finish, 900);
+      stopWaiting = () => {
+        window.removeEventListener("scroll", onScroll);
+        window.clearTimeout(settleTimer);
+        window.clearTimeout(maxTimer);
+      };
+    } else {
+      startObserving();
+    }
+
+    // Cleanup saat pindah route; saat kembali ke Beranda komponen remount dan observer baru dipasang.
+    return () => {
+      stopWaiting?.();
+      stopFastScrollFallback?.();
+      observers.forEach((observer) => observer.disconnect());
+    };
+  }, [rootRef]);
+}
+
+/** Beranda: hero tenang, value strip, kategori, produk pilihan, cerita, workshop, testimoni. */
 export function Home() {
   const [categoryReload, setCategoryReload] = useState(0);
   const [productReload, setProductReload] = useState(0);
   const [addedSlug, setAddedSlug] = useState<string | null>(null);
   const [tab, setTab] = useState<TabKey>("all");
+  const pageRef = useRef<HTMLDivElement>(null);
+  useHomeReveal(pageRef);
 
   useDocumentMeta(
     "Warisan Kerajinan Kulit Asli",
@@ -250,37 +390,18 @@ export function Home() {
   }
 
   return (
-    <>
+    <div ref={pageRef} class={styles.homePage}>
       <section class={styles.hero} aria-labelledby="hero-title">
         <div class={styles.heroVisual} aria-hidden="true">
           <img
-            class={`${styles.heroShot} ${styles.heroShotSling}`}
-            src="/hero/slingbag.jpg"
+            class={styles.heroMedia}
+            src="/hero/workshop-hero.jpg"
             alt=""
-            width={800}
-            height={1000}
+            width={1920}
+            height={1080}
             loading="eager"
             decoding="async"
             fetchpriority="high"
-          />
-          <img
-            class={`${styles.heroShot} ${styles.heroShotBrief}`}
-            src="/hero/briefcase.jpg"
-            alt=""
-            width={800}
-            height={1000}
-            loading="eager"
-            decoding="async"
-            fetchpriority="high"
-          />
-          <img
-            class={`${styles.heroShot} ${styles.heroShotWallet}`}
-            src="/hero/wallet.png"
-            alt=""
-            width={800}
-            height={1000}
-            loading="eager"
-            decoding="async"
           />
         </div>
         <div class={styles.heroOverlay} aria-hidden="true" />
@@ -327,148 +448,175 @@ export function Home() {
         </div>
       </section>
 
-      <section class={`container ${styles.section} ${styles.categorySection}`} aria-labelledby="kategori-title">
-        <div class={styles.sectionHead}>
+      <section class={`container ${styles.homeSection} ${styles.categorySection}`} aria-labelledby="kategori-title">
+        <div class={styles.homeSectionHead} data-reveal>
           <div>
-            <p class={styles.sectionEyebrow}>Kategori</p>
-            <h2 id="kategori-title" class={styles.sectionTitle}>
+            <p class={styles.homeSectionEyebrow}>Kategori</p>
+            <h2 id="kategori-title" class={styles.homeSectionTitle}>
               Lima siluet utama.
             </h2>
           </div>
-          <Link href="/produk" class={styles.sectionLink}>
+          <Link href="/produk" class={styles.homeSectionLink}>
             Lihat semua produk
           </Link>
         </div>
 
-        {categories.status === "loading" && (
-          <div class={styles.categoryStrip} aria-hidden="true">
-            {Array.from({ length: 5 }, (_, index) => (
-              <div key={index} class={`${styles.categoryCard} ${styles.categorySkeleton}`} />
-            ))}
-          </div>
-        )}
-
-        {categories.status === "error" && (
-          <EmptyState
-            title="Koleksi belum bisa dimuat"
-            text="Server sedang tidak merespons. Coba lagi atau langsung buka katalog."
-          >
-            <button type="button" class="btn btnPrimary" onClick={() => setCategoryReload((n) => n + 1)}>
-              Coba lagi
-            </button>
-          </EmptyState>
-        )}
-
-        {categories.status === "ready" &&
-          (categories.data.length > 0 ? (
-            <div class={styles.categoryStrip}>
-              {categories.data.map((category) => (
-                <Link
-                  key={category.slug}
-                  href={`/kategori/${category.slug}`}
-                  class={styles.categoryCard}
-                  aria-label={`${category.label}, ${category.count} produk`}
-                >
-                  <div class={styles.categoryMedia}>
-                    {category.image_url ? (
-                      <img
-                        class={styles.categoryImg}
-                        src={imageUrl(category.image_url, 600)}
-                        alt={category.image_alt ?? `Koleksi ${category.label}`}
-                        width={600}
-                        height={750}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    ) : (
-                      <span class={styles.categoryMediaFallback} aria-hidden="true">
-                        REVEN
-                      </span>
-                    )}
-                  </div>
-                  <span class={styles.categoryName}>{category.label}</span>
-                  <span class={styles.categoryCount}>{category.count} produk</span>
-                </Link>
+        <div data-reveal>
+          {categories.status === "loading" && (
+            <div class={styles.categoryStrip} aria-hidden="true">
+              {Array.from({ length: 5 }, (_, index) => (
+                <div key={index} class={`${styles.categoryCard} ${styles.categorySkeleton}`} />
               ))}
             </div>
-          ) : (
+          )}
+
+          {categories.status === "error" && (
             <EmptyState
-              title="Kategori belum tersedia"
-              text="Koleksi sedang diperbarui. Sementara itu, lihat seluruh produk di katalog."
-              actionHref="/produk"
-              actionLabel="Buka katalog"
-            />
-          ))}
+              title="Koleksi belum bisa dimuat"
+              text="Server sedang tidak merespons. Coba lagi atau langsung buka katalog."
+            >
+              <button type="button" class="btn btnPrimary" onClick={() => setCategoryReload((n) => n + 1)}>
+                Coba lagi
+              </button>
+            </EmptyState>
+          )}
+
+          {categories.status === "ready" &&
+            (categories.data.length > 0 ? (
+              <div class={styles.categoryStrip}>
+                {categories.data.map((category) => (
+                  <Link
+                    key={category.slug}
+                    href={`/kategori/${category.slug}`}
+                    class={styles.categoryCard}
+                    aria-label={`${category.label}, ${category.count} produk`}
+                  >
+                    <div class={styles.categoryMedia}>
+                      {category.image_url ? (
+                        <img
+                          class={styles.categoryImg}
+                          src={imageUrl(category.image_url, 600)}
+                          alt={category.image_alt ?? `Koleksi ${category.label}`}
+                          width={600}
+                          height={750}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      ) : (
+                        <span class={styles.categoryMediaFallback} aria-hidden="true">
+                          REVEN
+                        </span>
+                      )}
+                    </div>
+                    <span class={styles.categoryName}>{category.label}</span>
+                    <span class={styles.categoryCount}>{category.count} produk</span>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <EmptyState
+                title="Kategori belum tersedia"
+                text="Koleksi sedang diperbarui. Sementara itu, lihat seluruh produk di katalog."
+                actionHref="/produk"
+                actionLabel="Buka katalog"
+              />
+            ))}
+        </div>
       </section>
 
-      <section class={`container ${styles.section} ${styles.productSection}`} aria-labelledby="produk-title">
-        <div class={styles.productHead}>
-          <div>
-            <p class={styles.sectionEyebrow}>Katalog</p>
-            <h2 id="produk-title" class={styles.sectionTitle}>
-              Produk pilihan.
-            </h2>
+      <section class={styles.productBand} aria-labelledby="produk-title">
+        <div class={`container ${styles.productSection}`}>
+          <div class={styles.productHead} data-reveal>
+            <div>
+              <p class={styles.homeSectionEyebrow}>Katalog</p>
+              <h2 id="produk-title" class={styles.homeSectionTitle}>
+                Produk pilihan.
+              </h2>
+            </div>
+
+            <div class={styles.productTabs} role="group" aria-label="Filter produk pilihan">
+              {TABS.map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  class={tab === item.key ? `${styles.tab} ${styles.tabActive}` : styles.tab}
+                  aria-pressed={tab === item.key}
+                  onClick={() => setTab(item.key)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div class={styles.productTabs} role="group" aria-label="Filter produk pilihan">
-            {TABS.map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                class={tab === item.key ? `${styles.tab} ${styles.tabActive}` : styles.tab}
-                aria-pressed={tab === item.key}
-                onClick={() => setTab(item.key)}
+          <p class="sr-only" role="status" aria-live="polite">
+            {addedSlug
+              ? `${products.find((product) => product.slug === addedSlug)?.name ?? "Produk"} ditambahkan ke keranjang.`
+              : ""}
+          </p>
+
+          <div data-reveal>
+            {featured.status === "loading" && <ProductGridSkeleton count={8} />}
+
+            {featured.status === "error" && (
+              <EmptyState
+                title="Katalog belum bisa dimuat"
+                text="Server sedang tidak merespons. Coba muat ulang atau buka katalog."
               >
-                {item.label}
-              </button>
-            ))}
+                <button type="button" class="btn btnPrimary" onClick={() => setProductReload((n) => n + 1)}>
+                  Coba lagi
+                </button>
+              </EmptyState>
+            )}
+
+            {featured.status === "ready" &&
+              (visibleProducts.length > 0 ? (
+                <ProductGrid
+                  products={visibleProducts}
+                  onQuickAdd={quickAdd}
+                  addedSlug={addedSlug}
+                />
+              ) : (
+                <EmptyState
+                  title="Belum ada produk di kategori ini"
+                  text="Lihat seluruh koleksi untuk menemukan siluet lain yang sesuai."
+                  actionHref="/produk"
+                  actionLabel="Buka katalog"
+                />
+              ))}
+
+            <div class={styles.homeSectionFoot}>
+              <Link href="/produk?sort=newest" class={styles.homeSectionLink}>
+                Semua produk
+              </Link>
+            </div>
           </div>
         </div>
+      </section>
 
-        <p class="sr-only" role="status" aria-live="polite">
-          {addedSlug
-            ? `${products.find((product) => product.slug === addedSlug)?.name ?? "Produk"} ditambahkan ke keranjang.`
-            : ""}
-        </p>
-
-        {featured.status === "loading" && <ProductGridSkeleton count={8} />}
-
-        {featured.status === "error" && (
-          <EmptyState
-            title="Katalog belum bisa dimuat"
-            text="Server sedang tidak merespons. Coba muat ulang atau buka katalog."
-          >
-            <button type="button" class="btn btnPrimary" onClick={() => setProductReload((n) => n + 1)}>
-              Coba lagi
-            </button>
-          </EmptyState>
-        )}
-
-        {featured.status === "ready" &&
-          (visibleProducts.length > 0 ? (
-            <ProductGrid
-              products={visibleProducts}
-              onQuickAdd={quickAdd}
-              addedSlug={addedSlug}
-            />
-          ) : (
-            <EmptyState
-              title="Belum ada produk di kategori ini"
-              text="Lihat seluruh koleksi untuk menemukan siluet lain yang sesuai."
-              actionHref="/produk"
-              actionLabel="Buka katalog"
-            />
-          ))}
-
-        <div class={styles.sectionFoot}>
-          <Link href="/produk?sort=newest" class={styles.sectionLink}>
-            Semua produk
-          </Link>
+      <section class={styles.editorialSection} aria-labelledby="editorial-title">
+        <div class={`container ${styles.editorialInner}`} data-editorial>
+          <h2 id="editorial-title" class={styles.editorialEyebrow}>
+            Dari Bululawang
+          </h2>
+          <figure class={styles.editorialFigure}>
+            <blockquote class={styles.editorialQuote}>
+              “Kulit yang baik tidak perlu banyak diucapkan. Cukup dirawat, dipakai setiap hari, dan
+              dibiarkan menua dengan jujur.”
+            </blockquote>
+            <figcaption class={styles.editorialCite}>
+              Reven Leather · Pengrajin kulit Bululawang, Malang
+            </figcaption>
+          </figure>
+          <p class={styles.editorialNote}>
+            Di bengkel kecil kami di Bululawang, Kabupaten Malang, setiap potong kulit sapi dipilih,
+            dijahit, dan diperiksa dengan tangan sebelum dikirim ke seluruh Indonesia.
+          </p>
         </div>
       </section>
 
       <section class={styles.workshopSection} aria-labelledby="workshop-title">
-        <div class={`container ${styles.workshopGrid}`}>
+        <div class={`container ${styles.workshopGrid}`} data-workshop>
           <div class={styles.workshopVisual}>
             {workshopImage ? (
               <img
@@ -488,7 +636,7 @@ export function Home() {
           </div>
 
           <div class={styles.workshopCopy}>
-            <p class={styles.sectionEyebrow}>Material &amp; Workshop</p>
+            <p class={styles.homeSectionEyebrow}>Material &amp; Workshop</p>
             <h2 id="workshop-title" class={styles.workshopTitle}>
               Kulit full-grain yang matang mengikuti pemakaian.
             </h2>
@@ -504,9 +652,12 @@ export function Home() {
                   <span class={styles.workshopPointNo} aria-hidden="true">
                     {point.number}
                   </span>
-                  <p class={styles.workshopPointText}>
-                    <strong>{point.title}:</strong> {point.text}
-                  </p>
+                  <div class={styles.workshopPointBody}>
+                    <p class={styles.workshopPointText}>
+                      <strong>{point.title}:</strong> {point.text}
+                    </p>
+                    {point.meta && <span class={styles.workshopPointMeta}>{point.meta}</span>}
+                  </div>
                 </div>
               ))}
             </div>
@@ -519,14 +670,14 @@ export function Home() {
       </section>
 
       <section id="testimoni" class={`container ${styles.testimonialSection}`} aria-labelledby="testimoni-title">
-        <div class={styles.testimonialHead}>
-          <p class={styles.sectionEyebrow}>Ulasan Pelanggan</p>
-          <h2 id="testimoni-title" class={styles.sectionTitle}>
+        <div class={styles.testimonialHead} data-reveal>
+          <p class={styles.homeSectionEyebrow}>Ulasan Pelanggan</p>
+          <h2 id="testimoni-title" class={styles.homeSectionTitle}>
             Cerita pemakaian.
           </h2>
         </div>
 
-        <div class={styles.testimonialGrid}>
+        <div class={styles.testimonialGrid} data-reveal>
           {TESTIMONIALS.map((item) => (
             <figure key={item.name} class={styles.testimonialCard}>
               <blockquote class={styles.testimonialQuote}>“{item.quote}”</blockquote>
@@ -538,7 +689,7 @@ export function Home() {
           ))}
         </div>
       </section>
-    </>
+    </div>
   );
 }
 

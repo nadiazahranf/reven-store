@@ -100,20 +100,8 @@ export function Catalog({ slug, url }: CatalogProps) {
       ? categories.data.data.find((item) => item.slug === filter.category)
       : undefined;
 
-  const unknownCategory =
-    filter.category !== "" && categories.status === "ready" && !activeCategory;
-
   const heading = filter.category ? (activeCategory?.name ?? "Koleksi") : "Semua produk";
   const hasFilters = filter.category !== "" || filter.query !== "" || filter.sort !== "newest";
-
-  const lead = filter.query
-    ? `Hasil pencarian untuk “${filter.query}”${activeCategory ? ` di ${activeCategory.name}` : ""}.`
-    : unknownCategory
-      ? "Kategori tidak ditemukan. Pilih kategori lain di bawah atau kembali ke katalog."
-      : filter.category
-        ? activeCategory?.description?.trim() ||
-          `Koleksi ${activeCategory?.name ?? "pilihan"} Reven: kulit sapi asli, dibuat tangan di Malang.`
-        : "Semua produk di bawah adalah buatan tangan dengan bahan kulit asli.";
 
   useDocumentMeta(
     filter.category ? `${heading} — Katalog` : "Katalog Produk",
@@ -133,12 +121,12 @@ export function Catalog({ slug, url }: CatalogProps) {
     <div class="container">
       <header class={`${styles.pageHead} ${styles.catalogHead}`}>
         <nav class={styles.pageEyebrow} aria-label="Breadcrumb">
-          <Link href="/">Beranda</Link>
-          <span aria-hidden="true">/</span>
+          <Link href="/">Beranda</Link>{" "}
+          <span aria-hidden="true">/</span>{" "}
           {filter.category ? (
             <>
-              <Link href="/produk">Katalog</Link>
-              <span aria-hidden="true">/</span>
+              <Link href="/produk">Katalog</Link>{" "}
+              <span aria-hidden="true">/</span>{" "}
               <span aria-current="page">{activeCategory?.name ?? "Kategori"}</span>
             </>
           ) : (
@@ -146,7 +134,6 @@ export function Catalog({ slug, url }: CatalogProps) {
           )}
         </nav>
         <h1 class={styles.pageTitle}>{heading}</h1>
-        <p class={styles.pageLead}>{lead}</p>
       </header>
 
       <FilterBar
@@ -162,7 +149,7 @@ export function Catalog({ slug, url }: CatalogProps) {
       />
 
       {meta && (
-        <p class={styles.resultCount} role="status">
+        <p class={styles.catalogResultCount} role="status">
           {meta.total === 0 ? "Tidak ada produk" : `${from}–${to} dari ${meta.total} produk`}
           {filter.query ? ` untuk “${filter.query}”` : ""}
           {meta.total_pages > 1 ? ` · halaman ${meta.page} dari ${meta.total_pages}` : ""}
@@ -215,7 +202,7 @@ export function Catalog({ slug, url }: CatalogProps) {
         ))}
 
       {products.status === "ready" && totalPages > 1 && (
-        <nav class={styles.pagination} aria-label="Navigasi halaman">
+        <nav class={styles.catalogPagination} aria-label="Navigasi halaman">
           <button
             type="button"
             class="btn btnGhost"

@@ -54,7 +54,11 @@ export function ProductCardItem({
         </div>
       </Link>
       <div class={styles.cardBody}>
-        {category && <span class={styles.cardCategory}>{category}</span>}
+        {category ? (
+          <span class={styles.cardCategory}>{category}</span>
+        ) : (
+          <span class={`${styles.cardCategory} ${styles.cardCategoryBlank}`} aria-hidden="true" />
+        )}
         <Link href={`/produk/${product.slug}`}>
           <h3 class={styles.cardName}>{displayName}</h3>
         </Link>

@@ -1,6 +1,12 @@
 import { Link } from "@/components/link";
 import { EmptyState } from "@/components/empty-state";
-import { BLOG_POSTS, findBlogPost, getRelatedPosts, type BlogPost } from "@/data/blog";
+import {
+  BLOG_POSTS,
+  findBlogPost,
+  getAdjacentPosts,
+  getRelatedPosts,
+  type BlogPost,
+} from "@/data/blog";
 import { formatDate, imageUrl } from "@/lib/format";
 import { useDocumentMeta } from "@/lib/seo";
 import styles from "@/styles/blog.module.css";
@@ -92,15 +98,14 @@ export function BlogPostDetail({ slug }: { slug?: string }) {
             <span aria-hidden="true">/</span>
             <Link href="/blog">Blog</Link>
           </nav>
-          <p class={styles.blogEyebrow}>Jurnal Reven</p>
           <h1 class={styles.blogTitle}>Artikel tidak ditemukan</h1>
         </header>
         <div class={styles.blogEmpty}>
           <EmptyState
             title="Tulisan ini mungkin sudah dipindahkan"
-            text="Kembali ke daftar artikel untuk melihat cerita lain dari workshop kami."
+            text="Kembali ke daftar artikel untuk melihat cerita lain dari Reven Leather."
             actionHref="/blog"
-            actionLabel="Lihat semua artikel"
+            actionLabel="Kembali ke Blog"
           />
         </div>
       </div>
@@ -108,75 +113,65 @@ export function BlogPostDetail({ slug }: { slug?: string }) {
   }
 
   const related = getRelatedPosts(post.slug);
+  const { prev, next } = getAdjacentPosts(post.slug);
 
   return (
     <div class="container">
-      <header class={styles.postHead}>
-        <nav class={styles.blogBreadcrumb} aria-label="Breadcrumb">
-          <Link href="/">Beranda</Link>
-          <span aria-hidden="true">/</span>
-          <Link href="/blog">Blog</Link>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">{post.category}</span>
-        </nav>
-        <p class={styles.blogEyebrow}>{post.category}</p>
-        <h1 class={styles.postTitle}>{post.title}</h1>
-        <p class={styles.postLead}>{post.excerpt}</p>
-        <p class={styles.postByline}>
-          <time dateTime={post.date}>{formatDate(post.date)}</time>
-          <span aria-hidden="true">·</span>
-          <span>{post.readingMinutes} menit baca</span>
-        </p>
-      </header>
+      <article class={styles.postArticle}>
+        <header class={styles.postHead}>
+          <nav class={styles.blogBreadcrumb} aria-label="Breadcrumb">
+            <Link href="/">Beranda</Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/blog">Blog</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{post.category}</span>
+          </nav>
+          <h1 class={styles.postTitle}>{post.title}</h1>
+          <p class={styles.postLead}>{post.excerpt}</p>
+          <p class={styles.postByline}>
+            <time dateTime={post.date}>{formatDate(post.date)}</time>
+          </p>
+        </header>
 
-      <figure class={styles.postCover}>
-        <img
-          src={imageUrl(post.cover, 1200)}
-          alt={post.coverAlt}
-          width={1200}
-          height={675}
-          loading="eager"
-          decoding="async"
-        />
-      </figure>
+        <hr class={styles.postDivider} />
 
-      <div class={styles.postLayout}>
-        <article class={styles.postBody}>
+        <figure class={styles.postCover}>
+          <img
+            src={imageUrl(post.cover, 1200)}
+            alt={post.coverAlt}
+            width={1200}
+            height={675}
+            loading="eager"
+            decoding="async"
+          />
+        </figure>
+
+        <div class={styles.postBody}>
           {post.content.map((paragraph, index) => (
             <p key={index}>{paragraph}</p>
           ))}
-        </article>
+        </div>
 
-        <aside class={styles.postAside} aria-label="Informasi artikel">
-          <dl class={styles.postMeta}>
-            <div class={styles.postMetaRow}>
-              <dt>Kategori</dt>
-              <dd>{post.category}</dd>
+        {(prev || next) && (
+          <nav class={styles.postNav} aria-label="Navigasi artikel">
+            <div class={styles.postPrevNext}>
+              {prev && (
+                <Link href={`/blog/${prev.slug}`} class={styles.postStep}>
+                  <span aria-hidden="true">←</span> Artikel sebelumnya
+                </Link>
+              )}
+              {next && (
+                <Link
+                  href={`/blog/${next.slug}`}
+                  class={`${styles.postStep} ${styles.postStepNext}`}
+                >
+                  Artikel berikutnya <span aria-hidden="true">→</span>
+                </Link>
+              )}
             </div>
-            <div class={styles.postMetaRow}>
-              <dt>Tanggal</dt>
-              <dd>
-                <time dateTime={post.date}>{formatDate(post.date)}</time>
-              </dd>
-            </div>
-            <div class={styles.postMetaRow}>
-              <dt>Tag</dt>
-              <dd>
-                <span class={styles.postTags}>
-                  {post.tags.map((tag) => (
-                    <span key={tag} class={styles.postTag}>
-                      {tag}
-                    </span>
-                  ))}
-                </span>
-              </dd>
-            </div>
-          </dl>
-          <Link href="/blog" class={styles.postBack}>
-            ← Kembali ke blog
-          </Link>
-        </aside>
-      </div>
+          </nav>
+        )}
+      </article>
 
       {related.length > 0 && (
         <section class={styles.relatedSection} aria-labelledby="blog-related-title">

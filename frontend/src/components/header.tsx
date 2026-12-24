@@ -23,7 +23,6 @@ const CATEGORY_GROUPS: readonly CategoryGroupDef[] = [
   },
 ];
 
-const BLOG_URL = "https://reven.id/blog";
 const HOVER_CLOSE_DELAY = 140;
 const HEADER_SCROLL_THRESHOLD = 8;
 
@@ -53,6 +52,7 @@ export function Header() {
   const isHome = path === "/";
   const isProductsActive = path === "/produk" || path.startsWith("/produk/");
   const isCategoryActive = path.startsWith("/kategori/") || megaOpen;
+  const isBlogActive = path === "/blog" || path.startsWith("/blog/");
 
   function clearHoverTimer() {
     if (hoverTimer.current !== undefined) {
@@ -378,14 +378,17 @@ export function Header() {
             >
               Testimoni
             </a>
-            <a
-              href={BLOG_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              class={`${styles.navLink} ${styles.navSecondary}`}
+            <Link
+              href="/blog"
+              class={
+                isBlogActive
+                  ? `${styles.navLink} ${styles.navSecondary} ${styles.navLinkActive}`
+                  : `${styles.navLink} ${styles.navSecondary}`
+              }
+              aria-current={isBlogActive ? "page" : undefined}
             >
               Blog
-            </a>
+            </Link>
           </nav>
 
           <div class={styles.headerActions}>
@@ -502,15 +505,14 @@ export function Header() {
               <a href="/#testimoni" data-native class={styles.mobileNavLink} onClick={goToTestimoni}>
                 Testimoni
               </a>
-              <a
-                href={BLOG_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                href="/blog"
                 class={styles.mobileNavLink}
+                aria-current={isBlogActive ? "page" : undefined}
                 onClick={closeMobileNav}
               >
                 Blog
-              </a>
+              </Link>
               <Link href="/login" class={`${styles.mobileNavLink} ${styles.mobileLogin}`} onClick={closeMobileNav}>
                 Login
               </Link>

@@ -1,0 +1,364 @@
+/* ---------- Blog internal Reven: jurnal & artikel ---------- */
+
+/* Header halaman daftar & detail */
+.blogHead {
+  max-width: 880px;
+  /* Selaras dengan breadcrumb detail produk: jarak atas rapat, tanpa double offset. */
+  padding-block: var(--space-5) var(--space-3);
+}
+
+.blogBreadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin-bottom: var(--space-5);
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--color-warm-gray);
+}
+
+.blogBreadcrumb a {
+  transition: color var(--transition);
+}
+
+.blogBreadcrumb a:hover {
+  color: var(--color-charcoal);
+}
+
+.blogBreadcrumb [aria-current="page"] {
+  color: var(--color-charcoal);
+  overflow-wrap: anywhere;
+}
+
+.blogTitle {
+  margin-top: 0;
+  font-size: clamp(32px, 4.4vw, 52px);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+}
+
+/* Index /blog: hanya breadcrumb, langsung ke grid artikel. */
+.blogIndexHead {
+  max-width: none;
+  padding-block: var(--space-5) var(--space-4);
+}
+
+.blogIndexHead .blogBreadcrumb {
+  margin-bottom: 0;
+}
+
+.blogCardMedia:focus-visible,
+.blogCardTitle a:focus-visible,
+.blogCardLink:focus-visible,
+.postStep:focus-visible {
+  outline: 2px solid var(--color-taupe);
+  outline-offset: 3px;
+  border-radius: var(--radius-xs);
+}
+
+/* Grid kartu artikel */
+.blogGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: stretch;
+  gap: var(--space-6);
+  padding-bottom: var(--space-9);
+}
+
+@media (min-width: 640px) {
+  .blogGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1000px) {
+  .blogGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-7) var(--space-6);
+  }
+}
+
+.blogCard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+}
+
+.blogCardMedia {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-stone);
+}
+
+.blogCardMedia img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--transition-slow);
+}
+
+.blogCard:hover .blogCardMedia img {
+  transform: scale(1.03);
+}
+
+.blogCardBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+}
+
+.blogCardMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  color: var(--color-taupe);
+}
+
+.blogCardTitle {
+  font-size: clamp(20px, 2vw, 23px);
+  line-height: 1.25;
+}
+
+.blogCardTitle a {
+  transition: color var(--transition);
+}
+
+.blogCardTitle a:hover {
+  color: var(--color-taupe-dark);
+}
+
+.blogCardExcerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--color-warm-gray);
+  font-size: 13px;
+  line-height: 1.75;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.blogCardLink {
+  align-self: flex-start;
+  margin-top: auto;
+  padding-top: var(--space-3);
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--color-hairline);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--color-charcoal);
+  transition: color var(--transition), border-color var(--transition);
+}
+
+.blogCardLink:hover {
+  color: var(--color-taupe);
+  border-color: var(--color-taupe);
+}
+
+/* Empty / fallback aman */
+.blogEmpty {
+  display: grid;
+  place-items: center;
+  margin-bottom: var(--space-9);
+  padding: var(--space-8) var(--space-5);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-stone);
+}
+
+/* ---------- Halaman baca artikel ---------- */
+.postArticle {
+  max-width: 72ch;
+  margin-inline: auto;
+}
+
+.postHead {
+  padding-block: var(--space-5);
+}
+
+.postTitle {
+  margin-top: 0;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 4.2vw, 46px);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+}
+
+.postLead {
+  max-width: 68ch;
+  margin: var(--space-4) 0 0;
+  color: var(--color-warm-gray);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.postByline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--color-taupe);
+}
+
+/* Hairline pemisah meta header dan isi artikel. */
+.postDivider {
+  height: 1px;
+  margin: 0 0 var(--space-6);
+  border: 0;
+  background: var(--color-hairline);
+}
+
+.postCover {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 360px;
+  margin: 0 0 var(--space-7);
+  overflow: hidden;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-stone);
+}
+
+.postCover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+}
+
+.postBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 70ch;
+  color: var(--color-charcoal);
+  font-size: 15.5px;
+  line-height: 1.85;
+}
+
+.postBody p {
+  margin: 0;
+}
+
+/* Navigasi akhir artikel: baris hairline datar, label arah saja. */
+.postNav {
+  margin-top: var(--space-7);
+  padding-block: 0 var(--space-6);
+}
+
+.postPrevNext {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+.postStep {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+  padding-block: var(--space-4);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.6;
+  color: var(--color-taupe);
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  transition: color var(--transition), text-decoration-color var(--transition);
+}
+
+.postStep:hover {
+  color: var(--color-charcoal);
+  text-decoration-color: currentColor;
+}
+
+.postStepNext {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+@media (min-width: 640px) {
+  .postPrevNext {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-7);
+  }
+
+  .postStepNext {
+    grid-column: 2;
+  }
+}
+
+/* Artikel lainnya */
+.relatedSection {
+  max-width: 1080px;
+  margin-inline: auto;
+  padding-block: var(--space-7) 0;
+  border-top: 1px solid var(--color-hairline);
+}
+
+.relatedHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.relatedTitle {
+  font-size: clamp(22px, 2.6vw, 28px);
+}
+
+.relatedLink {
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--color-hairline);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--color-taupe);
+  transition: color var(--transition), border-color var(--transition);
+}
+
+.relatedLink:hover {
+  color: var(--color-charcoal);
+  border-color: var(--color-charcoal);
+}
+
+.relatedSection .blogGrid {
+  padding-bottom: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blogCardMedia img {
+    transition: none;
+  }
+
+  .blogCard:hover .blogCardMedia img {
+    transform: none;
+  }
+}

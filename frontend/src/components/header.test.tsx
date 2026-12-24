@@ -48,7 +48,7 @@ describe("Header", () => {
     expect(screen.getByRole("link", { name: "Semua Produk" })).toBeTruthy();
     expect(screen.getByRole("button", { name: /Kategori/ })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Testimoni" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Blog" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Blog" }).getAttribute("href")).toBe("/blog");
     expect(screen.getByRole("link", { name: "Keranjang, 0 item" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Login" })).toBeTruthy();
     await waitFor(() => expect(fetch).toHaveBeenCalled());

@@ -6,6 +6,7 @@ import { Catalog } from "@/routes/catalog";
 import { Product } from "@/routes/product";
 import { Cart } from "@/routes/cart";
 import { HowToOrder } from "@/routes/how-to-order";
+import { Blog, BlogPostDetail } from "@/routes/blog";
 import { NotFound } from "@/routes/not-found";
 
 /** Shell aplikasi: header, outlet route, footer. */
@@ -24,6 +25,8 @@ export function App() {
           <Route path="/produk/:slug" component={Product} />
           <Route path="/keranjang" component={Cart} />
           <Route path="/cara-order" component={HowToOrder} />
+          <Route path="/blog" component={Blog} />
+          <Route path="/blog/:slug" component={BlogPostDetail} />
           <Route default component={NotFound} />
         </Router>
       </main>

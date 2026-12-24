@@ -633,6 +633,187 @@
   }
 }
 
+/* ---------- Modal Bantuan Order ---------- */
+.helpOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: var(--gutter);
+  background: rgba(26, 22, 19, 0.38);
+  backdrop-filter: blur(4px);
+  overflow-y: auto;
+}
+
+.helpDialog {
+  width: min(100%, 520px);
+  max-height: calc(100vh - 2 * var(--gutter));
+  padding: var(--space-6);
+  overflow-y: auto;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-linen);
+  box-shadow: var(--shadow-lg);
+}
+
+.helpHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.helpEyebrow {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-taupe);
+}
+
+.helpTitle {
+  margin-top: var(--space-1);
+  font-size: clamp(24px, 3vw, 30px);
+  line-height: 1.15;
+}
+
+.helpClose {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin: -6px -6px 0 0;
+  flex-shrink: 0;
+  border-radius: var(--radius-xs);
+  color: var(--color-warm-gray);
+  transition: background var(--transition), color var(--transition);
+}
+
+.helpClose:hover {
+  background: var(--color-stone);
+  color: var(--color-charcoal);
+}
+
+.helpLead {
+  margin-top: var(--space-4);
+  color: var(--color-warm-gray);
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+
+.helpSteps {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-hairline);
+}
+
+.helpStep {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.helpStepNum {
+  flex-shrink: 0;
+  padding-top: 2px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--color-taupe);
+  font-variant-numeric: tabular-nums;
+}
+
+.helpStepTitle {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--color-charcoal);
+}
+
+.helpStepText {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--color-warm-gray);
+}
+
+.helpContact {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--color-stone);
+}
+
+.helpContactTitle {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-taupe);
+}
+
+.helpContactText {
+  margin-top: var(--space-1);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--color-warm-gray);
+}
+
+.helpContactList {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.helpContactList a {
+  border-bottom: 1px solid var(--color-hairline);
+  color: var(--color-charcoal);
+  transition: color var(--transition), border-color var(--transition);
+}
+
+.helpContactList a:hover {
+  color: var(--color-taupe);
+  border-color: var(--color-taupe);
+}
+
+.helpActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+@media (max-width: 599px) {
+  .helpDialog {
+    padding: var(--space-5);
+  }
+}
+
+@media (max-width: 479px) {
+  .helpContact {
+    flex-direction: column;
+  }
+
+  .helpActions {
+    flex-direction: column-reverse;
+  }
+
+  .helpActions > * {
+    width: 100%;
+  }
+}
+
 @media (min-width: 600px) {
   .loginLink {
     display: inline-flex;

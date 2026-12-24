@@ -422,7 +422,7 @@ export function Home() {
                 Lihat Koleksi
               </Link>
               <Link href="/cara-order" class={styles.heroTextLink}>
-                Cara Order &amp; Konsultasi
+                Panduan Belanja
                 <span class={styles.heroArrow} aria-hidden="true">
                   →
                 </span>

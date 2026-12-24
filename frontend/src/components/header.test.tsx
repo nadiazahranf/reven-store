@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/preact";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/preact";
 import Router, { Route } from "preact-router";
 import { Header } from "@/components/header";
 import { clearCart } from "@/state/cart";
@@ -50,8 +50,46 @@ describe("Header", () => {
     expect(screen.getByRole("link", { name: "Testimoni" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Blog" }).getAttribute("href")).toBe("/blog");
     expect(screen.getByRole("link", { name: "Keranjang, 0 item" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Login" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Bantuan Order" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Login" })).toBeNull();
     await waitFor(() => expect(fetch).toHaveBeenCalled());
+  });
+
+  it("membuka modal Bantuan Order berisi alur belanja tanpa akun dan kontak admin", async () => {
+    render(<Header />);
+    const trigger = screen.getByRole("button", { name: "Bantuan Order" });
+    fireEvent.click(trigger);
+
+    const dialog = screen.getByRole("dialog", { name: "Belanja tanpa perlu akun" });
+    expect(within(dialog).getByText(/Tidak ada login atau pembayaran/)).toBeTruthy();
+    expect(within(dialog).getByText("Katalog")).toBeTruthy();
+    expect(within(dialog).getByText("Keranjang")).toBeTruthy();
+    expect(within(dialog).getByText("WhatsApp")).toBeTruthy();
+    expect(
+      within(dialog).getByRole("link", { name: "WhatsApp +6285852289466" }).getAttribute("href"),
+    ).toBe("https://wa.me/6285852289466");
+    expect(
+      within(dialog).getByRole("link", { name: "csreven106@gmail.com" }).getAttribute("href"),
+    ).toBe("mailto:csreven106@gmail.com");
+    expect(
+      within(dialog).getByRole("link", { name: "Panduan lengkap" }).getAttribute("href"),
+    ).toBe("/cara-order");
+    expect(
+      within(dialog).getByRole("link", { name: "Mulai belanja" }).getAttribute("href"),
+    ).toBe("/produk");
+
+    const closeButton = within(dialog).getByRole("button", { name: "Tutup Bantuan Order" });
+    await waitFor(() => expect(document.activeElement).toBe(closeButton));
+    expect(document.body.style.overflow).toBe("hidden");
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(document.activeElement).toBe(trigger);
+    expect(document.body.style.overflow).toBe("");
+
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByRole("button", { name: "Tutup Bantuan Order" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
   it("membuka mega menu dua kolom berisi 10 kategori dari API", async () => {

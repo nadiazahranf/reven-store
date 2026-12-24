@@ -3,6 +3,7 @@ import { route, useRouter } from "preact-router";
 import { Link } from "@/components/link";
 import { fetchCategories, type Category } from "@/lib/api";
 import { useAsync } from "@/lib/use-async";
+import { STORE_EMAIL, WA_NUMBER } from "@/lib/whatsapp";
 import { cartCount } from "@/state/cart";
 import styles from "@/styles/components.module.css";
 
@@ -33,6 +34,7 @@ export function Header() {
   const [mobileCategoryOpen, setMobileCategoryOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const [term, setTerm] = useState("");
   const [scrolled, setScrolled] = useState(
     () => typeof window !== "undefined" && window.scrollY > HEADER_SCROLL_THRESHOLD,
@@ -43,6 +45,8 @@ export function Header() {
   const categoryButtonRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const helpCloseRef = useRef<HTMLButtonElement>(null);
+  const helpTriggerRef = useRef<HTMLButtonElement | null>(null);
   const hoverTimer = useRef<number | undefined>(undefined);
   const hoverOpenedAt = useRef(0);
 
@@ -83,8 +87,24 @@ export function Header() {
     closeMobileNav();
   }
 
+  function openHelp(event: MouseEvent) {
+    helpTriggerRef.current = event.currentTarget as HTMLButtonElement;
+    closeAllMenus();
+    setHelpOpen(true);
+  }
+
+  function closeHelp() {
+    setHelpOpen(false);
+    helpTriggerRef.current?.focus();
+  }
+
+  function handleHelpBackdrop(event: MouseEvent) {
+    if (event.target === event.currentTarget) closeHelp();
+  }
+
   useEffect(() => {
     closeAllMenus();
+    setHelpOpen(false);
     // Tutup semua panel saat URL berubah.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url]);
@@ -103,6 +123,19 @@ export function Header() {
   useEffect(() => {
     if (searchOpen) inputRef.current?.focus();
   }, [searchOpen]);
+
+  useEffect(() => {
+    if (helpOpen) helpCloseRef.current?.focus();
+  }, [helpOpen]);
+
+  useEffect(() => {
+    if (!helpOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [helpOpen]);
 
   useEffect(() => () => clearHoverTimer(), []);
 
@@ -128,10 +161,14 @@ export function Header() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [megaOpen, searchOpen, menuOpen]);
 
-  // Escape menutup mega menu, search, dan menu seluler.
+  // Escape menutup modal bantuan, mega menu, search, dan menu seluler.
   useEffect(() => {
     function handleEscape(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
+      if (helpOpen) {
+        closeHelp();
+        return;
+      }
       if (megaOpen) {
         closeMega();
         categoryButtonRef.current?.focus();
@@ -143,7 +180,7 @@ export function Header() {
     document.addEventListener("keydown", handleEscape);
     return () => document.removeEventListener("keydown", handleEscape);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [megaOpen, searchOpen, menuOpen]);
+  }, [helpOpen, megaOpen, searchOpen, menuOpen]);
 
   function openMegaByHover() {
     if (searchOpen) return;
@@ -455,9 +492,16 @@ export function Header() {
                 </span>
               </Link>
 
-              <Link href="/login" class={styles.loginLink}>
-                Login
-              </Link>
+              <button
+                type="button"
+                class={styles.loginLink}
+                aria-haspopup="dialog"
+                aria-expanded={helpOpen}
+                aria-controls="help-order-dialog"
+                onClick={openHelp}
+              >
+                Bantuan Order
+              </button>
             </div>
 
             <button
@@ -513,13 +557,120 @@ export function Header() {
               >
                 Blog
               </Link>
-              <Link href="/login" class={`${styles.mobileNavLink} ${styles.mobileLogin}`} onClick={closeMobileNav}>
-                Login
-              </Link>
+              <button
+                type="button"
+                class={`${styles.mobileNavLink} ${styles.mobileLogin}`}
+                aria-haspopup="dialog"
+                aria-expanded={helpOpen}
+                aria-controls="help-order-dialog"
+                onClick={openHelp}
+              >
+                Bantuan Order
+              </button>
             </nav>
           </div>
         )}
       </header>
+
+      {helpOpen && (
+        <div class={styles.helpOverlay} onClick={handleHelpBackdrop}>
+          <div
+            id="help-order-dialog"
+            class={styles.helpDialog}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="help-order-title"
+            tabIndex={-1}
+          >
+            <header class={styles.helpHead}>
+              <div>
+                <p class={styles.helpEyebrow}>Bantuan Order</p>
+                <h2 id="help-order-title" class={styles.helpTitle}>
+                  Belanja tanpa perlu akun
+                </h2>
+              </div>
+              <button
+                ref={helpCloseRef}
+                type="button"
+                class={styles.helpClose}
+                aria-label="Tutup Bantuan Order"
+                onClick={closeHelp}
+              >
+                <CloseIcon size={18} />
+              </button>
+            </header>
+
+            <p class={styles.helpLead}>
+              Semua pesanan diproses langsung oleh admin melalui WhatsApp. Tidak ada login atau
+              pembayaran di situs ini.
+            </p>
+
+            <ol class={styles.helpSteps}>
+              <li class={styles.helpStep}>
+                <span class={styles.helpStepNum} aria-hidden="true">
+                  01
+                </span>
+                <div>
+                  <p class={styles.helpStepTitle}>Katalog</p>
+                  <p class={styles.helpStepText}>Pilih produk lalu tambahkan ke keranjang.</p>
+                </div>
+              </li>
+              <li class={styles.helpStep}>
+                <span class={styles.helpStepNum} aria-hidden="true">
+                  02
+                </span>
+                <div>
+                  <p class={styles.helpStepTitle}>Keranjang</p>
+                  <p class={styles.helpStepText}>
+                    Periksa jumlah pesanan, lalu klik “Lanjut pesan via WhatsApp”.
+                  </p>
+                </div>
+              </li>
+              <li class={styles.helpStep}>
+                <span class={styles.helpStepNum} aria-hidden="true">
+                  03
+                </span>
+                <div>
+                  <p class={styles.helpStepTitle}>WhatsApp</p>
+                  <p class={styles.helpStepText}>
+                    Admin mengonfirmasi stok, ongkir, dan rincian pembayaran.
+                  </p>
+                </div>
+              </li>
+            </ol>
+
+            <div class={styles.helpContact}>
+              <div>
+                <p class={styles.helpContactTitle}>Kontak admin</p>
+                <p class={styles.helpContactText}>Senin–Sabtu, 09.00–17.00 WIB</p>
+              </div>
+              <ul class={styles.helpContactList}>
+                <li>
+                  <a
+                    href={`https://wa.me/${WA_NUMBER}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    WhatsApp +{WA_NUMBER}
+                  </a>
+                </li>
+                <li>
+                  <a href={`mailto:${STORE_EMAIL}`}>{STORE_EMAIL}</a>
+                </li>
+              </ul>
+            </div>
+
+            <div class={styles.helpActions}>
+              <Link href="/cara-order" class="btn btnOutline" onClick={closeHelp}>
+                Panduan lengkap
+              </Link>
+              <Link href="/produk" class="btn btnPrimary" onClick={closeHelp}>
+                Mulai belanja
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
 
       {megaOpen && <div class={styles.megaBackdrop} aria-hidden="true" />}
     </>

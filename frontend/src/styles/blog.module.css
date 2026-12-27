@@ -302,6 +302,24 @@
   text-align: right;
 }
 
+@media (max-width: 480px) {
+  .postPrevNext {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .postStep {
+    padding-block: 0;
+  }
+
+  .postStepNext {
+    margin-left: auto;
+  }
+}
+
 @media (min-width: 640px) {
   .postPrevNext {
     grid-template-columns: repeat(2, minmax(0, 1fr));

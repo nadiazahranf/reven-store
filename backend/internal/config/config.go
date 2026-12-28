@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -13,33 +14,42 @@ import (
 
 // Config adalah konfigurasi proses yang sudah divalidasi.
 type Config struct {
-	Env             string
-	HTTPAddr        string
-	ReadTimeout     time.Duration
-	WriteTimeout    time.Duration
-	ShutdownTimeout time.Duration
-	CORSOrigins     []string
-	StorageDriver   string
-	CatalogPath     string
-	DatabaseURL     string
-	LogLevel        string
-	RateLimitRPS    int
+	Env               string
+	HTTPAddr          string
+	ReadTimeout       time.Duration
+	WriteTimeout      time.Duration
+	ShutdownTimeout   time.Duration
+	CORSOrigins       []string
+	StorageDriver     string
+	CatalogPath       string
+	JSONStorePath     string
+	DatabaseURL       string
+	LogLevel          string
+	RateLimitRPS      int
+	AdminEmail        string
+	AdminPasswordHash string
+	AdminSessionTTL   time.Duration
 }
 
 // Load membaca environment dan mengembalikan Config yang sudah divalidasi.
 func Load() (Config, error) {
+	catalogPath := env("CATALOG_PATH", defaultCatalogPath())
 	cfg := Config{
-		Env:             env("APP_ENV", "development"),
-		HTTPAddr:        env("HTTP_ADDR", ":8080"),
-		ReadTimeout:     duration("HTTP_READ_TIMEOUT", 10*time.Second),
-		WriteTimeout:    duration("HTTP_WRITE_TIMEOUT", 20*time.Second),
-		ShutdownTimeout: duration("HTTP_SHUTDOWN_TIMEOUT", 15*time.Second),
-		CORSOrigins:     split(env("CORS_ALLOWED_ORIGINS", "http://localhost:5173")),
-		StorageDriver:   env("STORAGE_DRIVER", "json"),
-		CatalogPath:     env("CATALOG_PATH", defaultCatalogPath()),
-		DatabaseURL:     os.Getenv("DATABASE_URL"),
-		LogLevel:        env("LOG_LEVEL", "info"),
-		RateLimitRPS:    integer("RATE_LIMIT_RPS", 20),
+		Env:               env("APP_ENV", "development"),
+		HTTPAddr:          env("HTTP_ADDR", ":8080"),
+		ReadTimeout:       duration("HTTP_READ_TIMEOUT", 10*time.Second),
+		WriteTimeout:      duration("HTTP_WRITE_TIMEOUT", 20*time.Second),
+		ShutdownTimeout:   duration("HTTP_SHUTDOWN_TIMEOUT", 15*time.Second),
+		CORSOrigins:       split(env("CORS_ALLOWED_ORIGINS", "http://localhost:5173")),
+		StorageDriver:     env("STORAGE_DRIVER", "json"),
+		CatalogPath:       catalogPath,
+		JSONStorePath:     env("JSON_STORE_PATH", defaultJSONStorePath(catalogPath)),
+		DatabaseURL:       os.Getenv("DATABASE_URL"),
+		LogLevel:          env("LOG_LEVEL", "info"),
+		RateLimitRPS:      integer("RATE_LIMIT_RPS", 20),
+		AdminEmail:        env("ADMIN_EMAIL", ""),
+		AdminPasswordHash: env("ADMIN_PASSWORD_HASH", ""),
+		AdminSessionTTL:   duration("ADMIN_SESSION_TTL", 12*time.Hour),
 	}
 
 	switch cfg.StorageDriver {
@@ -54,12 +64,24 @@ func Load() (Config, error) {
 		if _, err := os.Stat(cfg.CatalogPath); err != nil {
 			return Config{}, fmt.Errorf("CATALOG_PATH %q tidak bisa dibaca: %w", cfg.CatalogPath, err)
 		}
+		if err := validateJSONStorePath(cfg.CatalogPath, cfg.JSONStorePath); err != nil {
+			return Config{}, err
+		}
 	}
 	if cfg.RateLimitRPS < 0 {
 		return Config{}, fmt.Errorf("RATE_LIMIT_RPS tidak boleh negatif")
 	}
+	if (cfg.AdminEmail == "") != (cfg.AdminPasswordHash == "") {
+		return Config{}, fmt.Errorf("ADMIN_EMAIL dan ADMIN_PASSWORD_HASH harus diisi bersamaan")
+	}
+	if cfg.AdminEmail == "" && cfg.IsProduction() {
+		return Config{}, fmt.Errorf("ADMIN_EMAIL dan ADMIN_PASSWORD_HASH wajib diisi di production")
+	}
 	return cfg, nil
 }
+
+// AdminEnabled melaporkan apakah kredensial admin dikonfigurasi.
+func (c Config) AdminEnabled() bool { return c.AdminEmail != "" && c.AdminPasswordHash != "" }
 
 // SlogLevel menerjemahkan LOG_LEVEL menjadi slog.Level.
 func (c Config) SlogLevel() slog.Level {
@@ -84,6 +106,35 @@ func defaultCatalogPath() string {
 		return "data/catalog.json"
 	}
 	return "../data/catalog.json"
+}
+
+func defaultJSONStorePath(catalogPath string) string {
+	return filepath.Join(filepath.Dir(catalogPath), "catalog.local.json")
+}
+
+func validateJSONStorePath(catalogPath, storePath string) error {
+	if strings.TrimSpace(storePath) == "" {
+		return fmt.Errorf("JSON_STORE_PATH tidak boleh kosong")
+	}
+	absCatalog, err := filepath.Abs(catalogPath)
+	if err != nil {
+		return fmt.Errorf("resolve CATALOG_PATH: %w", err)
+	}
+	absStore, err := filepath.Abs(storePath)
+	if err != nil {
+		return fmt.Errorf("resolve JSON_STORE_PATH: %w", err)
+	}
+	if absCatalog == absStore {
+		return fmt.Errorf("JSON_STORE_PATH tidak boleh sama dengan CATALOG_PATH")
+	}
+	dir := filepath.Dir(storePath)
+	if info, statErr := os.Stat(dir); statErr != nil || !info.IsDir() {
+		if statErr != nil {
+			return fmt.Errorf("folder JSON_STORE_PATH %q tidak bisa dibaca: %w", dir, statErr)
+		}
+		return fmt.Errorf("folder JSON_STORE_PATH %q bukan direktori", dir)
+	}
+	return nil
 }
 
 func env(key, fallback string) string {

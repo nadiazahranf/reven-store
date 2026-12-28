@@ -14,6 +14,28 @@ var (
 	ErrUnknownCategory = errors.New("kategori tidak dikenal")
 )
 
+// ValidSlug memeriksa format slug: huruf kecil, angka, dan tanda hubung tunggal.
+func ValidSlug(slug string) bool {
+	if slug == "" || len(slug) > 120 {
+		return false
+	}
+	prevDash := true
+	for _, r := range slug {
+		switch {
+		case r >= 'a' && r <= 'z', r >= '0' && r <= '9':
+			prevDash = false
+		case r == '-':
+			if prevDash {
+				return false
+			}
+			prevDash = true
+		default:
+			return false
+		}
+	}
+	return !prevDash
+}
+
 // StockStatus adalah status ketersediaan yang ditampilkan ke publik.
 // Nilainya diputuskan manual (admin/POS), bukan hasil scraping.
 type StockStatus string
@@ -43,23 +65,28 @@ type CategoryRef struct {
 // Product adalah aggregate utama katalog.
 //
 // Invariant:
-//   - Slug tidak kosong dan sudah dinormalisasi.
+//   - Slug tidak kosong, valid, dan sudah dinormalisasi.
+//   - Name dan kategori utama terisi.
 //   - Price >= 0; CompareAtPrice == 0 atau > Price.
-//   - StockStatus selalu salah satu nilai yang valid.
+//   - StockStatus dan Status selalu salah satu nilai yang valid.
 type Product struct {
+	ID             int64
 	Slug           string
 	SKU            string
 	Name           string
 	Description    string
+	Specifications string
 	Category       CategoryRef
 	Categories     []CategoryRef
 	Price          int64
 	CompareAtPrice int64
 	Currency       string
 	StockStatus    StockStatus
+	Status         Status
 	IsFeatured     bool
 	ImageURL       string
 	SourceURL      string
+	CreatedAt      time.Time
 	UpdatedAt      time.Time
 }
 
@@ -76,8 +103,14 @@ func (p Product) OnSale() bool {
 
 // Validate memeriksa invariant produk. Dipakai saat seeding/migrasi data.
 func (p Product) Validate() error {
-	if p.Slug == "" {
-		return errors.Join(ErrInvalidInput, errors.New("slug wajib diisi"))
+	if !ValidSlug(p.Slug) {
+		return errors.Join(ErrInvalidInput, errors.New("slug tidak valid"))
+	}
+	if p.Name == "" {
+		return errors.Join(ErrInvalidInput, errors.New("nama wajib diisi"))
+	}
+	if p.Category.Slug == "" {
+		return errors.Join(ErrInvalidInput, errors.New("kategori wajib diisi"))
 	}
 	if p.Price < 0 {
 		return errors.Join(ErrInvalidInput, errors.New("harga tidak boleh negatif"))
@@ -87,6 +120,9 @@ func (p Product) Validate() error {
 	}
 	if !p.StockStatus.Valid() {
 		return errors.Join(ErrInvalidInput, errors.New("status stok tidak dikenal"))
+	}
+	if !p.Status.Valid() {
+		return errors.Join(ErrInvalidInput, errors.New("status produk tidak dikenal"))
 	}
 	return nil
 }

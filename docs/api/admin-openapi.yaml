@@ -1,0 +1,200 @@
+openapi: 3.0.3
+info:
+  title: Reven Store Admin API
+  version: "1.0.0"
+  description: |
+    API admin produk Reven. Kontrak lengkap: docs/03-api-contract.md §9.
+    Autentikasi memakai cookie sesi HttpOnly; kredensial dari environment.
+servers:
+  - url: http://localhost:8080/api/admin
+    description: Development
+  - url: https://api.reven.id/api/admin
+    description: Production
+tags:
+  - name: auth
+  - name: admin-products
+paths:
+  /login:
+    post:
+      tags: [auth]
+      summary: Login admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, format: password }
+      responses:
+        "200":
+          description: Login sukses; Set-Cookie reven_admin_session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MeEnvelope"
+        "401": { description: Kredensial salah }
+        "429": { description: Terlalu banyak percobaan gagal (5 per 15 menit per IP+email) }
+        "503": { description: Admin belum dikonfigurasi }
+  /logout:
+    post:
+      tags: [auth]
+      summary: Logout admin
+      responses:
+        "204": { description: Sesi dan cookie dihapus }
+  /me:
+    get:
+      tags: [auth]
+      summary: Identitas admin aktif
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MeEnvelope"
+        "401": { description: Belum login / sesi kedaluwarsa }
+  /products:
+    get:
+      tags: [admin-products]
+      summary: Daftar produk semua status
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [draft, published, archived] } }
+        - { name: category, in: query, description: Slug kategori, schema: { type: string } }
+        - { name: q, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: page_size, in: query, schema: { type: integer, minimum: 1, maximum: 60, default: 20 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/AdminProduct" }
+                  meta:
+                    type: object
+                    properties:
+                      page: { type: integer }
+                      page_size: { type: integer }
+                      total: { type: integer }
+                      total_pages: { type: integer }
+                      status: { type: string }
+                      category: { type: string }
+                      q: { type: string }
+        "401": { description: Belum login }
+    post:
+      tags: [admin-products]
+      summary: Buat produk (default draft)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductInput" }
+      responses:
+        "201":
+          description: Dibuat
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProductEnvelope" }
+        "400": { description: Validasi gagal (details.fields) }
+        "409": { description: Slug atau SKU sudah dipakai }
+  /products/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      tags: [admin-products]
+      summary: Detail produk berdasarkan ID
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProductEnvelope" }
+        "404": { description: Tidak ditemukan }
+    put:
+      tags: [admin-products]
+      summary: Update penuh produk
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductInput" }
+      responses:
+        "200":
+          description: Diperbarui
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProductEnvelope" }
+        "400": { description: Validasi gagal }
+        "404": { description: Tidak ditemukan }
+        "409": { description: Slug atau SKU sudah dipakai }
+    delete:
+      tags: [admin-products]
+      summary: Soft delete produk (status menjadi archived)
+      responses:
+        "204": { description: Diarsipkan (idempoten) }
+        "404": { description: Tidak ditemukan }
+components:
+  schemas:
+    ProductInput:
+      type: object
+      additionalProperties: false
+      required: [slug, name, category_slug, price, stock_status]
+      properties:
+        slug: { type: string, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" }
+        sku: { type: string }
+        name: { type: string }
+        description: { type: string }
+        specifications: { type: string, maxLength: 5000 }
+        category_slug: { type: string }
+        price: { type: integer, minimum: 0 }
+        compare_at_price: { type: integer, minimum: 0 }
+        currency: { type: string, enum: [IDR], default: IDR }
+        stock_status: { type: string, enum: [in_stock, out_of_stock, preorder] }
+        status: { type: string, enum: [draft, published, archived], default: draft }
+        is_featured: { type: boolean }
+        image_url: { type: string }
+        source_url: { type: string }
+    AdminProduct:
+      allOf:
+        - $ref: "#/components/schemas/ProductInput"
+        - type: object
+          properties:
+            id: { type: integer }
+            category:
+              type: object
+              properties:
+                slug: { type: string }
+                name: { type: string }
+            price_display: { type: string }
+            compare_at_price_display: { type: string }
+            discount_percent: { type: integer }
+            created_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
+    MeEnvelope:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            email: { type: string }
+    ProductEnvelope:
+      type: object
+      properties:
+        data: { $ref: "#/components/schemas/AdminProduct" }
+    ErrorEnvelope:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details: { type: object, additionalProperties: true }
+        request_id: { type: string }

@@ -11,9 +11,12 @@ import (
 
 	"github.com/reven-store/backend/internal/adapter/httpapi"
 	"github.com/reven-store/backend/internal/adapter/storage/jsonrepo"
+	"github.com/reven-store/backend/internal/adapter/storage/memory"
 	"github.com/reven-store/backend/internal/config"
 	"github.com/reven-store/backend/internal/platform/httpserver"
 	"github.com/reven-store/backend/internal/platform/logging"
+	adminuc "github.com/reven-store/backend/internal/usecase/admin"
+	"github.com/reven-store/backend/internal/usecase/auth"
 	"github.com/reven-store/backend/internal/usecase/catalog"
 )
 
@@ -21,8 +24,10 @@ import (
 var version = "dev"
 
 // closeableRepo adalah repository yang perlu ditutup saat proses berhenti.
+// Satu adapter storage mengimplementasikan port publik dan port admin.
 type closeableRepo interface {
 	catalog.ProductRepository
+	adminuc.ProductRepository
 	Close() error
 }
 
@@ -48,6 +53,25 @@ func run() error {
 	defer closeRepo()
 
 	svc := catalog.NewService(repo)
+
+	var adminOpts *httpapi.AdminOptions
+	if cfg.AdminEnabled() {
+		authSvc, err := auth.NewService(cfg.AdminEmail, cfg.AdminPasswordHash, memory.NewSessionRepository(), cfg.AdminSessionTTL)
+		if err != nil {
+			return fmt.Errorf("auth admin: %w", err)
+		}
+		adminOpts = &httpapi.AdminOptions{
+			Auth:          authSvc,
+			Products:      adminuc.NewProductService(repo),
+			Origins:       cfg.CORSOrigins,
+			SessionTTL:    cfg.AdminSessionTTL,
+			SecureCookies: cfg.IsProduction(),
+		}
+		log.Info("fitur admin aktif")
+	} else {
+		log.Warn("fitur admin nonaktif: ADMIN_EMAIL dan ADMIN_PASSWORD_HASH belum diisi")
+	}
+
 	handler := httpapi.New(svc, httpapi.Options{
 		Logger:         log,
 		Version:        version,
@@ -59,6 +83,7 @@ func run() error {
 			_, err := svc.Categories(ctx)
 			return err
 		},
+		Admin: adminOpts,
 	})
 
 	server := httpserver.New(handler, httpserver.Options{
@@ -77,14 +102,15 @@ func run() error {
 // buildRepository memilih adapter storage sesuai konfigurasi.
 // Adapter postgres hanya ikut dikompilasi dengan build tag `postgres`
 // (lihat cmd/api/postgres_enabled.go dan docs/07-runbook.md).
-func buildRepository(cfg config.Config, log *slog.Logger) (catalog.ProductRepository, func(), error) {
+func buildRepository(cfg config.Config, log *slog.Logger) (closeableRepo, func(), error) {
 	switch cfg.StorageDriver {
 	case "json":
-		repo, err := jsonrepo.New(cfg.CatalogPath)
+		repo, err := jsonrepo.Open(cfg.CatalogPath, cfg.JSONStorePath)
 		if err != nil {
 			return nil, func() {}, fmt.Errorf("storage json: %w", err)
 		}
-		log.Info("storage siap", "driver", "json", "path", cfg.CatalogPath, "products", repo.Len())
+		log.Info("storage siap", "driver", "json", "seed", cfg.CatalogPath,
+			"store", cfg.JSONStorePath, "products", repo.Len())
 		return repo, func() {}, nil
 	case "postgres":
 		repo, err := newPostgresRepository(cfg.DatabaseURL)

@@ -20,7 +20,7 @@ import (
 	"github.com/reven-store/backend/internal/domain/product"
 )
 
-// Repository mengimplementasikan port catalog.ProductRepository di atas PostgreSQL.
+// Repository mengimplementasikan port catalog dan admin di atas PostgreSQL.
 //
 // Catatan: hanya kategori utama yang dimuat per produk (field `categories` pada
 // response REST berisi satu item). Bila multi-kategori dibutuhkan, tambahkan
@@ -30,10 +30,10 @@ type Repository struct {
 }
 
 const productColumns = `
-	p.slug, coalesce(p.sku, ''), p.name, coalesce(p.description, ''),
-	p.price, p.compare_at_price, p.currency, p.stock_status,
-	coalesce(p.image_url, ''), coalesce(p.source_url, ''),
-	p.updated_at, c.slug, coalesce(c.name, '')`
+	p.id, p.slug, coalesce(p.sku, ''), p.name, coalesce(p.description, ''),
+	coalesce(p.specifications, ''), p.price, p.compare_at_price, p.currency, p.stock_status,
+	p.status, p.is_featured, coalesce(p.image_url, ''), coalesce(p.source_url, ''),
+	p.created_at, p.updated_at, c.slug, coalesce(c.name, '')`
 
 const productFrom = `
 	from products p
@@ -66,9 +66,9 @@ func Open(dsn string) (*Repository, error) {
 // Close menutup pool koneksi.
 func (r *Repository) Close() error { return r.db.Close() }
 
-// List menerapkan filter, urutan, dan pagination pada tabel products.
+// List menerapkan filter, urutan, dan pagination pada produk published.
 func (r *Repository) List(ctx context.Context, f product.Filter) ([]product.Product, int, error) {
-	where := " where p.status = 'active'"
+	where := " where p.status = 'published'"
 	args := make([]any, 0, 4)
 
 	if f.Category != "" {
@@ -103,9 +103,9 @@ func (r *Repository) List(ctx context.Context, f product.Filter) ([]product.Prod
 	return items, total, nil
 }
 
-// GetBySlug mengambil satu produk aktif berdasarkan slug.
+// GetBySlug mengambil satu produk published berdasarkan slug.
 func (r *Repository) GetBySlug(ctx context.Context, slug string) (product.Product, error) {
-	query := "select " + productColumns + productFrom + " where p.status = 'active' and p.slug = $1"
+	query := "select " + productColumns + productFrom + " where p.status = 'published' and p.slug = $1"
 	rows, err := r.db.QueryContext(ctx, query, slug)
 	if err != nil {
 		return product.Product{}, fmt.Errorf("ambil produk: %w", err)
@@ -122,13 +122,13 @@ func (r *Repository) GetBySlug(ctx context.Context, slug string) (product.Produc
 	return items[0], nil
 }
 
-// Related mengambil produk lain pada kategori utama yang sama.
+// Related mengambil produk published lain pada kategori utama yang sama.
 func (r *Repository) Related(ctx context.Context, p product.Product, limit int) ([]product.Product, error) {
 	if limit <= 0 {
 		return []product.Product{}, nil
 	}
 	query := "select " + productColumns + productFrom +
-		" where p.status = 'active' and p.slug <> $1 and c.slug = $2 order by p.updated_at desc limit $3"
+		" where p.status = 'published' and p.slug <> $1 and c.slug = $2 order by p.updated_at desc limit $3"
 	rows, err := r.db.QueryContext(ctx, query, p.Slug, p.Category.Slug, limit)
 	if err != nil {
 		return nil, fmt.Errorf("produk terkait: %w", err)
@@ -137,13 +137,13 @@ func (r *Repository) Related(ctx context.Context, p product.Product, limit int) 
 	return scanProducts(rows)
 }
 
-// Categories mengembalikan kategori beserta jumlah produk aktif.
+// Categories mengembalikan kategori beserta jumlah produk published.
 func (r *Repository) Categories(ctx context.Context) ([]product.Category, error) {
 	const query = `
 		select c.slug, c.name, coalesce(c.description, ''), count(p.id)::int
 		from categories c
 		left join product_categories pc on pc.category_id = c.id
-		left join products p on p.id = pc.product_id and p.status = 'active'
+		left join products p on p.id = pc.product_id and p.status = 'published'
 		group by c.id, c.slug, c.name, c.description, c.sort_order
 		order by c.sort_order, c.name`
 
@@ -164,9 +164,9 @@ func (r *Repository) Categories(ctx context.Context) ([]product.Category, error)
 	return out, rows.Err()
 }
 
-// All mengembalikan seluruh produk aktif (dipakai statistik).
+// All mengembalikan seluruh produk published (dipakai statistik/MCP).
 func (r *Repository) All(ctx context.Context) ([]product.Product, error) {
-	query := "select " + productColumns + productFrom + " where p.status = 'active' order by p.updated_at desc"
+	query := "select " + productColumns + productFrom + " where p.status = 'published' order by p.updated_at desc"
 	rows, err := r.db.QueryContext(ctx, query)
 	if err != nil {
 		return nil, fmt.Errorf("semua produk: %w", err)
@@ -178,24 +178,36 @@ func (r *Repository) All(ctx context.Context) ([]product.Product, error) {
 func scanProducts(rows *sql.Rows) ([]product.Product, error) {
 	out := []product.Product{}
 	for rows.Next() {
-		p := product.Product{}
-		var category product.CategoryRef
-		if err := rows.Scan(
-			&p.Slug, &p.SKU, &p.Name, &p.Description,
-			&p.Price, &p.CompareAtPrice, &p.Currency, &p.StockStatus,
-			&p.ImageURL, &p.SourceURL, &p.UpdatedAt,
-			&category.Slug, &category.Name,
-		); err != nil {
-			return nil, fmt.Errorf("scan produk: %w", err)
-		}
-		p.Category = category
-		p.Categories = []product.CategoryRef{category}
-		if !p.StockStatus.Valid() {
-			p.StockStatus = product.StockInStock
+		p, err := scanProduct(rows)
+		if err != nil {
+			return nil, err
 		}
 		out = append(out, p)
 	}
 	return out, rows.Err()
+}
+
+type rowScanner interface {
+	Scan(dest ...any) error
+}
+
+func scanProduct(row rowScanner) (product.Product, error) {
+	p := product.Product{}
+	var category product.CategoryRef
+	if err := row.Scan(
+		&p.ID, &p.Slug, &p.SKU, &p.Name, &p.Description, &p.Specifications,
+		&p.Price, &p.CompareAtPrice, &p.Currency, &p.StockStatus,
+		&p.Status, &p.IsFeatured, &p.ImageURL, &p.SourceURL,
+		&p.CreatedAt, &p.UpdatedAt, &category.Slug, &category.Name,
+	); err != nil {
+		return product.Product{}, fmt.Errorf("scan produk: %w", err)
+	}
+	p.Category = category
+	p.Categories = []product.CategoryRef{category}
+	if !p.StockStatus.Valid() {
+		p.StockStatus = product.StockInStock
+	}
+	return p, nil
 }
 
 func orderBy(s product.Sort) string {

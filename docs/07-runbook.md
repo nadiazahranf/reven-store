@@ -62,13 +62,30 @@ Contoh lengkap ada di `backend/.env.example`.
 | `HTTP_SHUTDOWN_TIMEOUT` | `15s` | graceful shutdown |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:5173` | daftar origin dipisah koma |
 | `STORAGE_DRIVER` | `json` | `json` atau `postgres` |
-| `CATALOG_PATH` | `../data/catalog.json` | dicari otomatis dari root/backend |
+| `CATALOG_PATH` | `../data/catalog.json` | dicari otomatis dari root/backend; sumber seed |
+| `JSON_STORE_PATH` | `catalog.local.json` di folder `CATALOG_PATH` | store JSON writable untuk admin (gitignored) |
 | `DATABASE_URL` | — | wajib bila driver `postgres` |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn`, `error` |
 | `RATE_LIMIT_RPS` | `20` | token bucket per IP; `0` = nonaktif |
+| `ADMIN_EMAIL` | — | email admin tunggal; kosong = fitur admin nonaktif di dev |
+| `ADMIN_PASSWORD_HASH` | — | hash bcrypt password admin; wajib berpasangan dengan `ADMIN_EMAIL` |
+| `ADMIN_SESSION_TTL` | `12h` | masa berlaku sesi login admin |
+| `UPLOAD_DIR` | `uploads` di folder `CATALOG_PATH` | direktori penyimpanan gambar upload admin (gitignored) |
+| `UPLOAD_PUBLIC_BASE_URL` | `/uploads` | base URL publik gambar upload; ganti ke URL CDN/R2 bila memakai adapter eksternal |
 
 Catatan: `CATALOG_PATH` divalidasi saat startup. Bila file tidak ada, proses berhenti
 dengan pesan jelas — ini disengaja agar tidak menyajikan katalog kosong.
+
+`ADMIN_PASSWORD_HASH` harus berupa hash bcrypt (mis. buat dengan
+`htpasswd -bnBC 10 "" 'password-anda' | tr -d ':\n'` atau `bcrypt.GenerateFromPassword`).
+Jangan pernah menaruh password plaintext di source/env commit. Di production, startup
+gagal bila `ADMIN_EMAIL`/`ADMIN_PASSWORD_HASH` tidak diisi; di development endpoint
+`/api/admin/*` mengembalikan `503 admin_disabled` tanpa mengganggu storefront.
+
+Mode JSON: saat pertama dijalankan, `cmd/api` menyalin `CATALOG_PATH` ke
+`JSON_STORE_PATH` (default `data/catalog.local.json`, gitignored) dan memberi ID
+numerik stabil. Setelah itu semua editan admin dipersist ke store lokal secara atomik;
+`data/catalog.json` tidak diubah dan tetap dipakai sebagai seed/MCP.
 
 ## 4. Menjalankan lokal
 
@@ -149,14 +166,19 @@ Angka harus sama dengan `total_products` dari `catalog_stats` dan jumlah baris d
 cd backend
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/0001_init.up.sql
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/0002_content.up.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/0003_admin_products.up.sql
 ```
 
 Rollback di dev:
 
 ```bash
+psql "$DATABASE_URL" -f migrations/0003_admin_products.down.sql
 psql "$DATABASE_URL" -f migrations/0002_content.down.sql
 psql "$DATABASE_URL" -f migrations/0001_init.down.sql
 ```
+
+Migrasi `0003` memetakan status lama `active` → `published`, mengubah default produk
+baru menjadi `draft`, dan membatasi status ke `draft|published|archived`.
 
 Tidak ada auto-migrate saat startup. Perubahan skema = file migrasi baru.
 
@@ -168,8 +190,11 @@ go run ./cmd/seed > seed.sql
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f seed.sql
 ```
 
-Seed bersifat idempoten: produk di-upsert berdasarkan slug, relasi kategori diganti,
-dan `body` artikel yang sudah diedit tidak ditimpa. SQL bisa direview sebelum dijalankan.
+Seed produk bersifat satu arah dan insert-only: produk/kategori baru disisipkan dengan
+`ON CONFLICT DO NOTHING` (produk baru berstatus `published`), sedangkan produk yang sudah
+ada tidak pernah ditimpa sehingga editan admin aman. Relasi kategori/gambar hanya dibuat
+untuk produk yang benar-benar baru; `body` artikel yang sudah diedit tidak ditimpa.
+SQL bisa direview sebelum dijalankan.
 
 ### 6.3 Menjalankan API dengan Postgres
 
@@ -190,6 +215,25 @@ Tanpa tag `postgres`, `STORAGE_DRIVER=postgres` akan gagal dengan pesan yang men
 cara build. Batasan adapter saat ini: hanya kategori utama yang dimuat per produk
 (kolom `categories` berisi satu item); query agregat multi-kategori adalah pekerjaan
 lanjutan.
+
+### 6.4 Admin
+
+Semua endpoint admin berada di bawah `/api/admin` dan memakai cookie `HttpOnly`
+`reven_admin_session` (`Path=/api/admin`, `SameSite=Lax`, `Secure` di production).
+Di production isi `ADMIN_EMAIL` dan `ADMIN_PASSWORD_HASH`; sesi disimpan di memori
+sehingga restart proses berarti login ulang (target single instance). Login dibatasi
+5 percobaan gagal per 15 menit per IP+email. Endpoint tulis memeriksa header `Origin`
+terhadap `CORS_ALLOWED_ORIGINS` atau host yang sama; semua respons admin `no-store`.
+
+Upload gambar produk memakai `POST /api/admin/uploads/image` (cookie + Origin, multipart
+field `image`). Server memvalidasi ukuran maks 5 MB dan magic bytes JPG/PNG/WebP, lalu
+menyimpan lewat port `admin.ImageStore`. Adapter lokal `localmedia` menulis ke `UPLOAD_DIR`
+dan menyajikan file di `GET /uploads/{name}` (Vite dev sudah mem-proxy `/uploads`). Untuk
+Cloudflare R2/S3, cukup buat implementasi `ImageStore` yang mengunggah ke bucket dan
+mengembalikan URL CDN; kredensial tetap di server. Di production, teruskan `/uploads/*`
+ke backend atau isi `UPLOAD_PUBLIC_BASE_URL` ke CDN.
+
+Kontrak lengkap ada di `docs/03-api-contract.md` §9 dan `docs/api/admin-openapi.yaml`.
 
 ## 7. Testing
 
@@ -214,8 +258,9 @@ Urutan yang direkomendasikan:
 
 1. Build backend: `go build -trimpath -ldflags "-X main.version=$(git describe --tags)" -o reven-api ./cmd/api`.
 2. Build frontend: `npm ci && npm run build`; unggah `frontend/dist/` ke static host.
-3. Reverse proxy: sajikan `dist/` untuk `/`, teruskan `/api/*` ke backend. SPA
-   memerlukan fallback `index.html` untuk route yang tidak punya file fisik.
+3. Reverse proxy: sajikan `dist/` untuk `/`, teruskan `/api/*` dan `/uploads/*` ke
+   backend (atau arahkan `UPLOAD_PUBLIC_BASE_URL` ke CDN/R2). SPA memerlukan fallback
+   `index.html` untuk route yang tidak punya file fisik.
 4. Set `APP_ENV=production`, `LOG_LEVEL=info`, `CORS_ALLOWED_ORIGINS=https://domain-anda`.
 5. Aktifkan HTTPS; jangan biarkan API di HTTP publik.
 6. Probe: `GET /api/v1/healthz` (liveness), `GET /api/v1/readyz` (readiness — membaca storage).
@@ -237,7 +282,12 @@ data berubah, klien akan menyegarkan sendiri; tidak perlu purge.
 | `unknown_category` | slug kategori salah | ambil daftar dari `/api/v1/categories` |
 | MCP tidak merespons | ada output non-protokol di stdout | pastikan semua log ke stderr |
 | `adapter postgres tidak aktif` | build tanpa tag | `go build -tags postgres` (pgx sudah di `go.mod`) |
+| `admin_disabled` (503) | env admin kosong di dev | isi `ADMIN_EMAIL` dan `ADMIN_PASSWORD_HASH` lalu restart |
+| `admin berhenti: auth admin: ... bcrypt` | hash password bukan bcrypt valid | buat ulang hash bcrypt untuk `ADMIN_PASSWORD_HASH` |
+| `429` saat login admin | 5 percobaan gagal dalam 15 menit | tunggu jendela reset atau restart (sesi & limiter in-memory) |
+| Editan admin tidak terlihat setelah restart | `JSON_STORE_PATH` tidak writable/berubah | pastikan path store konsisten dan folder bisa ditulis |
 | Gambar tidak tampil | CDN sumber memblokir referer | cek URL di `data/catalog.json`, jangan ubah host |
+| Upload gambar gagal disimpan | `UPLOAD_DIR` tidak writable / proxy `/uploads` belum diteruskan | pastikan folder bisa ditulis dan `/uploads/*` diarahkan ke backend atau CDN |
 
 ## 10. Backup & pemulihan
 

@@ -75,6 +75,8 @@ migrate:
 	@echo "Jalankan manual:"
 	@echo "  psql \"$$DATABASE_URL\" -v ON_ERROR_STOP=1 -f migrations/0001_init.up.sql"
 	@echo "  psql \"$$DATABASE_URL\" -v ON_ERROR_STOP=1 -f migrations/0002_content.up.sql"
+	@echo "  psql \"$$DATABASE_URL\" -v ON_ERROR_STOP=1 -f migrations/0003_admin_products.up.sql"
+	@echo "  psql \"$$DATABASE_URL\" -v ON_ERROR_STOP=1 -f migrations/0004_product_specifications.up.sql"
 
 ## clean: hapus artefak build
 .PHONY: clean

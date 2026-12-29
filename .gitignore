@@ -13,6 +13,14 @@ backend/coverage.out
 # Generated seed (regenerate dengan go run ./cmd/seed > seed.sql)
 backend/seed.sql
 
+# Store JSON lokal yang bisa ditulis admin (di-seed dari data/catalog.json)
+data/catalog.local.json
+backend/data/catalog.local.json
+
+# Upload gambar lokal admin
+data/uploads/
+backend/data/uploads/
+
 # OS/editor
 .DS_Store
 Thumbs.db

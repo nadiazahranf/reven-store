@@ -9,9 +9,9 @@
 // Tool ini sengaja tidak terhubung ke database: output SQL bisa direview dulu,
 // dan tidak ada dependency driver di build default.
 //
-// Sifat seed: idempoten. Produk di-upsert berdasarkan slug, relasi kategori
-// diganti untuk produk tersebut, konten blog tidak menimpa `body` yang sudah
-// diedit admin.
+// Sifat seed produk: satu arah dan insert-only. Produk yang sudah ada tidak
+// pernah ditimpa, sehingga editan admin aman saat seed dijalankan ulang.
+// Konten blog tidak menimpa `body` yang sudah diedit admin.
 package main
 
 import (
@@ -92,16 +92,16 @@ func run(catalogPath, blogPath, outPath string) error {
 	fmt.Fprintf(&buf, "-- Produk: %d, kategori: %d\n\n", len(data.Products), len(data.Categories))
 	buf.WriteString("begin;\n\n")
 
-	buf.WriteString("-- Kategori\n")
+	buf.WriteString("-- Kategori (insert-only; tidak menimpa data yang sudah ada)\n")
 	for i, c := range data.Categories {
 		fmt.Fprintf(&buf,
 			"insert into categories (slug, name, description, sort_order) values (%s, %s, '', %d)\n"+
-				"on conflict (slug) do update set name = excluded.name, sort_order = excluded.sort_order;\n",
+				"on conflict (slug) do nothing;\n",
 			q(c.Slug), q(c.Name), i)
 	}
 	buf.WriteString("\n")
 
-	buf.WriteString("-- Produk\n")
+	buf.WriteString("-- Produk (insert-only; produk baru langsung published)\n")
 	seenCategories := map[string]bool{}
 	for _, c := range data.Categories {
 		seenCategories[c.Slug] = true
@@ -117,42 +117,42 @@ func run(catalogPath, blogPath, outPath string) error {
 		}
 		updated := timestamp(p.UpdatedAt)
 
-		fmt.Fprintf(&buf,
-			"insert into products (slug, legacy_slug, sku, name, description, price, compare_at_price, currency, stock_status, image_url, source_url, updated_at)\n"+
-				"values (%s, %s, %s, %s, %s, %d, %d, %s, %s, %s, %s, %s)\n"+
-				"on conflict (slug) do update set\n"+
-				"  sku = excluded.sku, name = excluded.name, description = excluded.description,\n"+
-				"  price = excluded.price, compare_at_price = excluded.compare_at_price,\n"+
-				"  currency = excluded.currency, stock_status = excluded.stock_status,\n"+
-				"  image_url = excluded.image_url, source_url = excluded.source_url,\n"+
-				"  updated_at = excluded.updated_at;\n",
-			q(p.Slug), q(p.Slug), q(p.SKU), q(p.Name), q(p.Description),
-			p.Price, compare, q(currency), q(p.StockStatus), q(p.ImageURL), q(p.SourceURL), updated,
-		)
-
 		cats := dedupe(p.Categories)
 		if len(cats) == 0 && p.Category != "" {
 			cats = []string{p.Category}
 		}
-		fmt.Fprintf(&buf, "delete from product_categories where product_id = (select id from products where slug = %s);\n", q(p.Slug))
-		for i, slug := range cats {
+		for _, slug := range cats {
 			if !seenCategories[slug] {
 				return fmt.Errorf("produk %s memakai kategori %q yang tidak ada di catalog.categories", p.Slug, slug)
 			}
-			fmt.Fprintf(&buf,
-				"insert into product_categories (product_id, category_id, is_primary)\n"+
-					"select p.id, c.id, %t from products p, categories c\n"+
-					"where p.slug = %s and c.slug = %s;\n",
-				i == 0, q(p.Slug), q(slug))
+		}
+		if len(cats) == 0 {
+			return fmt.Errorf("produk %s tidak memiliki kategori", p.Slug)
 		}
 
-		if p.ImageURL != "" {
-			fmt.Fprintf(&buf, "delete from product_images where product_id = (select id from products where slug = %s);\n", q(p.Slug))
+		fmt.Fprintf(&buf, "do $seed$\ndeclare\n  pid bigint;\nbegin\n")
+		fmt.Fprintf(&buf,
+			"  insert into products (slug, legacy_slug, sku, name, description, price, compare_at_price, currency, stock_status, status, type, is_featured, image_url, source_url, created_at, updated_at)\n"+
+				"  values (%s, %s, %s, %s, %s, %d, %d, %s, %s, 'published', 'simple', false, %s, %s, %s, %s)\n"+
+				"  on conflict do nothing\n"+
+				"  returning id into pid;\n",
+			q(p.Slug), q(p.Slug), q(p.SKU), q(p.Name), q(p.Description),
+			p.Price, compare, q(currency), q(p.StockStatus), q(p.ImageURL), q(p.SourceURL), updated, updated,
+		)
+		fmt.Fprintf(&buf, "  if pid is not null then\n")
+		for i, slug := range cats {
 			fmt.Fprintf(&buf,
-				"insert into product_images (product_id, url, alt, sort_order)\n"+
-					"select id, %s, %s, 0 from products where slug = %s;\n",
-				q(p.ImageURL), q(p.Name), q(p.Slug))
+				"    insert into product_categories (product_id, category_id, is_primary)\n"+
+					"    select pid, c.id, %t from categories c where c.slug = %s;\n",
+				i == 0, q(slug))
 		}
+		if p.ImageURL != "" {
+			fmt.Fprintf(&buf,
+				"    insert into product_images (product_id, url, alt, sort_order)\n"+
+					"    values (pid, %s, %s, 0);\n",
+				q(p.ImageURL), q(p.Name))
+		}
+		fmt.Fprintf(&buf, "  end if;\nend\n$seed$;\n")
 	}
 
 	if postSQL, err := seedPosts(blogPath); err != nil {

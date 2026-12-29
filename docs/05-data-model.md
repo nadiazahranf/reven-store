@@ -55,7 +55,7 @@ site_settings  (key/value: WA, alamat, jam, ongkir)
 | compare_at_price | bigint not null default 0 | 0 = tidak diskon |
 | currency | text not null default 'IDR' | |
 | stock_status | text not null default 'in_stock' | check in (`in_stock`,`out_of_stock`,`preorder`) |
-| status | text not null default 'active' | check in (`draft`,`active`,`archived`) |
+| status | text not null default 'draft' | check in (`draft`,`published`,`archived`); publik hanya melihat `published` |
 | type | text not null default 'simple' | check in (`simple`,`addon`) |
 | is_featured | boolean not null default false | "Top Picks" |
 | image_url | text | gambar utama (denormalisasi untuk list cepat) |
@@ -160,10 +160,15 @@ create table site_settings (
 
 Aturan seed:
 
-- Idempoten: `INSERT … ON CONFLICT (slug) DO UPDATE`, tidak pernah menghapus produk
-  yang sudah ada (mencegah kehilangan editan admin).
+- Satu arah dan insert-only: `INSERT … ON CONFLICT DO NOTHING` untuk produk dan
+  kategori. Produk baru dari seed langsung `status='published'`; produk yang sudah
+  ada tidak pernah ditimpa, sehingga editan admin aman saat seed dijalankan ulang.
+- Relasi kategori/gambar hanya dibuat bila produk benar-benar baru (`returning id`).
 - Harga tidak pernah diturunkan otomatis; seed hanya mengisi, update manual.
 - Aman dijalankan berulang (`go run ./cmd/seed > seed.sql` lalu psql, atau `make seed`).
+- Untuk lokal mode JSON, `cmd/api` menyalin `data/catalog.json` sekali ke store
+  writable `data/catalog.local.json` (gitignored); setelah itu store lokal menjadi
+  sumber data admin dan `data/catalog.json` tidak diubah.
 
 ## 5. Integritas & invariant
 
@@ -173,14 +178,15 @@ Aturan seed:
 3. `slug` hanya `a-z0-9-`, tanpa spasi, tanpa `--`.
 4. `type='addon'` (fase 2) tidak tampil di grid katalog default. Seed saat ini mengisi
    semua produk sebagai `simple` karena crawl belum menandai produk add-on.
-5. `status='active'` dan `stock_status` menentukan tampilan badge; `archived` tidak
-   pernah dikembalikan API publik.
+5. Hanya `status='published'` yang dikembalikan API publik, kategori, pencarian,
+   produk terkait, MCP, dan statistik; `draft` dan `archived` hanya terlihat di
+   endpoint admin. `stock_status` menentukan tampilan badge ketersediaan.
 6. Hapus kategori yang masih dipakai → ditolak (`ON DELETE RESTRICT`).
 
 ## 6. Migrasi
 
-- File: `migrations/000N_nama.up.sql` + `.down.sql` (saat ini `0001_init` dan
-  `0002_content`).
+- File: `migrations/000N_nama.up.sql` + `.down.sql` (saat ini `0001_init`,
+  `0002_content`, dan `0003_admin_products`).
 - Dijalankan manual (`make migrate`) atau lewat job deploy; tidak ada auto-migrate di
   startup aplikasi produksi.
 - Perubahan skema baru = file baru, tidak pernah mengedit migrasi lama.
@@ -192,4 +198,8 @@ Daftar rencana migrasi:
 |----|-----|
 | 0001 | categories, products, product_categories, product_images, product_variants |
 | 0002 | posts, testimonials, redirects, site_settings |
-| 0003 | orders, order_items, payments (fase 2) |
+| 0003 | status produk `draft`/`published`/`archived` + default `draft` |
+| 0004 | orders, order_items, payments (fase 2) |
+
+Tidak ada tabel admin/session di Postgres: kredensial admin berasal dari environment
+dan sesi login disimpan di memori proses (single instance).

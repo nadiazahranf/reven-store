@@ -174,3 +174,67 @@ menambah endpoint baru, menambah nilai enum baru yang diabaikan klien.
 
 Tidak boleh (harus `/api/v2`): menghapus/rename field, mengubah tipe field,
 mengubah arti `code` error, mengubah format `meta`.
+
+---
+
+## 9. Admin API (`/api/admin`)
+
+Base URL sama dengan API publik, tetapi tanpa prefix `/api/v1`. Semua respons memakai
+`Cache-Control: no-store`. Spesifikasi mesin: [`api/admin-openapi.yaml`](api/admin-openapi.yaml).
+
+Autentikasi memakai cookie sesi opaque `reven_admin_session` (`HttpOnly`, `SameSite=Lax`,
+`Path=/api/admin`, `Secure` di production). Kredensial berasal dari environment
+`ADMIN_EMAIL` + `ADMIN_PASSWORD_HASH` (bcrypt), bukan tabel database. Endpoint tulis
+(`POST`/`PUT`/`DELETE`) menolak `Origin` yang tidak ada di `CORS_ALLOWED_ORIGINS` dan
+bukan host yang sama.
+
+| Method | Path | Auth | Keterangan |
+|--------|------|------|------------|
+| POST | `/api/admin/login` | — | body `{email,password}`; set cookie; 5 percobaan gagal/15 menit per IP+email → 429 |
+| POST | `/api/admin/logout` | cookie | hapus sesi + cookie; 204 |
+| GET | `/api/admin/me` | cookie | `{data:{email}}` |
+| GET | `/api/admin/products` | cookie | semua status; query `status=draft\|published\|archived`, `category` (slug), `q`, `page`, `page_size` (default 20, maks 60) |
+| GET | `/api/admin/products/{id}` | cookie | satu produk berdasarkan ID numerik |
+| POST | `/api/admin/products` | cookie + Origin | buat produk; default status `draft`; 201 |
+| PUT | `/api/admin/products/{id}` | cookie + Origin | update penuh; slug terkunci setelah published/archived |
+| DELETE | `/api/admin/products/{id}` | cookie + Origin | soft delete → `archived`; idempoten; 204 |
+| POST | `/api/admin/uploads/image` | cookie + Origin | upload gambar produk (`multipart/form-data`, field `image`); JPG/PNG/WebP, maks 5 MB; 201 `{data:{url,content_type,size}}` |
+
+Gambar yang diunggah disimpan lewat adapter server (lokal: `UPLOAD_DIR`, dilayani publik
+di `GET /uploads/{name}`; dapat diganti adapter Cloudflare R2/S3 yang mengembalikan URL CDN).
+Klien tidak pernah menerima kredensial storage. URL hasil upload dipakai apa adanya sebagai
+`image_url` pada payload produk.
+
+Body produk memakai field snake_case:
+
+```json
+{
+  "slug": "produk-baru",
+  "sku": "P-XXX",
+  "name": "Nama Produk",
+  "description": "Deskripsi",
+  "specifications": "Bahan: Kulit sapi full-grain\nDimensi: 19 x 10 x 2 cm",
+  "category_slug": "dompet",
+  "price": 100000,
+  "compare_at_price": 0,
+  "currency": "IDR",
+  "stock_status": "in_stock",
+  "status": "draft",
+  "is_featured": false,
+  "image_url": "https://... atau /path",
+  "source_url": "https://..."
+}
+```
+
+Validasi server: slug unik lintas semua status (`a-z0-9-`, tanpa `--`), nama wajib,
+kategori utama harus ada, `price >= 0`, `compare_at_price = 0` atau `> price`,
+`stock_status ∈ {in_stock,out_of_stock,preorder}`, `status ∈ {draft,published,archived}`,
+`image_url` hanya URL `https://` atau path relatif `/`, `specifications` maks 5000 karakter
+(tidak diekspos di API publik), field asing ditolak, body maks 1 MB.
+Error validasi: `400 invalid_request` dengan `details.fields`; konflik slug/SKU:
+`409 conflict`; belum login: `401 unauthorized`; admin belum dikonfigurasi:
+`503 admin_disabled`.
+
+Respons list admin: `{data:[AdminProduct], meta:{page,page_size,total,total_pages,status,category,q}}`.
+Objek `AdminProduct` berisi field publik yang relevan ditambah `id`, `status`,
+`is_featured`, `category_slug`, `specifications`, `created_at`, `updated_at`, dan `sku` (selalu ada, bisa `""`).

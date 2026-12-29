@@ -11,6 +11,7 @@ import (
 
 	"github.com/reven-store/backend/internal/adapter/httpapi"
 	"github.com/reven-store/backend/internal/adapter/storage/jsonrepo"
+	"github.com/reven-store/backend/internal/adapter/storage/localmedia"
 	"github.com/reven-store/backend/internal/adapter/storage/memory"
 	"github.com/reven-store/backend/internal/config"
 	"github.com/reven-store/backend/internal/platform/httpserver"
@@ -54,6 +55,12 @@ func run() error {
 
 	svc := catalog.NewService(repo)
 
+	mediaStore, err := localmedia.New(cfg.UploadDir, cfg.UploadPublicBase)
+	if err != nil {
+		return fmt.Errorf("media lokal: %w", err)
+	}
+	log.Info("media upload siap", "dir", mediaStore.Dir(), "public_base", cfg.UploadPublicBase)
+
 	var adminOpts *httpapi.AdminOptions
 	if cfg.AdminEnabled() {
 		authSvc, err := auth.NewService(cfg.AdminEmail, cfg.AdminPasswordHash, memory.NewSessionRepository(), cfg.AdminSessionTTL)
@@ -63,6 +70,7 @@ func run() error {
 		adminOpts = &httpapi.AdminOptions{
 			Auth:          authSvc,
 			Products:      adminuc.NewProductService(repo),
+			Media:         adminuc.NewMediaService(mediaStore),
 			Origins:       cfg.CORSOrigins,
 			SessionTTL:    cfg.AdminSessionTTL,
 			SecureCookies: cfg.IsProduction(),
@@ -83,7 +91,8 @@ func run() error {
 			_, err := svc.Categories(ctx)
 			return err
 		},
-		Admin: adminOpts,
+		Admin:   adminOpts,
+		Uploads: mediaStore.FileHandler(),
 	})
 
 	server := httpserver.New(handler, httpserver.Options{

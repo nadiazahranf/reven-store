@@ -1,4 +1,4 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { route } from "preact-router";
 import { Link } from "@/components/link";
 import { StatusBadge, STATUS_LABEL } from "@/components/admin/status-badge";
@@ -42,6 +42,8 @@ export function AdminProducts() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(() => takeAdminFlash());
   const [archivingId, setArchivingId] = useState<number | null>(null);
+  const listPageRef = useRef<HTMLDivElement>(null);
+  const stickyRef = useRef<HTMLDivElement>(null);
 
   const categories = useAsync((signal) => fetchCategories(signal), []);
   const products = useAsync(
@@ -69,6 +71,30 @@ export function AdminProducts() {
     clearAdminUser();
     route("/admin/login", true);
   }, [unauthorized]);
+
+  // Offset sticky thead mengikuti tinggi blok judul + toolbar yang sedang aktif.
+  useEffect(() => {
+    const page = listPageRef.current;
+    const sticky = stickyRef.current;
+    if (!page || !sticky) return;
+
+    const syncHeight = () => {
+      const height = sticky.getBoundingClientRect().height;
+      if (height > 0) {
+        page.style.setProperty("--admin-list-sticky-height", `${height}px`);
+      }
+    };
+
+    syncHeight();
+    window.addEventListener("resize", syncHeight);
+    const observer =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(syncHeight) : null;
+    observer?.observe(sticky);
+    return () => {
+      window.removeEventListener("resize", syncHeight);
+      observer?.disconnect();
+    };
+  }, []);
 
   async function handleArchive(product: AdminProduct) {
     if (product.status === "archived" || archivingId !== null) return;
@@ -116,32 +142,18 @@ export function AdminProducts() {
   }
 
   return (
-    <>
-      <div class={styles.pageHeader}>
-        <div>
-          <p class={styles.eyebrow}>Katalog</p>
-          <h1 class={styles.pageTitle}>Produk</h1>
-          <p class={styles.pageLead}>
-            Kelola produk toko: cari, filter status, tambah produk baru, atau arsipkan produk.
-          </p>
+    <div class={styles.listPage} ref={listPageRef}>
+      <div class={styles.listSticky} ref={stickyRef}>
+        <div class={`${styles.pageHeader} ${styles.pageHeaderList}`}>
+          <div>
+            <h1 class={styles.pageTitle}>Katalog Produk</h1>
+            <p class={styles.pageSubtitle}>Kelola produk dan stok toko.</p>
+          </div>
+          <Link href="/admin/products/new" class={styles.btnPrimary}>
+            + Tambah Produk
+          </Link>
         </div>
-        <Link href="/admin/products/new" class={styles.btnPrimary}>
-          + Tambah Produk
-        </Link>
-      </div>
 
-      {actionError ? (
-        <div class={styles.alertError} role="alert">
-          {actionError}
-        </div>
-      ) : null}
-      {notice ? (
-        <div class={styles.alertSuccess} role="status">
-          {notice}
-        </div>
-      ) : null}
-
-      <section class={styles.panel} aria-label="Daftar produk">
         <div class={styles.toolbar}>
           <div class={styles.statusTabs} role="group" aria-label="Filter status produk">
             {STATUS_FILTERS.map((option) => (
@@ -192,7 +204,20 @@ export function AdminProducts() {
             </select>
           </div>
         </div>
+      </div>
 
+      {actionError ? (
+        <div class={styles.alertError} role="alert">
+          {actionError}
+        </div>
+      ) : null}
+      {notice ? (
+        <div class={styles.alertSuccess} role="status">
+          {notice}
+        </div>
+      ) : null}
+
+      <section class={`${styles.panel} ${styles.panelList}`} aria-label="Daftar produk">
         {products.status === "loading" ? (
           <div class={styles.loadingPanel} role="status">
             Memuat produk...
@@ -262,8 +287,8 @@ export function AdminProducts() {
                               src={product.image_url}
                               alt=""
                               loading="lazy"
-                              width="52"
-                              height="52"
+                              width="40"
+                              height="40"
                             />
                           ) : (
                             <span class={styles.thumbPlaceholder} aria-hidden="true">
@@ -289,7 +314,7 @@ export function AdminProducts() {
                         <span class={styles.price}>{product.price_display}</span>
                         {product.compare_at_price > 0 ? (
                           <p class={styles.metaText}>
-                            Coret {product.compare_at_price_display}
+                            Normal {product.compare_at_price_display}
                           </p>
                         ) : null}
                       </td>
@@ -351,6 +376,6 @@ export function AdminProducts() {
           </>
         )}
       </section>
-    </>
+    </div>
   );
 }

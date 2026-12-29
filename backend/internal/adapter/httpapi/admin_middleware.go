@@ -32,6 +32,7 @@ const (
 type AdminOptions struct {
 	Auth          *auth.Service
 	Products      *adminuc.ProductService
+	Media         *adminuc.MediaService
 	Origins       []string
 	SessionTTL    time.Duration
 	SecureCookies bool
@@ -41,6 +42,7 @@ type adminAPI struct {
 	enabled       bool
 	auth          *auth.Service
 	products      *adminuc.ProductService
+	media         *adminuc.MediaService
 	log           *slog.Logger
 	sessionTTL    time.Duration
 	secureCookies bool
@@ -68,10 +70,11 @@ func newAdminAPI(opts *AdminOptions, log *slog.Logger) *adminAPI {
 		if opts.SessionTTL > 0 {
 			a.sessionTTL = opts.SessionTTL
 		}
-		if opts.Auth != nil && opts.Products != nil {
+		if opts.Auth != nil && opts.Products != nil && opts.Media != nil {
 			a.enabled = true
 			a.auth = opts.Auth
 			a.products = opts.Products
+			a.media = opts.Media
 		}
 	}
 	return a

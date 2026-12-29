@@ -29,6 +29,8 @@ type Config struct {
 	AdminEmail        string
 	AdminPasswordHash string
 	AdminSessionTTL   time.Duration
+	UploadDir         string
+	UploadPublicBase  string
 }
 
 // Load membaca environment dan mengembalikan Config yang sudah divalidasi.
@@ -50,6 +52,8 @@ func Load() (Config, error) {
 		AdminEmail:        env("ADMIN_EMAIL", ""),
 		AdminPasswordHash: env("ADMIN_PASSWORD_HASH", ""),
 		AdminSessionTTL:   duration("ADMIN_SESSION_TTL", 12*time.Hour),
+		UploadDir:         env("UPLOAD_DIR", filepath.Join(filepath.Dir(catalogPath), "uploads")),
+		UploadPublicBase:  env("UPLOAD_PUBLIC_BASE_URL", "/uploads"),
 	}
 
 	switch cfg.StorageDriver {

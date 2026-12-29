@@ -77,6 +77,12 @@ export interface AdminProductList {
   meta: AdminProductMeta;
 }
 
+export interface AdminImageUpload {
+  url: string;
+  content_type: string;
+  size: number;
+}
+
 interface DataResponse<T> {
   data: T;
 }
@@ -120,8 +126,11 @@ interface RequestOptions {
 
 async function adminRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
-  let body: string | undefined;
-  if (options.body !== undefined) {
+  let body: BodyInit | undefined;
+  if (options.body instanceof FormData) {
+    // Biarkan browser memasang Content-Type multipart beserta boundary-nya.
+    body = options.body;
+  } else if (options.body !== undefined) {
     headers["Content-Type"] = "application/json";
     body = JSON.stringify(options.body);
   }
@@ -235,4 +244,23 @@ export async function updateAdminProduct(
 /** Soft delete: status produk diubah menjadi archived. */
 export async function archiveAdminProduct(id: number): Promise<void> {
   await adminRequest<void>(`/products/${id}`, { method: "DELETE" });
+}
+
+/**
+ * Mengunggah gambar produk lewat endpoint admin terproteksi.
+ * File dikirim sebagai multipart/form-data; server mengembalikan URL publik
+ * yang siap dipakai sebagai `image_url` produk.
+ */
+export async function uploadAdminImage(
+  file: File,
+  signal?: AbortSignal,
+): Promise<AdminImageUpload> {
+  const form = new FormData();
+  form.append("image", file, file.name || "gambar");
+  const body = await adminRequest<DataResponse<AdminImageUpload>>("/uploads/image", {
+    method: "POST",
+    body: form,
+    signal,
+  });
+  return body.data;
 }

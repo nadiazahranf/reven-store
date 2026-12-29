@@ -1,9 +1,11 @@
 package httpapi
 
 import (
+	"bytes"
 	"encoding/json"
 	"io"
 	"log/slog"
+	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -16,6 +18,7 @@ import (
 	"golang.org/x/crypto/bcrypt"
 
 	"github.com/reven-store/backend/internal/adapter/storage/jsonrepo"
+	"github.com/reven-store/backend/internal/adapter/storage/localmedia"
 	"github.com/reven-store/backend/internal/adapter/storage/memory"
 	adminuc "github.com/reven-store/backend/internal/usecase/admin"
 	"github.com/reven-store/backend/internal/usecase/auth"
@@ -65,6 +68,10 @@ func newAdminTestRouter(t *testing.T, disableAdmin bool) (h http.Handler, storeP
 		t.Fatal(err)
 	}
 	hash = string(pwHash)
+	mediaStore, err := localmedia.New(filepath.Join(dir, "uploads"), "")
+	if err != nil {
+		t.Fatalf("localmedia.New: %v", err)
+	}
 
 	var adminOpts *AdminOptions
 	if !disableAdmin {
@@ -75,6 +82,7 @@ func newAdminTestRouter(t *testing.T, disableAdmin bool) (h http.Handler, storeP
 		adminOpts = &AdminOptions{
 			Auth:       authSvc,
 			Products:   adminuc.NewProductService(repo),
+			Media:      adminuc.NewMediaService(mediaStore),
 			Origins:    []string{"http://localhost:5173"},
 			SessionTTL: time.Hour,
 		}
@@ -85,6 +93,7 @@ func newAdminTestRouter(t *testing.T, disableAdmin bool) (h http.Handler, storeP
 		CORSOrigins: []string{"http://localhost:5173"},
 		StorageName: "json",
 		Admin:       adminOpts,
+		Uploads:     mediaStore.FileHandler(),
 	})
 	return h, storePath, hash
 }
@@ -374,6 +383,129 @@ func TestAdminLoginRateLimit(t *testing.T) {
 	if rec.Header().Get("Retry-After") == "" {
 		t.Error("Retry-After kosong")
 	}
+}
+
+func TestAdminImageUploadAndServe(t *testing.T) {
+	h, _, _ := newAdminTestRouter(t, false)
+	cookie := loginCookie(t, h)
+	headers := func(contentType string) map[string]string {
+		return map[string]string{
+			"Cookie":       cookie,
+			"Origin":       "http://localhost:5173",
+			"Content-Type": contentType,
+		}
+	}
+	pngData := []byte{0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 'p', 'n', 'g'}
+
+	// Tanpa sesi ditolak.
+	body, ct := multipartImageBody(t, "foto.png", pngData)
+	rec := adminReq(t, h, http.MethodPost, "/api/admin/uploads/image", body, map[string]string{"Content-Type": ct})
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("upload tanpa cookie status = %d, ingin 401", rec.Code)
+	}
+
+	// Origin asing ditolak.
+	rec = adminReq(t, h, http.MethodPost, "/api/admin/uploads/image", body, map[string]string{
+		"Cookie": cookie, "Origin": "https://evil.example", "Content-Type": ct,
+	})
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("upload origin asing status = %d, ingin 403", rec.Code)
+	}
+
+	// PNG valid tersimpan dan URL-nya dapat diakses publik.
+	rec = adminReq(t, h, http.MethodPost, "/api/admin/uploads/image", body, headers(ct))
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("upload png status = %d: %s", rec.Code, rec.Body.String())
+	}
+	data := decode(t, rec)["data"].(map[string]any)
+	url, _ := data["url"].(string)
+	if !strings.HasPrefix(url, "/uploads/") || !strings.HasSuffix(url, ".png") {
+		t.Fatalf("url upload = %q", url)
+	}
+	if data["content_type"] != "image/png" || int(data["size"].(float64)) != len(pngData) {
+		t.Errorf("metadata upload = %v", data)
+	}
+	rec = adminReq(t, h, http.MethodGet, url, "", nil)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("GET upload status = %d: %s", rec.Code, rec.Body.String())
+	}
+	if got := rec.Header().Get("Content-Type"); got != "image/png" {
+		t.Errorf("Content-Type upload = %q, ingin image/png", got)
+	}
+	if !strings.Contains(rec.Header().Get("Cache-Control"), "immutable") {
+		t.Errorf("Cache-Control upload = %q", rec.Header().Get("Cache-Control"))
+	}
+	if !bytes.Equal(rec.Body.Bytes(), pngData) {
+		t.Errorf("isi file upload berbeda")
+	}
+
+	// JPEG dan WebP juga diterima berdasarkan magic bytes.
+	for _, tc := range []struct {
+		name string
+		data []byte
+		ext  string
+		ct   string
+	}{
+		{"foto.jpg", []byte{0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10}, ".jpg", "image/jpeg"},
+		{"foto.webp", []byte("RIFF\x10\x00\x00\x00WEBPVP8 "), ".webp", "image/webp"},
+	} {
+		b, contentType := multipartImageBody(t, tc.name, tc.data)
+		rec = adminReq(t, h, http.MethodPost, "/api/admin/uploads/image", b, headers(contentType))
+		if rec.Code != http.StatusCreated {
+			t.Errorf("upload %s status = %d: %s", tc.name, rec.Code, rec.Body.String())
+			continue
+		}
+		got := decode(t, rec)["data"].(map[string]any)
+		if !strings.HasSuffix(got["url"].(string), tc.ext) || got["content_type"] != tc.ct {
+			t.Errorf("upload %s metadata = %v", tc.name, got)
+		}
+	}
+
+	// File non-gambar ditolak meskipun bernama .png.
+	badBody, badCT := multipartImageBody(t, "palsu.png", []byte("<html>bukan gambar</html>"))
+	rec = adminReq(t, h, http.MethodPost, "/api/admin/uploads/image", badBody, headers(badCT))
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("upload non-gambar status = %d, ingin 400", rec.Code)
+	}
+	fields := decode(t, rec)["error"].(map[string]any)["details"].(map[string]any)["fields"].(map[string]any)
+	if fields["image"] == nil {
+		t.Errorf("error non-gambar tidak menyebut field image: %v", fields)
+	}
+
+	// File > 5 MB ditolak.
+	large := append([]byte{0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A}, bytes.Repeat([]byte{0}, adminuc.MaxImageUploadBytes)...)
+	largeBody, largeCT := multipartImageBody(t, "besar.png", large)
+	rec = adminReq(t, h, http.MethodPost, "/api/admin/uploads/image", largeBody, headers(largeCT))
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("upload terlalu besar status = %d, ingin 400: %s", rec.Code, rec.Body.String())
+	}
+	fields = decode(t, rec)["error"].(map[string]any)["details"].(map[string]any)["fields"].(map[string]any)
+	if fields["image"] == nil || !strings.Contains(fields["image"].(string), "5 MB") {
+		t.Errorf("error ukuran tidak jelas: %v", fields)
+	}
+
+	// Nama file asing/traversal tidak dilayani.
+	rec = adminReq(t, h, http.MethodGet, "/uploads/..%2Fsecret.png", "", nil)
+	if rec.Code != http.StatusNotFound {
+		t.Errorf("path traversal upload status = %d, ingin 404", rec.Code)
+	}
+}
+
+func multipartImageBody(t *testing.T, filename string, data []byte) (string, string) {
+	t.Helper()
+	var buf bytes.Buffer
+	mw := multipart.NewWriter(&buf)
+	part, err := mw.CreateFormFile("image", filename)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := part.Write(data); err != nil {
+		t.Fatal(err)
+	}
+	if err := mw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return buf.String(), mw.FormDataContentType()
 }
 
 func strconvID(id int) string { return strconv.Itoa(id) }

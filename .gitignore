@@ -17,6 +17,10 @@ backend/seed.sql
 data/catalog.local.json
 backend/data/catalog.local.json
 
+# Upload gambar lokal admin
+data/uploads/
+backend/data/uploads/
+
 # OS/editor
 .DS_Store
 Thumbs.db

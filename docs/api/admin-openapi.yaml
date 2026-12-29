@@ -104,6 +104,32 @@ paths:
               schema: { $ref: "#/components/schemas/ProductEnvelope" }
         "400": { description: Validasi gagal (details.fields) }
         "409": { description: Slug atau SKU sudah dipakai }
+  /uploads/image:
+    post:
+      tags: [admin-products]
+      summary: Upload gambar produk dari perangkat
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [image]
+              properties:
+                image:
+                  type: string
+                  format: binary
+                  description: File JPG, PNG, atau WebP (maks 5 MB; tipe dideteksi dari isi file)
+      responses:
+        "201":
+          description: Gambar tersimpan
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UploadEnvelope" }
+        "400": { description: Validasi gagal, details.fields.image berisi pesan }
+        "401": { description: Belum login }
+        "403": { description: Origin tidak diizinkan }
+        "413": { description: Body multipart terlalu besar }
   /products/{id}:
     parameters:
       - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
@@ -188,6 +214,16 @@ components:
       type: object
       properties:
         data: { $ref: "#/components/schemas/AdminProduct" }
+    UploadedImage:
+      type: object
+      properties:
+        url: { type: string, description: URL publik yang siap dipakai sebagai image_url }
+        content_type: { type: string, enum: [image/jpeg, image/png, image/webp] }
+        size: { type: integer }
+    UploadEnvelope:
+      type: object
+      properties:
+        data: { $ref: "#/components/schemas/UploadedImage" }
     ErrorEnvelope:
       type: object
       properties:

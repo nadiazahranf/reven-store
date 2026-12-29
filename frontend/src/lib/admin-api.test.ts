@@ -6,6 +6,7 @@ import {
   fetchAdminMe,
   loginAdmin,
   updateAdminProduct,
+  uploadAdminImage,
 } from "@/lib/admin-api";
 
 function json(body: unknown, status = 200): Response {
@@ -99,5 +100,35 @@ describe("admin-api", () => {
       "/api/admin/products/7",
       expect.objectContaining({ method: "DELETE", credentials: "include" }),
     );
+  });
+
+  it("mengunggah gambar sebagai multipart FormData tanpa Content-Type JSON", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      json({
+        data: { url: "/uploads/abc.png", content_type: "image/png", size: 4 },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const file = new File(["abcd"], "produk.png", { type: "image/png" });
+
+    const uploaded = await uploadAdminImage(file);
+
+    expect(uploaded).toEqual({
+      url: "/uploads/abc.png",
+      content_type: "image/png",
+      size: 4,
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("/api/admin/uploads/image");
+    expect(init.method).toBe("POST");
+    expect(init.credentials).toBe("include");
+    expect(init.body).toBeInstanceOf(FormData);
+    const form = init.body as FormData;
+    expect(form.get("image")).toBeInstanceOf(File);
+    expect((form.get("image") as File).name).toBe("produk.png");
+    const headers = init.headers as Record<string, string>;
+    expect(headers["Content-Type"]).toBeUndefined();
+    expect(headers.Accept).toBe("application/json");
   });
 });

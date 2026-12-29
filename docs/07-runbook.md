@@ -70,6 +70,8 @@ Contoh lengkap ada di `backend/.env.example`.
 | `ADMIN_EMAIL` | — | email admin tunggal; kosong = fitur admin nonaktif di dev |
 | `ADMIN_PASSWORD_HASH` | — | hash bcrypt password admin; wajib berpasangan dengan `ADMIN_EMAIL` |
 | `ADMIN_SESSION_TTL` | `12h` | masa berlaku sesi login admin |
+| `UPLOAD_DIR` | `uploads` di folder `CATALOG_PATH` | direktori penyimpanan gambar upload admin (gitignored) |
+| `UPLOAD_PUBLIC_BASE_URL` | `/uploads` | base URL publik gambar upload; ganti ke URL CDN/R2 bila memakai adapter eksternal |
 
 Catatan: `CATALOG_PATH` divalidasi saat startup. Bila file tidak ada, proses berhenti
 dengan pesan jelas — ini disengaja agar tidak menyajikan katalog kosong.
@@ -223,6 +225,14 @@ sehingga restart proses berarti login ulang (target single instance). Login diba
 5 percobaan gagal per 15 menit per IP+email. Endpoint tulis memeriksa header `Origin`
 terhadap `CORS_ALLOWED_ORIGINS` atau host yang sama; semua respons admin `no-store`.
 
+Upload gambar produk memakai `POST /api/admin/uploads/image` (cookie + Origin, multipart
+field `image`). Server memvalidasi ukuran maks 5 MB dan magic bytes JPG/PNG/WebP, lalu
+menyimpan lewat port `admin.ImageStore`. Adapter lokal `localmedia` menulis ke `UPLOAD_DIR`
+dan menyajikan file di `GET /uploads/{name}` (Vite dev sudah mem-proxy `/uploads`). Untuk
+Cloudflare R2/S3, cukup buat implementasi `ImageStore` yang mengunggah ke bucket dan
+mengembalikan URL CDN; kredensial tetap di server. Di production, teruskan `/uploads/*`
+ke backend atau isi `UPLOAD_PUBLIC_BASE_URL` ke CDN.
+
 Kontrak lengkap ada di `docs/03-api-contract.md` §9 dan `docs/api/admin-openapi.yaml`.
 
 ## 7. Testing
@@ -248,8 +258,9 @@ Urutan yang direkomendasikan:
 
 1. Build backend: `go build -trimpath -ldflags "-X main.version=$(git describe --tags)" -o reven-api ./cmd/api`.
 2. Build frontend: `npm ci && npm run build`; unggah `frontend/dist/` ke static host.
-3. Reverse proxy: sajikan `dist/` untuk `/`, teruskan `/api/*` ke backend. SPA
-   memerlukan fallback `index.html` untuk route yang tidak punya file fisik.
+3. Reverse proxy: sajikan `dist/` untuk `/`, teruskan `/api/*` dan `/uploads/*` ke
+   backend (atau arahkan `UPLOAD_PUBLIC_BASE_URL` ke CDN/R2). SPA memerlukan fallback
+   `index.html` untuk route yang tidak punya file fisik.
 4. Set `APP_ENV=production`, `LOG_LEVEL=info`, `CORS_ALLOWED_ORIGINS=https://domain-anda`.
 5. Aktifkan HTTPS; jangan biarkan API di HTTP publik.
 6. Probe: `GET /api/v1/healthz` (liveness), `GET /api/v1/readyz` (readiness — membaca storage).
@@ -276,6 +287,7 @@ data berubah, klien akan menyegarkan sendiri; tidak perlu purge.
 | `429` saat login admin | 5 percobaan gagal dalam 15 menit | tunggu jendela reset atau restart (sesi & limiter in-memory) |
 | Editan admin tidak terlihat setelah restart | `JSON_STORE_PATH` tidak writable/berubah | pastikan path store konsisten dan folder bisa ditulis |
 | Gambar tidak tampil | CDN sumber memblokir referer | cek URL di `data/catalog.json`, jangan ubah host |
+| Upload gambar gagal disimpan | `UPLOAD_DIR` tidak writable / proxy `/uploads` belum diteruskan | pastikan folder bisa ditulis dan `/uploads/*` diarahkan ke backend atau CDN |
 
 ## 10. Backup & pemulihan
 

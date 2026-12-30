@@ -1,6 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
 import { route } from "preact-router";
-import { Link } from "@/components/link";
 import { useDocumentMeta } from "@/lib/seo";
 import { AdminApiError, loginAdmin } from "@/lib/admin-api";
 import { adminUser, setAdminUser } from "@/state/admin-auth";
@@ -32,6 +31,7 @@ export function AdminLogin() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [logoFailed, setLogoFailed] = useState(false);
 
   useEffect(() => {
     if (adminUser.value) route("/admin/products", true);
@@ -61,13 +61,19 @@ export function AdminLogin() {
     <div class={styles.authPage}>
       <div class={styles.authCard}>
         <div class={styles.authBrand}>
-          <span class={styles.brandWord}>REVEN</span>
-          <span class={styles.brandTag}>Admin</span>
+          {logoFailed ? null : (
+            <img
+              src="/reven-logo-mark.png"
+              alt="REVEN"
+              class={styles.authLogo}
+              width="52"
+              height="52"
+              onError={() => setLogoFailed(true)}
+            />
+          )}
+          <span class={styles.authWordmark}>REVEN</span>
         </div>
-        <h1 class={styles.authTitle}>Masuk ke panel admin</h1>
-        <p class={styles.authLead}>
-          Kelola produk, status publikasi, dan detail katalog Reven Leather.
-        </p>
+        <h1 class={styles.authTitle}>Masuk Admin</h1>
 
         {error ? (
           <div class={styles.alertError} role="alert">
@@ -108,14 +114,14 @@ export function AdminLogin() {
               required
             />
           </div>
-          <button type="submit" class={`${styles.btnPrimary} ${styles.btnBlock}`} disabled={submitting}>
+          <button
+            type="submit"
+            class={`${styles.btnPrimary} ${styles.btnBlock} ${styles.authSubmit}`}
+            disabled={submitting}
+          >
             {submitting ? "Memproses..." : "Masuk"}
           </button>
         </form>
-
-        <Link href="/" class={styles.authBackLink} data-native="true">
-          ← Kembali ke toko
-        </Link>
       </div>
     </div>
   );

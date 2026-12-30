@@ -235,11 +235,30 @@ describe("Admin routes", () => {
     render(<App />);
 
     expect(
-      await screen.findByRole("heading", { name: "Masuk ke panel admin" }),
+      await screen.findByRole("heading", { name: "Masuk Admin" }),
     ).toBeTruthy();
     expect(window.location.pathname).toBe("/admin/login");
     expect(screen.queryByRole("button", { name: "Bantuan Order" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Semua Produk" })).toBeNull();
+  });
+
+  it("menampilkan login admin terpusat dengan emblem REVEN tanpa badge admin atau link kembali", async () => {
+    installFetch();
+    window.history.replaceState(null, "", "/admin/login");
+    render(<App />);
+
+    expect(await screen.findByRole("heading", { name: "Masuk Admin", level: 1 })).toBeTruthy();
+    const logo = screen.getByAltText("REVEN") as HTMLImageElement;
+    expect(logo.getAttribute("src")).toBe("/reven-logo-mark.png");
+    expect(screen.getByText("REVEN")).toBeTruthy();
+    expect(screen.queryByText("Admin")).toBeNull();
+    expect(
+      screen.queryByText("Kelola produk, status publikasi, dan detail katalog Reven Leather."),
+    ).toBeNull();
+    expect(screen.queryByRole("link", { name: /Kembali ke toko/ })).toBeNull();
+    expect(screen.getByLabelText("Email")).toBeTruthy();
+    expect(screen.getByLabelText("Password")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Masuk" })).toBeTruthy();
   });
 
   it("menampilkan pesan jelas saat login gagal karena kredensial atau admin nonaktif", async () => {
@@ -485,7 +504,7 @@ describe("Admin routes", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Logout" }));
     expect(
-      await screen.findByRole("heading", { name: "Masuk ke panel admin" }),
+      await screen.findByRole("heading", { name: "Masuk Admin" }),
     ).toBeTruthy();
     expect(findCall(fetchMock, "POST", "/api/admin/logout")).toBeTruthy();
     expect(window.location.pathname).toBe("/admin/login");

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { route } from "preact-router";
 import { Link } from "@/components/link";
-import { StatusBadge } from "@/components/admin/status-badge";
 import { useAsync } from "@/lib/use-async";
 import { useDocumentMeta } from "@/lib/seo";
 import { fetchCategories, type Category, type StockStatus } from "@/lib/api";
@@ -711,31 +710,15 @@ function ProductForm({ mode, product, categories }: ProductFormProps) {
 
   return (
     <div class={styles.formPage}>
-      <Link
-        href="/admin/products"
-        class={`${styles.backLink} ${mode === "new" ? styles.backLinkCompact : ""}`}
-      >
-        ← Semua produk
+      <Link href="/admin/products" class={styles.backLink}>
+        ← Kembali ke Produk
       </Link>
 
-      {mode === "new" ? (
-        <div class={styles.pageHeaderSimple}>
-          <h1 class={styles.pageTitle}>Tambah Produk</h1>
-        </div>
-      ) : (
-        <div class={styles.pageHeader}>
-          <div>
-            <p class={styles.eyebrow}>Edit produk</p>
-            <div class={styles.titleRow}>
-              <h1 class={styles.pageTitle}>{baseProduct?.name || "Edit Produk"}</h1>
-              {baseProduct ? <StatusBadge status={baseProduct.status} /> : null}
-            </div>
-            <p class={styles.pageLead}>
-              Perbarui informasi produk, harga, status publikasi, dan medianya.
-            </p>
-          </div>
-        </div>
-      )}
+      <div class={styles.formHeader}>
+        <h1 class={styles.pageTitle}>
+          {mode === "new" ? "Tambah Produk" : baseProduct?.name || "Edit Produk"}
+        </h1>
+      </div>
 
       {formError ? (
         <div class={styles.alertError} role="alert">
@@ -1177,58 +1160,6 @@ function ProductForm({ mode, product, categories }: ProductFormProps) {
         </div>
 
         <aside class={styles.formSide}>
-          <section class={styles.formCard} aria-labelledby="section-publish">
-            <h2 class={styles.formSectionTitle} id="section-publish">
-              Publikasi
-            </h2>
-            <p class={styles.formSectionLead}>Atur visibilitas produk di katalog publik.</p>
-
-            <div class={styles.field}>
-              <label class={styles.label} for="product-status">
-                Status <span class={styles.required}>*</span>
-              </label>
-              <select
-                id="product-status"
-                class={styles.selectInput}
-                name="status"
-                value={values.status}
-                onChange={(event) =>
-                  updateField(
-                    "status",
-                    (event.currentTarget as HTMLSelectElement).value as AdminProductStatus,
-                  )
-                }
-              >
-                <option value="draft">Draft</option>
-                <option value="published">Published</option>
-                <option value="archived">Archived</option>
-              </select>
-              <p class={styles.fieldHint}>{STATUS_HINT[values.status]}</p>
-              {fieldError("status")}
-            </div>
-
-            <label class={styles.checkboxRow}>
-              <input
-                class={styles.checkbox}
-                type="checkbox"
-                name="is_featured"
-                checked={values.isFeatured}
-                onChange={(event) =>
-                  updateField(
-                    "isFeatured",
-                    (event.currentTarget as HTMLInputElement).checked,
-                  )
-                }
-              />
-              <span>
-                <span class={styles.checkboxText}>Produk unggulan</span>
-                <span class={styles.checkboxHint}>
-                  Tandai untuk menampilkan produk sebagai sorotan pilihan.
-                </span>
-              </span>
-            </label>
-          </section>
-
           <section class={styles.formCard} aria-labelledby="section-media">
             <h2 class={styles.formSectionTitle} id="section-media">
               Media & sumber
@@ -1398,34 +1329,88 @@ function ProductForm({ mode, product, categories }: ProductFormProps) {
               {fieldError("source_url")}
             </div>
           </section>
-        </aside>
 
-        <div class={styles.formActions}>
-          <div class={styles.formActionButtons}>
-            <Link
-              href="/admin/products"
-              class={`${styles.btnOutline} ${styles.formActionButton}`}
-            >
-              Batal
-            </Link>
-            <button
-              type="submit"
-              class={`${styles.btnPrimary} ${styles.formActionButton}`}
-              disabled={saving || uploading}
-            >
-              {saving
-                ? "Menyimpan..."
-                : uploading
-                  ? "Mengunggah gambar..."
-                  : mode === "new"
-                    ? "Simpan Produk"
-                    : "Simpan Perubahan"}
-            </button>
-          </div>
-          <p class={actionStatusClass} role="status" aria-live="polite">
-            {actionStatus}
-          </p>
-        </div>
+          <section class={styles.formCard} aria-labelledby="section-publish">
+            <h2 class={styles.formSectionTitle} id="section-publish">
+              Publikasi
+            </h2>
+            <p class={styles.formSectionLead}>
+              Atur visibilitas dan simpan produk di katalog.
+            </p>
+
+            <div class={styles.field}>
+              <label class={styles.label} for="product-status">
+                Status <span class={styles.required}>*</span>
+              </label>
+              <select
+                id="product-status"
+                class={styles.selectInput}
+                name="status"
+                value={values.status}
+                onChange={(event) =>
+                  updateField(
+                    "status",
+                    (event.currentTarget as HTMLSelectElement).value as AdminProductStatus,
+                  )
+                }
+              >
+                <option value="draft">Draft</option>
+                <option value="published">Published</option>
+                <option value="archived">Archived</option>
+              </select>
+              <p class={styles.fieldHint}>{STATUS_HINT[values.status]}</p>
+              {fieldError("status")}
+            </div>
+
+            <label class={styles.checkboxRow}>
+              <input
+                class={styles.checkbox}
+                type="checkbox"
+                name="is_featured"
+                checked={values.isFeatured}
+                onChange={(event) =>
+                  updateField(
+                    "isFeatured",
+                    (event.currentTarget as HTMLInputElement).checked,
+                  )
+                }
+              />
+              <span>
+                <span class={styles.checkboxText}>Produk unggulan</span>
+                <span class={styles.checkboxHint}>
+                  Tandai untuk menampilkan produk sebagai sorotan pilihan.
+                </span>
+              </span>
+            </label>
+
+            <div class={styles.formActions}>
+              <p class={actionStatusClass} role="status" aria-live="polite">
+                {actionStatus}
+              </p>
+              <div class={styles.formActionButtons}>
+                <Link
+                  href="/admin/products"
+                  class={`${styles.btnOutline} ${styles.formActionButton}`}
+                >
+                  Batal
+                </Link>
+                <button
+                  type="submit"
+                  class={`${styles.btnPrimary} ${styles.formActionButton}`}
+                  disabled={saving || uploading}
+                >
+                  {saving
+                    ? "Menyimpan..."
+                    : uploading
+                      ? "Mengunggah gambar..."
+                      : mode === "new"
+                        ? "Simpan Produk"
+                        : "Simpan Perubahan"}
+                </button>
+              </div>
+            </div>
+          </section>
+        </aside>
       </form>
     </div>
   );
@@ -1480,7 +1465,7 @@ export function AdminProductFormPage({ mode, id }: AdminProductFormPageProps) {
     return (
       <>
         <Link href="/admin/products" class={styles.backLink}>
-          ← Semua produk
+          ← Kembali ke Produk
         </Link>
         <div class={styles.loadingPanel} role="status">
           Memuat data produk...
@@ -1504,7 +1489,7 @@ export function AdminProductFormPage({ mode, id }: AdminProductFormPageProps) {
     return (
       <>
         <Link href="/admin/products" class={styles.backLink}>
-          ← Semua produk
+          ← Kembali ke Produk
         </Link>
         <section class={styles.panel} aria-label="Gagal memuat produk">
           <div class={styles.errorPanel} role="alert">

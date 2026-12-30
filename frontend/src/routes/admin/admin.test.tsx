@@ -603,6 +603,47 @@ describe("Admin routes", () => {
 });
 
 describe("Admin product form", () => {
+  it("menampilkan header ringkas dan card Publikasi terpadu dengan aksi di kolom kanan", async () => {
+    installFetch();
+    window.history.replaceState(null, "", "/admin/products/new");
+    render(<App />);
+
+    expect(await screen.findByRole("heading", { name: "Tambah Produk", level: 1 })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "← Kembali ke Produk" }).getAttribute("href")).toBe(
+      "/admin/products",
+    );
+    expect(screen.queryByText("Isi data detail produk di bawah ini.")).toBeNull();
+    expect(screen.queryByText("Baru")).toBeNull();
+    expect(screen.queryByRole("region", { name: "Ringkasan Produk" })).toBeNull();
+
+    const publish = screen.getByRole("region", { name: "Publikasi" });
+    const side = publish.parentElement;
+    expect(side?.tagName).toBe("ASIDE");
+    expect(screen.getByRole("region", { name: "Media & sumber" }).parentElement).toBe(side);
+    expect(side?.lastElementChild).toBe(publish);
+    expect(screen.getByText("Atur visibilitas dan simpan produk di katalog.")).toBeTruthy();
+    expect(screen.getByLabelText("Status *")).toBeTruthy();
+    expect(screen.getByLabelText(/Produk unggulan/)).toBeTruthy();
+
+    const cancel = screen.getByRole("link", { name: "Batal" });
+    const save = screen.getByRole("button", { name: "Simpan Produk" });
+    expect(publish.contains(cancel)).toBe(true);
+    expect(publish.contains(save)).toBe(true);
+    expect(cancel.parentElement).toBe(save.parentElement);
+    expect(cancel.parentElement?.parentElement?.parentElement).toBe(publish);
+    expect(cancel.parentElement?.parentElement?.textContent).not.toContain(
+      "Perubahan belum disimpan.",
+    );
+
+    fireEvent.input(screen.getByLabelText(/Nama produk/), {
+      target: { value: "Dompet Ringkas" },
+    });
+    const actionArea = cancel.parentElement?.parentElement;
+    expect(actionArea?.textContent).toContain("Perubahan belum disimpan.");
+    expect(actionArea?.firstElementChild?.getAttribute("role")).toBe("status");
+    expect(actionArea?.lastElementChild?.contains(save)).toBe(true);
+  });
+
   it("menambah produk dengan payload lengkap dan menampilkan notifikasi di daftar", async () => {
     const fetchMock = installFetch();
     window.history.replaceState(null, "", "/admin/products/new");
@@ -636,7 +677,7 @@ describe("Admin product form", () => {
     });
     expect(screen.getByText(/Rp\s30\.000/)).toBeTruthy();
     expect(screen.getByText("20%")).toBeTruthy();
-    expect(screen.getByText(/Rp\s120\.000/)).toBeTruthy();
+    expect(screen.getAllByText(/Rp\s120\.000/).length).toBeGreaterThan(0);
 
     fireEvent.input(screen.getByLabelText("Deskripsi"), {
       target: { value: "Dompet baru untuk test." },
@@ -1008,7 +1049,7 @@ describe("Admin product form", () => {
 
     expect(screen.getByText(/Rp\s30\.000/)).toBeTruthy();
     expect(screen.getByText("15%")).toBeTruthy();
-    expect(screen.getByText(/Rp\s170\.000/)).toBeTruthy();
+    expect(screen.getAllByText(/Rp\s170\.000/).length).toBeGreaterThan(0);
 
     fireEvent.input(discountInput(), { target: { value: "100" } });
     fireEvent.click(screen.getByRole("button", { name: "Simpan Produk" }));

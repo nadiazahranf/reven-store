@@ -1004,8 +1004,8 @@
 
 .authCard {
   width: 100%;
-  max-width: 420px;
-  padding: var(--space-7) var(--space-6);
+  max-width: 352px;
+  padding: var(--space-6) var(--space-5);
   border: 1px solid var(--color-hairline);
   border-radius: var(--radius-lg);
   background: var(--color-white);
@@ -1014,47 +1014,75 @@
 
 .authBrand {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin-bottom: var(--space-5);
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 0 auto var(--space-3);
   color: var(--color-charcoal);
 }
 
-.authTitle {
-  font-size: 30px;
-  letter-spacing: -0.015em;
+.authLogo {
+  display: block;
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  filter: brightness(0);
+  opacity: 0.84;
 }
 
-.authLead {
-  margin-top: var(--space-2);
-  color: var(--color-warm-gray);
-  font-size: 13px;
-  line-height: 1.7;
+.authWordmark {
+  color: var(--color-charcoal);
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  line-height: 1;
+}
+
+.authTitle {
+  margin: 0;
+  color: var(--color-charcoal);
+  font-family: var(--font-body);
+  font-size: clamp(16px, 2vw, 17px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  text-align: center;
 }
 
 .authCard .alertError {
-  margin-top: var(--space-4);
+  margin-top: var(--space-3);
   margin-bottom: 0;
+  padding: 7px 10px;
+  font-size: 11.5px;
 }
 
 .authForm {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  margin-top: var(--space-5);
+  gap: var(--space-3);
+  margin-top: var(--space-4);
 }
 
-.authBackLink {
-  display: inline-block;
-  margin-top: var(--space-5);
-  color: var(--color-warm-gray);
-  font-size: 12px;
-  transition: color var(--transition);
+.authForm .field {
+  gap: 4px;
 }
 
-.authBackLink:hover {
-  color: var(--color-charcoal);
+.authForm .label {
+  font-size: 11.5px;
+}
+
+.authForm .input {
+  height: 36px;
+  padding: 0 10px;
+  font-size: 12.5px;
+}
+
+.authCard .authSubmit {
+  min-height: 36px;
+  height: 36px;
+  padding: 0 16px;
+  font-size: 12.5px;
 }
 
 /* ---------- State guard / redirect ---------- */
@@ -2192,5 +2220,13 @@
 
   .pageHeader {
     align-items: flex-start;
+  }
+
+  .authPage {
+    padding: var(--space-4) var(--gutter);
+  }
+
+  .authCard {
+    padding: var(--space-5);
   }
 }

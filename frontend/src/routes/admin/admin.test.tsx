@@ -66,6 +66,15 @@ const createdProduct: AdminProduct = {
   image_url: "https://img.example/dompet-baru.jpg",
 };
 
+const archivedProduct: AdminProduct = {
+  ...publishedProduct,
+  id: 10,
+  slug: "xavier-arsip",
+  sku: "P-ARCH",
+  name: "XAVIER ARSIP",
+  status: "archived",
+};
+
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -270,14 +279,24 @@ describe("Admin routes", () => {
     render(<App />);
 
     expect(await screen.findByRole("heading", { name: "Katalog Produk", level: 1 })).toBeTruthy();
-    expect(screen.getByText("Kelola produk dan stok toko.")).toBeTruthy();
+    expect(await screen.findByText("Menampilkan 1-2 dari 2 produk")).toBeTruthy();
+    expect(screen.queryByText("2 produk")).toBeNull();
     expect(screen.queryByText("Katalog")).toBeNull();
     expect(screen.getByRole("link", { name: "+ Tambah Produk" })).toBeTruthy();
     for (const label of ["Semua", "Draft", "Published", "Archived"]) {
-      expect(screen.getByRole("button", { name: label })).toBeTruthy();
+      expect(screen.getByRole("button", { name: new RegExp(`^${label}`) })).toBeTruthy();
     }
     expect(screen.getByLabelText("Cari produk")).toBeTruthy();
     expect(screen.getByLabelText("Filter kategori")).toBeTruthy();
+    expect(screen.getByLabelText("Produk per halaman")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Halaman sebelumnya" })).toHaveProperty(
+      "disabled",
+      true,
+    );
+    expect(screen.getByRole("button", { name: "Halaman berikutnya" })).toHaveProperty(
+      "disabled",
+      true,
+    );
     expect(await screen.findByText("Normal Rp 210.000")).toBeTruthy();
     expect(screen.queryByText(/Coret/)).toBeNull();
     for (const label of ["Produk", "Kategori", "Harga", "Status", "Aksi"]) {
@@ -301,6 +320,101 @@ describe("Admin routes", () => {
     expect(brandLink.textContent).toContain("Admin");
   });
 
+  it("menampilkan jumlah per status, rentang footer, dan kontrol pagination", async () => {
+    const fetchMock = installFetch({
+      "GET /api/admin/products": ({ url }) => {
+        const params = new URL(url, "http://localhost").searchParams;
+        const status = params.get("status") ?? "";
+        const pageSize = Number(params.get("page_size") ?? "20");
+        const page = Number(params.get("page") ?? "1");
+        if (pageSize === 1) {
+          const totals: Record<string, number> = {
+            "": 25,
+            draft: 5,
+            published: 18,
+            archived: 2,
+          };
+          const total = totals[status] ?? 0;
+          return json({
+            data: [],
+            meta: { page: 1, page_size: 1, total, total_pages: total },
+          });
+        }
+        return json({
+          data: status === "draft" ? [draftProduct] : [publishedProduct],
+          meta: {
+            page,
+            page_size: pageSize,
+            total: 25,
+            total_pages: Math.ceil(25 / pageSize),
+          },
+        });
+      },
+    });
+    window.history.replaceState(null, "", "/admin/products");
+    render(<App />);
+
+    expect(await screen.findByText("Menampilkan 1-20 dari 25 produk")).toBeTruthy();
+    expect(screen.queryByText("25 produk")).toBeNull();
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /^Semua/ }).textContent).toContain("25");
+    });
+    expect(screen.getByRole("button", { name: /^Draft/ }).textContent).toContain("5");
+    expect(screen.getByRole("button", { name: /^Published/ }).textContent).toContain("18");
+    expect(screen.getByRole("button", { name: /^Archived/ }).textContent).toContain("2");
+
+    expect(screen.getByText("1 / 2")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Halaman berikutnya" }));
+
+    await waitFor(() => {
+      expect(
+        fetchMock.mock.calls.some(([input]) => String(input).includes("page=2")),
+      ).toBe(true);
+    });
+    expect(await screen.findByText("Menampilkan 21-25 dari 25 produk")).toBeTruthy();
+    expect(screen.getByText("2 / 2")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Halaman berikutnya" })).toHaveProperty(
+      "disabled",
+      true,
+    );
+
+    fireEvent.change(screen.getByLabelText("Produk per halaman"), {
+      target: { value: "10" },
+    });
+    await waitFor(() => {
+      expect(
+        fetchMock.mock.calls.some(([input]) =>
+          String(input).includes("page=1&page_size=10"),
+        ),
+      ).toBe(true);
+    });
+    expect(await screen.findByText("Menampilkan 1-10 dari 25 produk")).toBeTruthy();
+    expect(screen.getByText("1 / 3")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Halaman sebelumnya" })).toHaveProperty(
+      "disabled",
+      true,
+    );
+  });
+
+  it("hanya menampilkan tombol Hapus permanen pada produk archived", async () => {
+    installFetch({
+      "GET /api/admin/products": () =>
+        json({
+          data: [publishedProduct, draftProduct, archivedProduct],
+          meta: { page: 1, page_size: 20, total: 3, total_pages: 1 },
+        }),
+    });
+    window.history.replaceState(null, "", "/admin/products");
+    render(<App />);
+
+    expect(await screen.findByRole("link", { name: "XAVIER WALLET" })).toBeTruthy();
+    const deleteButtons = screen.getAllByRole("button", { name: /^Hapus permanen / });
+    expect(deleteButtons).toHaveLength(1);
+    expect(deleteButtons[0].getAttribute("aria-label")).toBe("Hapus permanen XAVIER ARSIP");
+    expect(screen.getAllByRole("button", { name: /^Arsipkan / })).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: /^Pulihkan / })).toHaveLength(1);
+  });
+
   it("login berhasil membuka daftar produk, filter, arsipkan, dan logout", async () => {
     const fetchMock = installFetch();
     vi.spyOn(window, "confirm").mockReturnValue(true);
@@ -322,12 +436,14 @@ describe("Admin routes", () => {
     expect(await screen.findByRole("link", { name: "XAVIER WALLET" })).toBeTruthy();
     expect(screen.getByText("DRAFT PRODUK")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Bantuan Order" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Pulihkan / })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Hapus permanen / })).toBeNull();
 
     const loginCall = findCall(fetchMock, "POST", "/api/admin/login");
     expect(loginCall).toBeTruthy();
     expect(loginCall?.[1]?.credentials).toBe("include");
 
-    fireEvent.click(screen.getByRole("button", { name: "Draft" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Draft/ }));
     await waitFor(() => {
       const listCalls = fetchMock.mock.calls.filter(([input, init]) => {
         const url = typeof input === "string" ? input : input.toString();
@@ -353,7 +469,14 @@ describe("Admin routes", () => {
       ).toBe(true);
     });
 
-    const archiveButtons = await screen.findAllByRole("button", { name: "Arsipkan" });
+    const archiveButtons = await screen.findAllByRole("button", { name: /^Arsipkan / });
+    const editLink = screen.getByRole("link", { name: "Edit XAVIER WALLET" });
+    expect(editLink.getAttribute("title")).toBe("Edit XAVIER WALLET");
+    expect(editLink.textContent).toBe("");
+    expect(editLink.querySelector("svg")).toBeTruthy();
+    expect(archiveButtons[0].getAttribute("title")).toBe("Arsipkan XAVIER WALLET");
+    expect(archiveButtons[0].textContent).toBe("");
+    expect(archiveButtons[0].querySelector("svg")).toBeTruthy();
     fireEvent.click(archiveButtons[0]);
     await waitFor(() => {
       expect(findCall(fetchMock, "DELETE", "/api/admin/products/7")).toBeTruthy();
@@ -366,6 +489,103 @@ describe("Admin routes", () => {
     ).toBeTruthy();
     expect(findCall(fetchMock, "POST", "/api/admin/logout")).toBeTruthy();
     expect(window.location.pathname).toBe("/admin/login");
+  });
+
+  it("menampilkan aksi Pulihkan, Edit, dan Hapus untuk produk archived lalu memulihkan ke draft", async () => {
+    const fetchMock = installFetch({
+      "GET /api/admin/products": () =>
+        json({
+          data: [archivedProduct],
+          meta: { page: 1, page_size: 20, total: 1, total_pages: 1 },
+        }),
+      "PUT /api/admin/products/10": ({ body }) =>
+        json({ data: { ...archivedProduct, ...(body as object), status: "draft" } }),
+    });
+    window.history.replaceState(null, "", "/admin/products");
+    render(<App />);
+
+    const restoreButton = await screen.findByRole("button", {
+      name: "Pulihkan XAVIER ARSIP",
+    });
+    expect(restoreButton.getAttribute("title")).toBe("Pulihkan XAVIER ARSIP");
+    expect(restoreButton.textContent).toBe("");
+    expect(restoreButton.querySelector("svg")).toBeTruthy();
+
+    const deleteButton = screen.getByRole("button", {
+      name: "Hapus permanen XAVIER ARSIP",
+    });
+    expect(deleteButton.getAttribute("title")).toBe("Hapus permanen XAVIER ARSIP");
+    expect(deleteButton.textContent).toBe("");
+    expect(deleteButton.querySelector("svg")).toBeTruthy();
+
+    const editLink = screen.getByRole("link", { name: "Edit XAVIER ARSIP" });
+    expect(editLink.getAttribute("title")).toBe("Edit XAVIER ARSIP");
+    expect(editLink.textContent).toBe("");
+    expect(editLink.querySelector("svg")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Arsipkan / })).toBeNull();
+
+    fireEvent.click(restoreButton);
+    await waitFor(() => {
+      expect(findCall(fetchMock, "PUT", "/api/admin/products/10")).toBeTruthy();
+    });
+    const restoreCall = findCall(fetchMock, "PUT", "/api/admin/products/10");
+    expect(restoreCall ? requestBody(restoreCall) : null).toMatchObject({
+      status: "draft",
+      slug: "xavier-arsip",
+      sku: "P-ARCH",
+      name: "XAVIER ARSIP",
+      category_slug: "dompet",
+    });
+    expect(await screen.findByText(/berhasil dipulihkan sebagai draft/)).toBeTruthy();
+  });
+
+  it("meminta konfirmasi modal sebelum menghapus permanen dan menonaktifkan tombol saat proses", async () => {
+    const pending: { resolve?: (response: Response) => void } = {};
+    const fetchMock = installFetch({
+      "GET /api/admin/products": () =>
+        json({
+          data: [archivedProduct],
+          meta: { page: 1, page_size: 20, total: 1, total_pages: 1 },
+        }),
+      "DELETE /api/admin/products/10": ({ url }) => {
+        expect(url).toBe("/api/admin/products/10?permanent=true");
+        return new Promise<Response>((resolve) => {
+          pending.resolve = resolve;
+        });
+      },
+    });
+    window.history.replaceState(null, "", "/admin/products");
+    render(<App />);
+
+    const trigger = await screen.findByRole("button", {
+      name: "Hapus permanen XAVIER ARSIP",
+    });
+    fireEvent.click(trigger);
+
+    const dialog = screen.getByRole("dialog", { name: "Hapus produk permanen?" });
+    expect(dialog.textContent).toContain("XAVIER ARSIP");
+    expect(dialog.textContent).toContain("P-ARCH");
+    fireEvent.click(screen.getByRole("button", { name: "Batal" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(findCall(fetchMock, "DELETE", "/api/admin/products/10")).toBeFalsy();
+
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByRole("button", { name: "Hapus Permanen" }));
+    await waitFor(() => {
+      expect(pending.resolve).toBeTypeOf("function");
+    });
+    expect(screen.getByRole("button", { name: "Menghapus..." })).toHaveProperty(
+      "disabled",
+      true,
+    );
+    expect(screen.getByRole("button", { name: "Batal" })).toHaveProperty("disabled", true);
+    expect(trigger).toHaveProperty("disabled", true);
+
+    pending.resolve?.(new Response(null, { status: 204 }));
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+    expect(await screen.findByText(/"XAVIER ARSIP" berhasil dihapus permanen\./)).toBeTruthy();
   });
 
   it("menampilkan pesan admin nonaktif pada guard halaman admin", async () => {
@@ -391,10 +611,12 @@ describe("Admin product form", () => {
     expect(await screen.findByRole("heading", { name: "Tambah Produk", level: 1 })).toBeTruthy();
     expect(screen.queryByText("Tambah produk")).toBeNull();
     expect(screen.queryByText(/Lengkapi detail produk/)).toBeNull();
+    expect(screen.queryByText("Perubahan belum disimpan.")).toBeNull();
 
     fireEvent.input(screen.getByLabelText(/Nama produk/), {
       target: { value: "Dompet Baru" },
     });
+    expect(screen.getByText("Perubahan belum disimpan.")).toBeTruthy();
     fireEvent.input(screen.getByLabelText("SKU"), { target: { value: "P-NEW" } });
     fireEvent.input(screen.getByLabelText(/Slug/), {
       target: { value: "Dompet-Baru" },

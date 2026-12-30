@@ -364,6 +364,24 @@ func TestAdminProductCRUDAndPublicVisibility(t *testing.T) {
 	if rec.Code != http.StatusNotFound {
 		t.Errorf("delete id tidak ada status = %d, ingin 404", rec.Code)
 	}
+
+	// Hapus permanen hanya untuk produk archived dan memakai query permanent=true.
+	rec = adminReq(t, h, http.MethodDelete, "/api/admin/products/"+strconvID(int(walletID))+"?permanent=true", "", authHeaders)
+	if rec.Code != http.StatusBadRequest {
+		t.Errorf("hapus permanen non-archived status = %d, ingin 400: %s", rec.Code, rec.Body.String())
+	}
+	rec = adminReq(t, h, http.MethodDelete, "/api/admin/products/"+strconvID(newID)+"?permanent=true", "", authHeaders)
+	if rec.Code != http.StatusNoContent {
+		t.Fatalf("hapus permanen status = %d: %s", rec.Code, rec.Body.String())
+	}
+	rec = adminReq(t, h, http.MethodGet, "/api/admin/products/"+strconvID(newID), "", authHeaders)
+	if rec.Code != http.StatusNotFound {
+		t.Errorf("produk setelah hapus permanen status = %d, ingin 404", rec.Code)
+	}
+	rec = adminReq(t, h, http.MethodDelete, "/api/admin/products/"+strconvID(newID)+"?permanent=true", "", authHeaders)
+	if rec.Code != http.StatusNotFound {
+		t.Errorf("hapus permanen id tidak ada status = %d, ingin 404", rec.Code)
+	}
 }
 
 func TestAdminLoginRateLimit(t *testing.T) {

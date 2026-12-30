@@ -151,6 +151,33 @@ func (r *Repository) Archive(_ context.Context, id int64) (product.Product, erro
 	return p, nil
 }
 
+// Delete menghapus produk secara permanen dari store.
+func (r *Repository) Delete(_ context.Context, id int64) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if !r.writable {
+		return errReadOnly
+	}
+	idx := -1
+	for i := range r.products {
+		if r.products[i].ID == id {
+			idx = i
+			break
+		}
+	}
+	if idx < 0 {
+		return errors.Join(product.ErrNotFound, fmt.Errorf("id %d", id))
+	}
+	oldProducts, oldNextID := r.snapshotLocked()
+	r.products = append(r.products[:idx], r.products[idx+1:]...)
+	r.reindexLocked()
+	if err := r.persistLocked(); err != nil {
+		r.restoreLocked(oldProducts, oldNextID)
+		return fmt.Errorf("hapus produk: %w", err)
+	}
+	return nil
+}
+
 func (r *Repository) checkUniqueLocked(p product.Product, exceptID int64) error {
 	for _, other := range r.products {
 		if other.ID == exceptID {

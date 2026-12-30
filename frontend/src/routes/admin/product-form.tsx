@@ -422,6 +422,7 @@ function ProductForm({ mode, product, categories }: ProductFormProps) {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [previewFailed, setPreviewFailed] = useState(false);
   const [imageMode, setImageMode] = useState<ImageSourceMode>(() =>
@@ -543,6 +544,7 @@ function ProductForm({ mode, product, categories }: ProductFormProps) {
     }
     setSuccess(null);
     setFormError(null);
+    setDirty(true);
   }
 
   function handleNameInput(value: string) {
@@ -575,6 +577,7 @@ function ProductForm({ mode, product, categories }: ProductFormProps) {
     });
     setSuccess(null);
     setFormError(null);
+    setDirty(true);
   }
 
   function updateSpecificationRow(
@@ -628,6 +631,7 @@ function ProductForm({ mode, product, categories }: ProductFormProps) {
         }
         const updated = await updateAdminProduct(baseProduct.id, input);
         setBaseProduct(updated);
+        setDirty(false);
         setSuccess("Perubahan produk berhasil disimpan.");
       } else {
         const created = await createAdminProduct(input);
@@ -683,16 +687,30 @@ function ProductForm({ mode, product, categories }: ProductFormProps) {
     : null;
   const discountValueLabel =
     values.discountType === "percent" ? "Persentase diskon (%)" : "Nominal diskon (Rp)";
+  const hasActionError = formError !== null && !saving && !uploading;
   const actionStatus = uploading
     ? "Mengunggah gambar..."
     : saving
-      ? "Menyimpan perubahan..."
-      : success
-        ? "Perubahan tersimpan."
-        : "Perubahan belum disimpan.";
+      ? "Menyimpan..."
+      : hasActionError
+        ? formError
+        : success
+          ? "Perubahan tersimpan."
+          : dirty
+            ? "Perubahan belum disimpan."
+            : "";
+  const actionStatusClass = [
+    styles.formActionStatus,
+    success && !saving && !uploading && !hasActionError
+      ? styles.formActionStatusSaved
+      : "",
+    hasActionError ? styles.formActionStatusError : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
-    <>
+    <div class={styles.formPage}>
       <Link
         href="/admin/products"
         class={`${styles.backLink} ${mode === "new" ? styles.backLinkCompact : ""}`}
@@ -1057,7 +1075,7 @@ function ProductForm({ mode, product, categories }: ProductFormProps) {
                 id="product-description"
                 class={styles.textarea}
                 name="description"
-                rows={6}
+                rows={4}
                 value={values.description}
                 onInput={(event) =>
                   updateField("description", (event.currentTarget as HTMLTextAreaElement).value)
@@ -1383,13 +1401,6 @@ function ProductForm({ mode, product, categories }: ProductFormProps) {
         </aside>
 
         <div class={styles.formActions}>
-          <p
-            class={`${styles.formActionStatus} ${success ? styles.formActionStatusSaved : ""}`}
-            role="status"
-            aria-live="polite"
-          >
-            {actionStatus}
-          </p>
           <div class={styles.formActionButtons}>
             <Link
               href="/admin/products"
@@ -1411,9 +1422,12 @@ function ProductForm({ mode, product, categories }: ProductFormProps) {
                     : "Simpan Perubahan"}
             </button>
           </div>
+          <p class={actionStatusClass} role="status" aria-live="polite">
+            {actionStatus}
+          </p>
         </div>
       </form>
-    </>
+    </div>
   );
 }
 

@@ -54,7 +54,7 @@ function AdminProductsRoute() {
 function AdminProductNewRoute() {
   return (
     <RequireAdmin>
-      <AdminShell>
+      <AdminShell dense>
         <AdminProductFormPage mode="new" />
       </AdminShell>
     </RequireAdmin>
@@ -64,7 +64,7 @@ function AdminProductNewRoute() {
 function AdminProductEditRoute({ id }: { id?: string }) {
   return (
     <RequireAdmin>
-      <AdminShell>
+      <AdminShell dense>
         <AdminProductFormPage mode="edit" id={id} />
       </AdminShell>
     </RequireAdmin>

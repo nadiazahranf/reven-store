@@ -246,6 +246,34 @@ export async function archiveAdminProduct(id: number): Promise<void> {
   await adminRequest<void>(`/products/${id}`, { method: "DELETE" });
 }
 
+/** Hapus permanen produk archived melalui DELETE ?permanent=true. */
+export async function deleteAdminProductPermanently(id: number): Promise<void> {
+  await adminRequest<void>(`/products/${id}?permanent=true`, { method: "DELETE" });
+}
+
+/**
+ * Memulihkan produk archived ke status draft melalui update penuh yang sudah ada.
+ * Status sebelumnya tidak disimpan server, jadi draft dipakai sebagai default aman.
+ */
+export async function restoreAdminProduct(product: AdminProduct): Promise<AdminProduct> {
+  return updateAdminProduct(product.id, {
+    slug: product.slug,
+    sku: product.sku,
+    name: product.name,
+    description: product.description,
+    specifications: product.specifications,
+    category_slug: product.category_slug,
+    price: product.price,
+    compare_at_price: product.compare_at_price,
+    currency: product.currency,
+    stock_status: product.stock_status,
+    status: "draft",
+    is_featured: product.is_featured,
+    image_url: product.image_url,
+    source_url: product.source_url,
+  });
+}
+
 /**
  * Mengunggah gambar produk lewat endpoint admin terproteksi.
  * File dikirim sebagai multipart/form-data; server mengembalikan URL publik

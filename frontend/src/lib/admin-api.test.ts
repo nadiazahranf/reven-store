@@ -2,12 +2,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   AdminApiError,
   archiveAdminProduct,
+  deleteAdminProductPermanently,
   fetchAdminProducts,
   fetchAdminMe,
   loginAdmin,
+  restoreAdminProduct,
   updateAdminProduct,
   uploadAdminImage,
 } from "@/lib/admin-api";
+import type { AdminProduct } from "@/lib/admin-api";
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -100,6 +103,60 @@ describe("admin-api", () => {
       "/api/admin/products/7",
       expect.objectContaining({ method: "DELETE", credentials: "include" }),
     );
+  });
+
+  it("menghapus permanen lewat query permanent dan memulihkan archived lewat PUT draft", async () => {
+    const product: AdminProduct = {
+      id: 7,
+      slug: "xavier-arsip",
+      sku: "P-ARCH",
+      name: "XAVIER ARSIP",
+      description: "dompet",
+      specifications: "",
+      category: { slug: "dompet", name: "Dompet" },
+      category_slug: "dompet",
+      price: 100000,
+      price_display: "Rp 100.000",
+      compare_at_price: 0,
+      compare_at_price_display: "Rp 0",
+      discount_percent: 0,
+      currency: "IDR",
+      stock_status: "in_stock",
+      status: "archived",
+      is_featured: false,
+      image_url: "",
+      source_url: "",
+      created_at: "2026-01-01T00:00:00Z",
+      updated_at: "2026-01-01T00:00:00Z",
+    };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(json({ data: { ...product, status: "draft" } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(deleteAdminProductPermanently(7)).resolves.toBeUndefined();
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      1,
+      "/api/admin/products/7?permanent=true",
+      expect.objectContaining({ method: "DELETE", credentials: "include" }),
+    );
+
+    const restored = await restoreAdminProduct(product);
+    expect(restored.status).toBe("draft");
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      "/api/admin/products/7",
+      expect.objectContaining({ method: "PUT", credentials: "include" }),
+    );
+    const putInit = fetchMock.mock.calls[1][1] as RequestInit;
+    expect(JSON.parse(String(putInit.body))).toMatchObject({
+      status: "draft",
+      slug: "xavier-arsip",
+      sku: "P-ARCH",
+      name: "XAVIER ARSIP",
+      category_slug: "dompet",
+    });
   });
 
   it("mengunggah gambar sebagai multipart FormData tanpa Content-Type JSON", async () => {

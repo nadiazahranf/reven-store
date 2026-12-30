@@ -89,11 +89,21 @@ func (a *adminAPI) updateProduct(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, dataEnvelope{Data: toAdminProductDTO(p)})
 }
 
-// archiveProduct menangani DELETE /api/admin/products/{id} (soft delete).
+// archiveProduct menangani DELETE /api/admin/products/{id}.
+// Default-nya soft delete (status archived); ?permanent=true menghapus permanen
+// produk yang sudah berstatus archived.
 func (a *adminAPI) archiveProduct(w http.ResponseWriter, r *http.Request) {
 	id, err := parseProductID(r)
 	if err != nil {
 		writeError(w, r, a.log, err)
+		return
+	}
+	if permanent, _ := strconv.ParseBool(strings.TrimSpace(r.URL.Query().Get("permanent"))); permanent {
+		if err := a.products.DeletePermanent(r.Context(), id); err != nil {
+			writeError(w, r, a.log, err)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
 		return
 	}
 	if _, err := a.products.Archive(r.Context(), id); err != nil {

@@ -162,9 +162,16 @@ paths:
         "409": { description: Slug atau SKU sudah dipakai }
     delete:
       tags: [admin-products]
-      summary: Soft delete produk (status menjadi archived)
+      summary: Soft delete produk (status menjadi archived) atau hapus permanen
+      parameters:
+        - name: permanent
+          in: query
+          required: false
+          schema: { type: boolean, default: false }
+          description: Bila true, hapus permanen produk yang sudah berstatus archived
       responses:
-        "204": { description: Diarsipkan (idempoten) }
+        "204": { description: Diarsipkan (idempoten) atau dihapus permanen }
+        "400": { description: Hapus permanen hanya untuk produk berstatus archived }
         "404": { description: Tidak ditemukan }
 components:
   schemas:

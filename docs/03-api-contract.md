@@ -197,7 +197,7 @@ bukan host yang sama.
 | GET | `/api/admin/products/{id}` | cookie | satu produk berdasarkan ID numerik |
 | POST | `/api/admin/products` | cookie + Origin | buat produk; default status `draft`; 201 |
 | PUT | `/api/admin/products/{id}` | cookie + Origin | update penuh; slug terkunci setelah published/archived |
-| DELETE | `/api/admin/products/{id}` | cookie + Origin | soft delete → `archived`; idempoten; 204 |
+| DELETE | `/api/admin/products/{id}` | cookie + Origin | soft delete → `archived`; idempoten; 204. Dengan `?permanent=true`, hapus permanen hanya untuk produk `archived` (400 bila belum archived); 204 |
 | POST | `/api/admin/uploads/image` | cookie + Origin | upload gambar produk (`multipart/form-data`, field `image`); JPG/PNG/WebP, maks 5 MB; 201 `{data:{url,content_type,size}}` |
 
 Gambar yang diunggah disimpan lewat adapter server (lokal: `UPLOAD_DIR`, dilayani publik

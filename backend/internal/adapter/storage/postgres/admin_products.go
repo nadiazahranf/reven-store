@@ -165,6 +165,31 @@ func (r *Repository) Archive(ctx context.Context, id int64) (product.Product, er
 	return out, nil
 }
 
+// Delete menghapus produk secara permanen beserta relasi yang bergantung padanya.
+func (r *Repository) Delete(ctx context.Context, id int64) error {
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("mulai transaksi hapus produk: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	res, err := tx.ExecContext(ctx, "delete from products where id = $1", id)
+	if err != nil {
+		return fmt.Errorf("hapus produk: %w", err)
+	}
+	affected, err := res.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("cek produk dihapus: %w", err)
+	}
+	if affected == 0 {
+		return errors.Join(product.ErrNotFound, fmt.Errorf("id %d", id))
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit hapus produk: %w", err)
+	}
+	return nil
+}
+
 type queryRower interface {
 	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
 }

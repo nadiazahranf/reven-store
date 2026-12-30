@@ -122,6 +122,23 @@ func (s *ProductService) Archive(ctx context.Context, id int64) (product.Product
 	return s.repo.Archive(ctx, id)
 }
 
+// DeletePermanent menghapus produk secara permanen; hanya produk archived yang boleh dihapus.
+func (s *ProductService) DeletePermanent(ctx context.Context, id int64) error {
+	if id <= 0 {
+		return &product.ValidationError{Fields: map[string]string{"id": "id produk tidak valid"}}
+	}
+	existing, err := s.repo.GetByID(ctx, id)
+	if err != nil {
+		return err
+	}
+	if existing.Status != product.StatusArchived {
+		return &product.ValidationError{Fields: map[string]string{
+			"status": "hanya produk berstatus archived yang dapat dihapus permanen",
+		}}
+	}
+	return s.repo.Delete(ctx, id)
+}
+
 func (s *ProductService) build(ctx context.Context, in ProductInput, existing *product.Product) (product.Product, error) {
 	fields := map[string]string{}
 	slug := strings.ToLower(strings.TrimSpace(in.Slug))

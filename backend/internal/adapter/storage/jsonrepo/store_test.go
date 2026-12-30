@@ -216,6 +216,24 @@ func TestAdminMutationsPersistAndValidate(t *testing.T) {
 	if _, err := repo.Archive(ctx, 99999); !errors.Is(err, product.ErrNotFound) {
 		t.Errorf("Archive id tidak ada err = %v, ingin ErrNotFound", err)
 	}
+
+	// Delete permanen menghapus produk dan relasinya dari store.
+	if err := repo.Delete(ctx, created.ID); err != nil {
+		t.Fatalf("Delete: %v", err)
+	}
+	if _, err := repo.GetByID(ctx, created.ID); !errors.Is(err, product.ErrNotFound) {
+		t.Errorf("GetByID setelah Delete err = %v, ingin ErrNotFound", err)
+	}
+	if err := repo.Delete(ctx, created.ID); !errors.Is(err, product.ErrNotFound) {
+		t.Errorf("Delete kedua err = %v, ingin ErrNotFound", err)
+	}
+	reloaded, err = Open(seed, store)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := reloaded.GetByID(ctx, created.ID); !errors.Is(err, product.ErrNotFound) {
+		t.Errorf("GetByID setelah reload Delete err = %v, ingin ErrNotFound", err)
+	}
 }
 
 func TestReadOnlyRepositoryRejectsWrites(t *testing.T) {

@@ -35,10 +35,14 @@ type Config struct {
 
 // Load membaca environment dan mengembalikan Config yang sudah divalidasi.
 func Load() (Config, error) {
+	httpAddr, err := resolveHTTPAddr()
+	if err != nil {
+		return Config{}, err
+	}
 	catalogPath := env("CATALOG_PATH", defaultCatalogPath())
 	cfg := Config{
 		Env:               env("APP_ENV", "development"),
-		HTTPAddr:          env("HTTP_ADDR", ":8080"),
+		HTTPAddr:          httpAddr,
 		ReadTimeout:       duration("HTTP_READ_TIMEOUT", 10*time.Second),
 		WriteTimeout:      duration("HTTP_WRITE_TIMEOUT", 20*time.Second),
 		ShutdownTimeout:   duration("HTTP_SHUTDOWN_TIMEOUT", 15*time.Second),
@@ -103,6 +107,22 @@ func (c Config) SlogLevel() slog.Level {
 
 // IsProduction melaporkan apakah proses berjalan di production.
 func (c Config) IsProduction() bool { return c.Env == "production" }
+
+// resolveHTTPAddr memilih alamat listen: HTTP_ADDR bila diisi, lalu PORT
+// (umum di Railway/Render/Fly/Hugging Face Spaces), lalu default :8080.
+func resolveHTTPAddr() (string, error) {
+	if v := strings.TrimSpace(os.Getenv("HTTP_ADDR")); v != "" {
+		return v, nil
+	}
+	if raw := strings.TrimSpace(os.Getenv("PORT")); raw != "" {
+		port, err := strconv.Atoi(raw)
+		if err != nil || port < 1 || port > 65535 {
+			return "", fmt.Errorf("PORT %q tidak valid (harus angka 1-65535)", raw)
+		}
+		return ":" + raw, nil
+	}
+	return ":8080", nil
+}
 
 func defaultCatalogPath() string {
 	// Mendukung menjalankan binary dari root repo maupun dari backend/.

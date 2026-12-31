@@ -113,15 +113,12 @@ func withTimeout(d time.Duration) func(http.Handler) http.Handler {
 
 // withCORS menerapkan allowlist origin dan menangani preflight.
 func withCORS(origins []string) func(http.Handler) http.Handler {
-	allowed := make(map[string]struct{}, len(origins))
-	for _, o := range origins {
-		allowed[strings.TrimSpace(o)] = struct{}{}
-	}
+	allowed := newOriginMatcher(origins)
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			origin := r.Header.Get("Origin")
 			if origin != "" {
-				if _, ok := allowed[origin]; ok {
+				if allowed.allows(origin) {
 					w.Header().Set("Access-Control-Allow-Origin", origin)
 					w.Header().Set("Vary", "Origin")
 					w.Header().Set("Access-Control-Allow-Credentials", "true")

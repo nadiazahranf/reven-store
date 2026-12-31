@@ -9,15 +9,35 @@ import styles from "@/styles/admin.module.css";
 interface AdminShellProps {
   children: ComponentChildren;
   dense?: boolean;
+  surface?: "default" | "white";
 }
 
 /** Shell dashboard admin: dipisah total dari Header/Footer storefront. */
-export function AdminShell({ children, dense = false }: AdminShellProps) {
+export function AdminShell({
+  children,
+  dense = false,
+  surface = "default",
+}: AdminShellProps) {
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
   const pageRef = useRef<HTMLDivElement>(null);
   const topbarRef = useRef<HTMLElement>(null);
   const user = adminUser.value;
+
+  // Pastikan area luar viewport (html/body) juga putih pada permukaan katalog.
+  useEffect(() => {
+    if (surface !== "white") return;
+    const root = document.documentElement;
+    const body = document.body;
+    const previousRoot = root.style.backgroundColor;
+    const previousBody = body.style.backgroundColor;
+    root.style.backgroundColor = "#ffffff";
+    body.style.backgroundColor = "#ffffff";
+    return () => {
+      root.style.backgroundColor = previousRoot;
+      body.style.backgroundColor = previousBody;
+    };
+  }, [surface]);
 
   // Ukur tinggi top bar nyata agar sticky header di bawahnya tidak tumpang tindih.
   useEffect(() => {
@@ -58,7 +78,12 @@ export function AdminShell({ children, dense = false }: AdminShellProps) {
   }
 
   return (
-    <div class={styles.adminPage} ref={pageRef}>
+    <div
+      class={`${styles.adminPage} ${
+        surface === "white" ? styles.adminPageWhite : ""
+      }`}
+      ref={pageRef}
+    >
       <header class={styles.topbar} ref={topbarRef}>
         <div class={styles.topbarInner}>
           <div class={styles.topbarLeft}>

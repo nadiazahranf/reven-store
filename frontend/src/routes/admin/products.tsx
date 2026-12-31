@@ -36,6 +36,34 @@ const STOCK_LABEL: Record<StockStatus, string> = {
   preorder: "Preorder",
 };
 
+function SearchIcon() {
+  return (
+    <svg
+      class={styles.searchIcon}
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <circle
+        cx="11"
+        cy="11"
+        r="6.5"
+        stroke="currentColor"
+        stroke-width="1.6"
+      />
+      <path
+        d="m16 16 4.5 4.5"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+      />
+    </svg>
+  );
+}
+
 function PencilIcon() {
   return (
     <svg
@@ -356,17 +384,20 @@ export function AdminProducts() {
           <h1 class={styles.listTitle}>Katalog Produk</h1>
 
           <div class={styles.listControls}>
-            <input
-              class={styles.searchInput}
-              type="search"
-              placeholder="Cari nama, slug, atau SKU..."
-              aria-label="Cari produk"
-              value={query}
-              onInput={(event) => {
-                setQuery((event.currentTarget as HTMLInputElement).value);
-                setPage(1);
-              }}
-            />
+            <div class={styles.searchField}>
+              <SearchIcon />
+              <input
+                class={styles.searchInput}
+                type="search"
+                placeholder="Cari nama, slug, atau SKU..."
+                aria-label="Cari produk"
+                value={query}
+                onInput={(event) => {
+                  setQuery((event.currentTarget as HTMLInputElement).value);
+                  setPage(1);
+                }}
+              />
+            </div>
             <select
               class={styles.select}
               aria-label="Filter kategori"

@@ -3,20 +3,42 @@
 /* ---------- Shell dashboard ---------- */
 .adminPage {
   --admin-topbar-height: 59px;
+  --admin-canvas: #faf9f6;
+  --admin-surface: #ffffff;
+  --admin-surface-border: #e8e4dd;
+  --admin-surface-divider: #efebe5;
+  --admin-table-head: #faf9f7;
+  --admin-row-hover: #fbfaf8;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background: var(--color-linen);
+  background: var(--admin-canvas);
+}
+
+/* Katalog produk: permukaan full-white, termasuk top bar dan kanvas halaman. */
+.adminPageWhite {
+  --admin-canvas: #ffffff;
+  --admin-surface: #ffffff;
+  --admin-surface-border: #e5e7eb;
+  --admin-surface-divider: #eef0f2;
+  --admin-table-head: #f9fafb;
+  --admin-row-hover: #f9fafb;
+  background: #ffffff;
+}
+
+.adminPageWhite .adminMain,
+.adminPageWhite .container {
+  background: #ffffff;
 }
 
 .topbar {
   position: sticky;
   top: 0;
   z-index: 50;
-  border-bottom: 1px solid var(--color-on-dark-line);
-  background: var(--color-charcoal);
-  color: var(--color-on-dark);
-  box-shadow: 0 4px 12px -10px rgba(45, 42, 38, 0.35);
+  border-bottom: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: var(--color-charcoal);
+  box-shadow: none;
 }
 
 .topbarInner {
@@ -42,7 +64,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  color: var(--color-on-dark);
+  color: var(--color-charcoal);
 }
 
 .brandLogo {
@@ -51,6 +73,8 @@
   width: auto;
   height: 22px;
   object-fit: contain;
+  filter: brightness(0);
+  opacity: 0.84;
 }
 
 .brandFallback {
@@ -62,7 +86,7 @@
 }
 
 .brandSeparator {
-  color: color-mix(in srgb, var(--color-on-dark) 32%, transparent);
+  color: color-mix(in srgb, var(--color-charcoal) 28%, transparent);
   font-family: var(--font-body);
   font-size: 11px;
   font-weight: 400;
@@ -71,7 +95,7 @@
 }
 
 .brandAdmin {
-  color: color-mix(in srgb, var(--color-on-dark) 62%, transparent);
+  color: var(--color-warm-gray);
   font-family: var(--font-body);
   font-size: 9.5px;
   font-weight: 500;
@@ -112,21 +136,21 @@
 .topNavLink {
   padding: 6px var(--space-3);
   border-radius: var(--radius-pill);
-  color: var(--color-on-dark-muted);
+  color: var(--color-charcoal);
   font-size: 13px;
   font-weight: 500;
   transition: background var(--transition), color var(--transition);
 }
 
 .topNavLink:hover {
-  background: var(--color-on-dark-line);
-  color: var(--color-on-dark);
+  background: #f3f4f6;
+  color: var(--color-charcoal);
 }
 
 .userEmail {
   max-width: 220px;
   overflow: hidden;
-  color: var(--color-on-dark-muted);
+  color: var(--color-warm-gray);
   font-size: 12px;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -135,29 +159,32 @@
 .storeLink {
   padding-bottom: 2px;
   border-bottom: 1px solid transparent;
-  color: var(--color-on-dark-muted);
+  color: var(--color-warm-gray);
   font-size: 12px;
   transition: color var(--transition), border-color var(--transition);
 }
 
 .storeLink:hover {
-  border-color: var(--color-on-dark-muted);
-  color: var(--color-on-dark);
+  border-color: var(--color-charcoal);
+  color: var(--color-charcoal);
 }
 
 .logoutBtn {
   padding: 6px var(--space-3);
-  border: 1px solid var(--color-on-dark-line);
+  border: 1px solid #e5e7eb;
   border-radius: var(--radius-sm);
-  color: var(--color-on-dark);
+  background: #ffffff;
+  color: var(--color-charcoal);
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
-  transition: background var(--transition), border-color var(--transition);
+  transition: background var(--transition), border-color var(--transition),
+    color var(--transition);
 }
 
 .logoutBtn:hover:not(:disabled) {
-  background: var(--color-on-dark-line);
+  border-color: var(--color-taupe);
+  background: #f9fafb;
 }
 
 .logoutBtn:disabled {
@@ -514,7 +541,7 @@
   top: var(--admin-topbar-height);
   z-index: 30;
   padding-bottom: 10px;
-  background: var(--color-linen);
+  background: var(--admin-canvas);
 }
 
 .listHeader {
@@ -528,8 +555,12 @@
 .listTitle {
   flex: 0 0 auto;
   margin: 0;
-  font-size: clamp(21px, 2.2vw, 26px);
-  line-height: 1.15;
+  color: var(--color-charcoal);
+  font-family: var(--font-body);
+  font-size: clamp(24px, 2.2vw, 28px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
   white-space: nowrap;
 }
 
@@ -554,20 +585,37 @@
 .searchInput,
 .select {
   height: 34px;
-  border: 1px solid var(--color-hairline);
+  border: 1px solid var(--admin-surface-border);
   border-radius: var(--radius-sm);
-  background: var(--color-white);
+  background: var(--admin-surface);
   color: var(--color-charcoal);
   font-size: 12.5px;
+  box-shadow: 0 1px 1px rgba(45, 42, 38, 0.02);
   transition: border-color var(--transition), box-shadow var(--transition);
 }
 
-.searchInput {
+.searchField {
+  position: relative;
+  display: flex;
   flex: 1 1 200px;
-  width: auto;
+  align-items: center;
   min-width: 130px;
   max-width: 280px;
-  padding: 0 10px;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 10px;
+  width: 14px;
+  height: 14px;
+  color: var(--color-warm-gray);
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  min-width: 0;
+  padding: 0 10px 0 30px;
 }
 
 .select {
@@ -591,9 +639,9 @@
   gap: 6px;
   min-height: 28px;
   padding: 3px 9px;
-  border: 1px solid var(--color-hairline);
+  border: 1px solid var(--admin-surface-border);
   border-radius: var(--radius-pill);
-  background: transparent;
+  background: var(--admin-surface);
   color: var(--color-warm-gray);
   font-size: 11.5px;
   font-weight: 500;
@@ -605,7 +653,7 @@
 
 .statusChip:hover {
   border-color: var(--color-taupe);
-  background: color-mix(in srgb, var(--color-stone) 55%, transparent);
+  background: var(--admin-surface);
   color: var(--color-charcoal);
 }
 
@@ -638,9 +686,9 @@
 /* ---------- Panel daftar produk ---------- */
 .panel {
   overflow: hidden;
-  border: 1px solid var(--color-hairline);
+  border: 1px solid var(--admin-surface-border);
   border-radius: var(--radius-lg);
-  background: var(--color-white);
+  background: var(--admin-surface);
   box-shadow: var(--shadow-xs);
 }
 
@@ -667,6 +715,10 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-taupe) 10%, transparent);
 }
 
+.searchField:focus-within .searchIcon {
+  color: var(--color-charcoal);
+}
+
 .tableWrap {
   width: 100%;
   overflow-x: auto;
@@ -691,13 +743,14 @@
   position: sticky;
   top: var(--admin-list-thead-top);
   z-index: 20;
-  background: var(--color-white);
-  box-shadow: 0 1px 0 var(--color-hairline);
+  background: var(--admin-table-head);
+  box-shadow: 0 1px 0 var(--admin-surface-border);
 }
 
 .table th {
   padding: 7px var(--space-3);
-  border-bottom: 1px solid var(--color-hairline);
+  border-bottom: 1px solid var(--admin-surface-border);
+  background: var(--admin-surface);
   color: var(--color-warm-gray);
   font-size: 10px;
   font-weight: 600;
@@ -709,7 +762,8 @@
 
 .table td {
   padding: 7px var(--space-3);
-  border-bottom: 1px solid var(--color-hairline);
+  border-bottom: 1px solid var(--admin-surface-divider);
+  background: var(--admin-surface);
   font-size: 12.5px;
   vertical-align: middle;
 }
@@ -739,8 +793,8 @@
   border-bottom: 0;
 }
 
-.table tbody tr:hover {
-  background: color-mix(in srgb, var(--color-stone) 45%, transparent);
+.table tbody tr:hover td {
+  background: var(--admin-row-hover);
 }
 
 .table .thActions {
@@ -838,8 +892,8 @@
   justify-content: space-between;
   gap: 8px var(--space-3);
   padding: 8px var(--space-3);
-  border-top: 1px solid var(--color-hairline);
-  background: var(--color-white);
+  border-top: 1px solid var(--admin-surface-border);
+  background: var(--admin-surface);
 }
 
 .tableRange {
@@ -869,9 +923,9 @@
 .pageSizeSelect {
   height: 28px;
   padding: 0 22px 0 8px;
-  border: 1px solid var(--color-hairline);
+  border: 1px solid var(--admin-surface-border);
   border-radius: var(--radius-sm);
-  background: var(--color-white);
+  background: var(--admin-surface);
   color: var(--color-charcoal);
   font-size: 11.5px;
   font-variant-numeric: tabular-nums;
@@ -897,9 +951,9 @@
   width: 28px;
   height: 28px;
   padding: 0;
-  border: 1px solid var(--color-hairline);
+  border: 1px solid var(--admin-surface-border);
   border-radius: var(--radius-sm);
-  background: var(--color-white);
+  background: var(--admin-surface);
   color: var(--color-charcoal);
   font-size: 16px;
   line-height: 1;
@@ -1091,7 +1145,7 @@
   place-items: center;
   min-height: 100vh;
   padding: var(--space-6) var(--gutter);
-  background: var(--color-linen);
+  background: #ffffff;
 }
 
 .stateCard {
@@ -2150,7 +2204,7 @@
     width: 100%;
   }
 
-  .searchInput,
+  .searchField,
   .select {
     flex: 0 0 auto;
     width: 100%;

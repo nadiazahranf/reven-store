@@ -44,7 +44,7 @@ function Storefront() {
 function AdminProductsRoute() {
   return (
     <RequireAdmin>
-      <AdminShell dense>
+      <AdminShell dense surface="white">
         <AdminProducts />
       </AdminShell>
     </RequireAdmin>

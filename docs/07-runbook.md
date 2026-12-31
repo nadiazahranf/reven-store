@@ -254,8 +254,7 @@ bila ada yang gagal. Argumen opsional: path binary (mis.
 
 ## 8. Deploy
 
-Untuk Frontend Cloudflare Pages + Backend container (Railway/Render/Fly/VPS), ikuti
-panduan lengkap di [`docs/deploy.md`](deploy.md). Urutan umum yang direkomendasikan:
+Urutan yang direkomendasikan:
 
 1. Build backend: `go build -trimpath -ldflags "-X main.version=$(git describe --tags)" -o reven-api ./cmd/api`.
 2. Build frontend: `npm ci && npm run build`; unggah `frontend/dist/` ke static host.

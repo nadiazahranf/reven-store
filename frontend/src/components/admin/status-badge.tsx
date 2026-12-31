@@ -19,5 +19,10 @@ export function StatusBadge({ status }: StatusBadgeProps) {
       : status === "draft"
         ? styles.badgeDraft
         : styles.badgeArchived;
-  return <span class={`${styles.badge} ${tone}`}>{STATUS_LABEL[status]}</span>;
+  return (
+    <span class={`${styles.badge} ${tone}`}>
+      <span class={styles.badgeDot} aria-hidden="true" />
+      {STATUS_LABEL[status]}
+    </span>
+  );
 }

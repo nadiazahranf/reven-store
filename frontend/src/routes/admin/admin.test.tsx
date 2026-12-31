@@ -299,7 +299,7 @@ describe("Admin routes", () => {
 
     expect(await screen.findByRole("heading", { name: "Katalog Produk", level: 1 })).toBeTruthy();
     expect(await screen.findByText("Menampilkan 1-2 dari 2 produk")).toBeTruthy();
-    expect(screen.queryByText("2 produk")).toBeNull();
+    expect(await screen.findByText("2 produk")).toBeTruthy();
     expect(screen.queryByText("Katalog")).toBeNull();
     expect(screen.getByRole("link", { name: "+ Tambah Produk" })).toBeTruthy();
     for (const label of ["Semua", "Draft", "Published", "Archived"]) {
@@ -374,7 +374,7 @@ describe("Admin routes", () => {
     render(<App />);
 
     expect(await screen.findByText("Menampilkan 1-20 dari 25 produk")).toBeTruthy();
-    expect(screen.queryByText("25 produk")).toBeNull();
+    expect(await screen.findByText("25 produk")).toBeTruthy();
     await waitFor(() => {
       expect(screen.getByRole("button", { name: /^Semua/ }).textContent).toContain("25");
     });
@@ -382,7 +382,10 @@ describe("Admin routes", () => {
     expect(screen.getByRole("button", { name: /^Published/ }).textContent).toContain("18");
     expect(screen.getByRole("button", { name: /^Archived/ }).textContent).toContain("2");
 
-    expect(screen.getByText("1 / 2")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Halaman 1" }).getAttribute("aria-current")).toBe(
+      "page",
+    );
+    expect(screen.getByRole("button", { name: "Halaman 2" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Halaman berikutnya" }));
 
     await waitFor(() => {
@@ -391,7 +394,9 @@ describe("Admin routes", () => {
       ).toBe(true);
     });
     expect(await screen.findByText("Menampilkan 21-25 dari 25 produk")).toBeTruthy();
-    expect(screen.getByText("2 / 2")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Halaman 2" }).getAttribute("aria-current")).toBe(
+      "page",
+    );
     expect(screen.getByRole("button", { name: "Halaman berikutnya" })).toHaveProperty(
       "disabled",
       true,
@@ -408,7 +413,11 @@ describe("Admin routes", () => {
       ).toBe(true);
     });
     expect(await screen.findByText("Menampilkan 1-10 dari 25 produk")).toBeTruthy();
-    expect(screen.getByText("1 / 3")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Halaman 1" }).getAttribute("aria-current")).toBe(
+      "page",
+    );
+    expect(screen.getByRole("button", { name: "Halaman 2" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Halaman 3" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Halaman sebelumnya" })).toHaveProperty(
       "disabled",
       true,

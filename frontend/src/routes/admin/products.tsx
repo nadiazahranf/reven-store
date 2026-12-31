@@ -21,6 +21,42 @@ import styles from "@/styles/admin.module.css";
 const PAGE_SIZE_OPTIONS = [10, 20, 50] as const;
 const DEFAULT_PAGE_SIZE = 20;
 
+function getPaginationItems(
+  currentPage: number,
+  totalPages: number,
+): Array<number | "ellipsis"> {
+  if (totalPages <= 5) {
+    return Array.from({ length: totalPages }, (_, index) => index + 1);
+  }
+
+  const pages = new Set<number>([1, totalPages, currentPage]);
+  if (currentPage > 1) pages.add(currentPage - 1);
+  if (currentPage < totalPages) pages.add(currentPage + 1);
+  if (currentPage <= 3) {
+    pages.add(2);
+    pages.add(3);
+    pages.add(4);
+  }
+  if (currentPage >= totalPages - 2) {
+    pages.add(totalPages - 1);
+    pages.add(totalPages - 2);
+    pages.add(totalPages - 3);
+  }
+
+  const sorted = [...pages]
+    .filter((pageNumber) => pageNumber >= 1 && pageNumber <= totalPages)
+    .sort((a, b) => a - b);
+  const items: Array<number | "ellipsis"> = [];
+  sorted.forEach((pageNumber, index) => {
+    const previous = index > 0 ? sorted[index - 1] : undefined;
+    if (previous !== undefined && pageNumber - previous > 1) {
+      items.push("ellipsis");
+    }
+    items.push(pageNumber);
+  });
+  return items;
+}
+
 const STATUS_FILTERS: ReadonlyArray<{ value: AdminProductStatus | ""; label: string }> = [
   { value: "", label: "Semua" },
   { value: "draft", label: STATUS_LABEL.draft },
@@ -369,6 +405,15 @@ export function AdminProducts() {
     meta && meta.total > 0 ? (meta.page - 1) * meta.page_size + 1 : 0;
   const rangeEnd = meta ? Math.min(meta.page * meta.page_size, meta.total) : items.length;
   const totalItems = meta ? meta.total : items.length;
+  const totalCount =
+    statusCounts.status === "ready"
+      ? statusCounts.data.all
+      : products.status === "ready"
+        ? totalItems
+        : null;
+  const currentPage = meta?.page ?? 1;
+  const totalPages = Math.max(1, meta?.total_pages ?? 1);
+  const paginationItems = getPaginationItems(currentPage, totalPages);
 
   function resetFilters() {
     setStatus("");
@@ -381,7 +426,12 @@ export function AdminProducts() {
     <div class={styles.listPage} ref={listPageRef}>
       <div class={styles.listSticky} ref={stickyRef}>
         <div class={styles.listHeader}>
-          <h1 class={styles.listTitle}>Katalog Produk</h1>
+          <div class={styles.listTitleGroup}>
+            <h1 class={styles.listTitle}>Katalog Produk</h1>
+            {totalCount !== null ? (
+              <span class={styles.listCount}>{totalCount} produk</span>
+            ) : null}
+          </div>
 
           <div class={styles.listControls}>
             <div class={styles.searchField}>
@@ -528,8 +578,8 @@ export function AdminProducts() {
                               src={product.image_url}
                               alt=""
                               loading="lazy"
-                              width="40"
-                              height="40"
+                              width="44"
+                              height="44"
                             />
                           ) : (
                             <span class={styles.thumbPlaceholder} aria-hidden="true">
@@ -554,14 +604,16 @@ export function AdminProducts() {
                       <td>
                         <span class={styles.price}>{product.price_display}</span>
                         {product.compare_at_price > 0 ? (
-                          <p class={styles.metaText}>
+                          <p class={styles.comparePrice}>
                             Normal {product.compare_at_price_display}
                           </p>
                         ) : null}
                       </td>
                       <td>
                         <StatusBadge status={product.status} />
-                        <p class={styles.metaText}>{STOCK_LABEL[product.stock_status]}</p>
+                        <p class={`${styles.metaText} ${styles.stockText}`}>
+                          {STOCK_LABEL[product.stock_status]}
+                        </p>
                       </td>
                       <td>
                         <div class={styles.rowActions}>
@@ -667,31 +719,53 @@ export function AdminProducts() {
                   </select>
                 </label>
 
-                <div class={styles.pager}>
+                <nav class={styles.pager} aria-label="Pagination produk">
                   <button
                     type="button"
                     class={styles.pagerButton}
-                    disabled={!meta || meta.page <= 1}
+                    disabled={!meta || currentPage <= 1}
                     aria-label="Halaman sebelumnya"
                     title="Halaman sebelumnya"
                     onClick={() => setPage((value) => Math.max(1, value - 1))}
                   >
-                    ‹
+                    <span aria-hidden="true">{"<"}</span>
                   </button>
-                  <span class={styles.pageIndicator}>
-                    {meta ? `${meta.page} / ${meta.total_pages}` : `1 / 1`}
-                  </span>
+                  {paginationItems.map((item, index) =>
+                    item === "ellipsis" ? (
+                      <span
+                        key={`ellipsis-${index}`}
+                        class={styles.pagerEllipsis}
+                        aria-hidden="true"
+                      >
+                        …
+                      </span>
+                    ) : (
+                      <button
+                        key={item}
+                        type="button"
+                        class={`${styles.pagerButton} ${
+                          item === currentPage ? styles.pagerButtonActive : ""
+                        }`}
+                        aria-label={`Halaman ${item}`}
+                        aria-current={item === currentPage ? "page" : undefined}
+                        title={`Halaman ${item}`}
+                        onClick={() => setPage(item)}
+                      >
+                        {item}
+                      </button>
+                    ),
+                  )}
                   <button
                     type="button"
                     class={styles.pagerButton}
-                    disabled={!meta || meta.page >= meta.total_pages}
+                    disabled={!meta || currentPage >= totalPages}
                     aria-label="Halaman berikutnya"
                     title="Halaman berikutnya"
                     onClick={() => setPage((value) => value + 1)}
                   >
-                    ›
+                    <span aria-hidden="true">{">"}</span>
                   </button>
-                </div>
+                </nav>
               </div>
             </div>
           </>

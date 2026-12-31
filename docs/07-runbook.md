@@ -56,11 +56,11 @@ Contoh lengkap ada di `backend/.env.example`.
 | Variabel | Default | Keterangan |
 |----------|---------|------------|
 | `APP_ENV` | `development` | `production` mengaktifkan log JSON |
-| `HTTP_ADDR` | `:8080` | alamat listen |
+| `HTTP_ADDR` | `:8080` | alamat listen; bila kosong, `PORT` (platform) dipakai |
 | `HTTP_READ_TIMEOUT` | `10s` | batas baca request |
 | `HTTP_WRITE_TIMEOUT` | `20s` | batas tulis response |
 | `HTTP_SHUTDOWN_TIMEOUT` | `15s` | graceful shutdown |
-| `CORS_ALLOWED_ORIGINS` | `http://localhost:5173` | daftar origin dipisah koma |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:5173` | daftar origin dipisah koma; mendukung wildcard subdomain `https://*.project.pages.dev` |
 | `STORAGE_DRIVER` | `json` | `json` atau `postgres` |
 | `CATALOG_PATH` | `../data/catalog.json` | dicari otomatis dari root/backend; sumber seed |
 | `JSON_STORE_PATH` | `catalog.local.json` di folder `CATALOG_PATH` | store JSON writable untuk admin (gitignored) |
@@ -254,7 +254,8 @@ bila ada yang gagal. Argumen opsional: path binary (mis.
 
 ## 8. Deploy
 
-Urutan yang direkomendasikan:
+Untuk Frontend Cloudflare Pages + Backend container (Railway/Render/Fly/VPS), ikuti
+panduan lengkap di [`docs/deploy.md`](deploy.md). Urutan umum yang direkomendasikan:
 
 1. Build backend: `go build -trimpath -ldflags "-X main.version=$(git describe --tags)" -o reven-api ./cmd/api`.
 2. Build frontend: `npm ci && npm run build`; unggah `frontend/dist/` ke static host.

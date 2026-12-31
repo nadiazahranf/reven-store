@@ -46,7 +46,7 @@ type adminAPI struct {
 	log           *slog.Logger
 	sessionTTL    time.Duration
 	secureCookies bool
-	origins       map[string]struct{}
+	origins       originMatcher
 	loginLimiter  *loginGuard
 }
 
@@ -56,16 +56,11 @@ func newAdminAPI(opts *AdminOptions, log *slog.Logger) *adminAPI {
 	a := &adminAPI{
 		log:          log,
 		sessionTTL:   12 * time.Hour,
-		origins:      make(map[string]struct{}),
+		origins:      newOriginMatcher(nil),
 		loginLimiter: newLoginGuard(),
 	}
 	if opts != nil {
-		a.origins = make(map[string]struct{}, len(opts.Origins))
-		for _, o := range opts.Origins {
-			if o = strings.TrimSpace(o); o != "" {
-				a.origins[o] = struct{}{}
-			}
-		}
+		a.origins = newOriginMatcher(opts.Origins)
 		a.secureCookies = opts.SecureCookies
 		if opts.SessionTTL > 0 {
 			a.sessionTTL = opts.SessionTTL
@@ -138,7 +133,7 @@ func (a *adminAPI) checkOrigin(w http.ResponseWriter, r *http.Request) bool {
 	if origin == "" {
 		return true
 	}
-	if _, ok := a.origins[origin]; ok {
+	if a.origins.allows(origin) {
 		return true
 	}
 	// Same-origin request di balik reverse proxy: host origin sama dengan Host.

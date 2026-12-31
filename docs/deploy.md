@@ -1,8 +1,9 @@
-# Deploy Full-Stack (Cloudflare Pages + Container Backend)
+# Deploy Full-Stack (Cloudflare Workers/Pages + Container Backend)
 
-Panduan singkat untuk branch `feat/admin-products`: Frontend Preact statis ke
-Cloudflare Pages, Backend Go ke Railway / Render / Fly.io (atau VPS/container),
-dengan penyimpanan JSON persisten atau PostgreSQL.
+Panduan singkat: Frontend Preact statis ke Cloudflare Workers Static Assets
+(`https://reven-store.nadiazahranisa.workers.dev`, atau Cloudflare Pages),
+Backend Go ke Railway / Render / Fly.io (atau VPS/container), dengan penyimpanan
+JSON persisten atau PostgreSQL.
 
 Tidak ada perubahan kontrak API, skema database, UI, alur auth, atau WhatsApp.
 Semua kredensial diisi lewat environment masing-masing platform; jangan commit `.env`.
@@ -14,7 +15,8 @@ Semua kredensial diisi lewat environment masing-masing platform; jangan commit `
 | Build frontend | `cd frontend && npm ci && npm run build` (TypeScript + Vite), output `frontend/dist` |
 | API base frontend | `VITE_API_BASE` (default `/api/v1`) dan `VITE_ADMIN_API_BASE` (default turunan `/api/admin`); tidak ada `localhost` hardcoded di kode aplikasi |
 | Proxy dev | `vite.config.ts` mem-proxy `/api` dan `/uploads` ke `VITE_PROXY_TARGET` (default `http://localhost:8080`); hanya untuk dev/preview lokal |
-| SPA fallback | `frontend/public/_redirects` berisi `/* /index.html 200`, ikut tersalin ke `dist/` |
+| SPA fallback | Workers: `wrangler.jsonc` → `assets.not_found_handling = "single-page-application"`; Pages: `frontend/public/_redirects` berisi `/* /index.html 200` |
+| Build Workers | Root `package.json` menjalankan `npm --prefix frontend ci && npm --prefix frontend run build`; aset statis diambil dari `./frontend/dist` |
 | Port backend | `HTTP_ADDR` (opsional) > `PORT` (platform) > default `:8080`; container expose `8080` |
 | CORS | `CORS_ALLOWED_ORIGINS` dipisah koma; mendukung entri persis dan wildcard subdomain `https://*.project.pages.dev` |
 | Auth admin | Cookie `HttpOnly` `reven_admin_session` (`Path=/api/admin`, `SameSite=Lax`, `Secure` bila `APP_ENV=production`); sesi in-memory; request tulis memeriksa `Origin` dengan allowlist yang sama |
@@ -30,9 +32,10 @@ satu induk.
 
 ## 2. Environment Variable
 
-### Frontend (Cloudflare Pages)
+### Frontend (Cloudflare Workers / Pages)
 
-Set di **Settings → Environment variables** untuk Production dan Preview, lalu
+Set di **Settings → Build → Build variables and secrets** (Workers) atau
+**Settings → Environment variables** (Pages) untuk Production dan Preview, lalu
 redeploy karena nilai `VITE_*` di-inject saat build.
 
 | Variabel | Wajib | Contoh |
@@ -41,7 +44,7 @@ redeploy karena nilai `VITE_*` di-inject saat build.
 | `VITE_ADMIN_API_BASE` | Ya (disarankan) | `https://api.reven.store/api/admin` |
 | `NODE_VERSION` | Opsional | `20` |
 
-Jangan set `VITE_PROXY_TARGET` di Cloudflare Pages. Jangan menaruh secret di `VITE_*`.
+Jangan set `VITE_PROXY_TARGET` di Cloudflare. Jangan menaruh secret di `VITE_*`.
 
 ### Backend (Railway / Render / Fly.io / VPS)
 
@@ -49,7 +52,7 @@ Jangan set `VITE_PROXY_TARGET` di Cloudflare Pages. Jangan menaruh secret di `VI
 |----------|-------|------------|
 | `APP_ENV` | Ya | `production` (mengaktifkan log JSON dan cookie `Secure`) |
 | `PORT` | Platform biasanya mengisi | Container otomatis listen di `:$PORT`; alternatif `HTTP_ADDR=:8080` |
-| `CORS_ALLOWED_ORIGINS` | Ya | Mis. `https://reven.store,https://www.reven.store,https://reven-store.pages.dev,https://*.reven-store.pages.dev` |
+| `CORS_ALLOWED_ORIGINS` | Ya | Mis. `https://reven.store,https://www.reven.store,https://reven-store.nadiazahranisa.workers.dev,https://reven-store.pages.dev,https://*.reven-store.pages.dev` |
 | `STORAGE_DRIVER` | Ya | `postgres` (disarankan) atau `json` |
 | `DATABASE_URL` | Wajib bila `postgres` | `postgres://user:password@host:5432/reven?sslmode=require` |
 | `ADMIN_EMAIL` | Ya di production | Email login admin |
@@ -67,10 +70,53 @@ contoh `https://*.reven-store.pages.dev`. Wildcard tidak mencocokkan domain indu
 `https://reven-store.pages.dev`; daftarkan domain induk secara eksplisit bila perlu.
 Jangan memakai wildcard terlalu lebar seperti `https://*`.
 
-## 3. Deploy Frontend ke Cloudflare Pages
+## 3. Deploy Frontend ke Cloudflare Workers (Static Assets)
 
-1. Push branch (atau merge ke branch produksi), lalu di Cloudflare Pages pilih
-   **Connect to Git** dan repo ini.
+Konfigurasi utama ada di `wrangler.jsonc` root repo:
+
+- Worker name: `reven-store` → `https://reven-store.nadiazahranisa.workers.dev`
+- `assets.directory`: `./frontend/dist` (bukan folder sumber `frontend/`)
+- `assets.not_found_handling`: `single-page-application`, sehingga semua route SPA
+  (`/produk`, `/cara-order`, `/blog`, `/admin`, dll.) jatuh ke `dist/index.html`
+- Tidak memakai script Worker (`main`); Worker hanya menyajikan aset statis hasil build.
+
+Di Cloudflare Dashboard → Worker `reven-store` → **Settings → Build**:
+
+1. **Production branch**: `main`
+2. **Root directory**: kosongkan atau `/` (root repo, tempat `wrangler.jsonc` berada)
+3. **Build command**:
+   ```bash
+   npm --prefix frontend ci && npm --prefix frontend run build
+   ```
+   Jika memakai skrip root yang sudah disediakan, `npm run build` menjalankan perintah
+   yang sama dan menghasilkan `frontend/dist`. Jangan arahkan aset langsung ke
+   `frontend/`, karena itu menyajikan `index.html` sumber yang memuat `/src/main.tsx`
+   mentah.
+4. **Deploy command**: `npx wrangler deploy` (default Workers Builds)
+5. **Build variables and secrets**: `VITE_API_BASE` dan `VITE_ADMIN_API_BASE`
+   (nilai di-inject saat build; isi juga untuk Preview bila preview build diaktifkan).
+6. Pastikan domain `https://reven-store.nadiazahranisa.workers.dev` masuk ke
+   `CORS_ALLOWED_ORIGINS` backend.
+
+Setelah push ke `main`, Workers Builds akan build ulang dan deploy otomatis. Verifikasi:
+
+```bash
+# Harus HTML hasil build yang merujuk /assets/...js, bukan /src/main.tsx
+curl -s https://reven-store.nadiazahranisa.workers.dev/ | Select-String "assets/|main.tsx"
+
+# Deep link SPA harus 200 dan mengembalikan index.html
+curl -I https://reven-store.nadiazahranisa.workers.dev/produk
+
+# Ikon tidak boleh 404 (memakai logo mark dari frontend/public)
+curl -I https://reven-store.nadiazahranisa.workers.dev/reven-logo-mark.png
+```
+
+`frontend/index.html` sudah menautkan `rel="icon"` ke `/reven-logo-mark.png` agar
+browser tidak meminta `/favicon.ico` dan memicu 404.
+
+### Alternatif: Cloudflare Pages
+
+1. Di Cloudflare Pages pilih **Connect to Git** dan repo ini.
 2. Isi konfigurasi build:
    - **Root directory**: `frontend`
    - **Build command**: `npm run build`
@@ -78,13 +124,12 @@ Jangan memakai wildcard terlalu lebar seperti `https://*`.
    - **Node version**: `20` (via env `NODE_VERSION` bila perlu)
 3. Isi `VITE_API_BASE` dan `VITE_ADMIN_API_BASE` untuk Production dan Preview.
 4. Deploy. File `public/_redirects` akan menyalin aturan SPA ke `dist/_redirects`
-   sehingga route seperti `/produk`, `/cara-order`, `/blog`, dan `/admin` tetap
-   mengembalikan `index.html` saat refresh langsung.
+   sehingga route SPA tetap mengembalikan `index.html` saat refresh langsung.
 5. Uji: buka beranda, refresh `/produk`, cek produk termuat dari domain API, lalu
    cek `/admin` login dari domain produksi.
 
 Jika root directory harus di repo root, gunakan build command
-`npm ci --prefix frontend && npm run build --prefix frontend` dan output `frontend/dist`.
+`npm --prefix frontend ci && npm --prefix frontend run build` dan output `frontend/dist`.
 
 ## 4. Deploy Backend ke Container
 
@@ -162,7 +207,9 @@ docker run --rm -p 8080:8080 \
 1. Siapkan database (bila Postgres), jalankan migrasi + seed, siapkan volume `/data`.
 2. Deploy backend, set semua env wajib, cek `https://api.domain-anda/api/v1/healthz`
    dan `/api/v1/readyz`, ikuti log startup sampai `storage siap` dan `fitur admin aktif`.
-3. Deploy frontend Cloudflare Pages dengan `VITE_API_BASE` dan `VITE_ADMIN_API_BASE`
-   mengarah ke domain API HTTPS.
-4. Pastikan domain frontend produksi (+ preview) ada di `CORS_ALLOWED_ORIGINS`.
+3. Deploy frontend Cloudflare Workers (atau Pages) dengan `VITE_API_BASE` dan
+   `VITE_ADMIN_API_BASE` mengarah ke domain API HTTPS; pastikan `frontend/dist` sudah
+   ter-build (bukan menyajikan `frontend/` sumber).
+4. Pastikan domain frontend produksi (+ preview) ada di `CORS_ALLOWED_ORIGINS`,
+   termasuk `https://reven-store.nadiazahranisa.workers.dev` bila memakai Workers.
 5. Uji storefront, keranjang/WhatsApp, `/blog`, dan login admin dari domain produksi.

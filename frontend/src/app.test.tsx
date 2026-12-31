@@ -92,6 +92,24 @@ describe("App", () => {
     expect(screen.getAllByText("Dompet").length).toBeGreaterThan(0);
   });
 
+  it("menampilkan CTA Cara Order di hero dan halaman cara order yang ringkas", async () => {
+    render(<App />);
+
+    const heroCta = screen.getByRole("link", { name: "Cara Order" });
+    expect(heroCta.getAttribute("href")).toBe("/cara-order");
+    fireEvent.click(heroCta);
+
+    expect(await screen.findByRole("heading", { name: "Cara order", level: 1 })).toBeTruthy();
+    for (const title of [
+      "Pilih produk",
+      "Masukkan ke keranjang",
+      "Konfirmasi pesanan & pembayaran",
+      "Pengiriman",
+    ]) {
+      expect(screen.getByRole("heading", { name: title, level: 2 })).toBeTruthy();
+    }
+  });
+
   it("menambah produk dari kartu pilihan di beranda", async () => {
     render(<App />);
 

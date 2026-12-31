@@ -6,19 +6,19 @@ import styles from "@/styles/routes.module.css";
 const STEPS = [
   {
     title: "Pilih produk",
-    text: "Jelajahi katalog, buka detail produk, lalu tambahkan ke keranjang. Anda juga bisa langsung bertanya lewat WhatsApp bila ingin memastikan ukuran.",
+    text: "Jelajahi katalog, pilih produk, lalu buka detailnya untuk melihat ukuran dan bahan.",
   },
   {
-    title: "Kirim pesanan",
-    text: "Buka halaman keranjang dan tekan “Lanjut pesan via WhatsApp”. Daftar produk, jumlah, dan total estimasi otomatis terisi di chat.",
+    title: "Masukkan ke keranjang",
+    text: "Pilih jumlah, lalu tekan “Tambah ke keranjang”. Anda bisa menambahkan beberapa produk sekaligus.",
   },
   {
-    title: "Konfirmasi stok & ongkir",
-    text: "CS memeriksa ketersediaan, menghitung ongkir sesuai alamat, dan mengirimkan rincian pembayaran. Tidak ada pembayaran di situs ini.",
+    title: "Konfirmasi pesanan & pembayaran",
+    text: "Buka keranjang dan lanjut ke WhatsApp. Admin memeriksa stok, menghitung ongkir, lalu mengirim rincian pembayaran.",
   },
   {
-    title: "Bayar & terima produk",
-    text: "Setelah pembayaran dikonfirmasi, pesanan dikemas dan dikirim. Nomor resi dikirim melalui WhatsApp.",
+    title: "Pengiriman",
+    text: "Setelah pembayaran dikonfirmasi, pesanan dikemas dan dikirim dari Malang. Nomor resi dikirim melalui WhatsApp.",
   },
 ];
 
@@ -26,7 +26,7 @@ const STEPS = [
 export function HowToOrder() {
   useDocumentMeta(
     "Cara Order",
-    "Alur pemesanan Reven Leather: pilih produk, kirim pesanan via WhatsApp, konfirmasi stok dan ongkir.",
+    "Langkah pemesanan Reven Leather: pilih produk, masukkan ke keranjang, konfirmasi pesanan dan pembayaran via WhatsApp, lalu pengiriman.",
   );
 
   return (
